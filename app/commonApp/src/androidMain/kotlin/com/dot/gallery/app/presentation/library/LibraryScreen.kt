@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -67,6 +68,9 @@ import com.dot.gallery.feature.library.ui.LibraryState
 import com.dot.gallery.feature.library.ui.pendingShortcuts
 import com.dot.gallery.feature.library.ui.rememberLibrarySections
 import com.dot.gallery.generated.resources.library
+import com.dot.gallery.generated.resources.recuerdos
+import com.dot.gallery.app.presentation.storycards.components.StoryCardsRow
+import com.dot.gallery.feature.timeline.storycards.StoryCardsViewModel
 import com.dot.gallery.feature.library.ui.reservedShortcuts
 import com.dot.gallery.feature.vault.domain.model.GateMode
 import com.dot.gallery.feature.vault.utils.VaultPasswordManager
@@ -113,6 +117,9 @@ fun LibraryScreen(
     val shownVaultCount = vaultCount.takeIf { vaultGateMode == GateMode.NONE }
     val duplicateSummary by injectViewModel<DuplicateSummaryViewModel> { duplicateSummaryViewModel(it) }
         .summary.collectAsStateWithLifecycle()
+    // Recuerdos: el carrusel grande de tarjetas arriba de Colecciones, como en Apple Fotos.
+    val recuerdosVm = injectViewModel<StoryCardsViewModel> { storyCardsViewModel }
+    val recuerdos by recuerdosVm.allCards.collectAsStateWithLifecycle()
     val duplicates = remember(duplicateSummary) {
         duplicateSummary?.let { LibraryDuplicates(it.sets, formatSizeShort(it.extraBytes)) }
     }
@@ -198,7 +205,23 @@ fun LibraryScreen(
             else -> LibraryHeaderLayout.COMPACT
         }
         val header: @Composable (Modifier) -> Unit = { modifier ->
-            LibraryHeader(
+            Column {
+                if (recuerdos.isNotEmpty()) {
+                    Text(
+                        text = org.jetbrains.compose.resources.stringResource(
+                            com.dot.gallery.generated.resources.Res.string.recuerdos,
+                        ),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                    )
+                    StoryCardsRow(
+                        cards = recuerdos,
+                        onCardClick = { tarjeta -> recuerdosVm.prepareViewer(tarjeta.id) },
+                        modifier = Modifier.padding(bottom = 12.dp),
+                    )
+                }
+                LibraryHeader(
                 state = state,
                 actions = actions,
                 routes = routes,
@@ -207,7 +230,8 @@ fun LibraryScreen(
                 rememberedShortcuts = remembered,
                 onRememberedShortcutsChange = { remembered = it },
                 modifier = modifier,
-            )
+                )
+            }
         }
 
         // Two separate panes: the window colour shows through the gap between them.

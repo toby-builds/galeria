@@ -232,7 +232,7 @@ object SettingsKeys {
     val showMediaTypeAlbums = PrefKey.bool("show_media_type_albums", default = true)
     val showPinnedAlbums = PrefKey.bool("show_pinned_albums", default = true)
     /** Album names, counts and sizes sit over the bottom of the cover instead of below it. */
-    val albumLabelsOnCover = PrefKey.bool("album_labels_on_cover", default = false)
+    val albumLabelsOnCover = PrefKey.bool("album_labels_on_cover", default = true)
     /** Album labels read "Name · 12"; off leaves just the name. */
     val albumLabelShowCount = PrefKey.bool("album_label_show_count", default = true)
     /** Show every Library shortcut instead of folding long lists behind "Show more". */
