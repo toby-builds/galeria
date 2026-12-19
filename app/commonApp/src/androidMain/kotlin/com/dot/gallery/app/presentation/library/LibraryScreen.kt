@@ -206,7 +206,7 @@ fun LibraryScreen(
         }
         val header: @Composable (Modifier) -> Unit = { modifier ->
             Column {
-                if (recuerdos.isNotEmpty()) {
+                if (recuerdos?.isNotEmpty() == true) {
                     Text(
                         text = org.jetbrains.compose.resources.stringResource(
                             com.dot.gallery.generated.resources.Res.string.recuerdos,

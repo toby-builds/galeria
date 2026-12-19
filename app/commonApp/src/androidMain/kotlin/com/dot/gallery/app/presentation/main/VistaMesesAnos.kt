@@ -133,7 +133,7 @@ private fun TarjetaGrupo(
     ) {
         grupo.portada?.let { portada ->
             AsyncImage(
-                model = portada.uri,
+                uri = portada.uri.toString(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
