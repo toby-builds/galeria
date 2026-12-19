@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Prepara el emulador, mete fotos de prueba, instala la app y saca capturas.
+set -x
+
+adb root || true
+adb shell "setprop persist.sys.locale es-ES; setprop ctl.restart zygote" || true
+sleep 25
+
+mkdir -p fotos
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  curl -sL "https://picsum.photos/seed/galeria${i}/1200/1600" -o "fotos/f${i}.jpg"
+done
+adb shell mkdir -p /sdcard/Pictures
+adb push fotos/. /sdcard/Pictures/
+adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures
+
+APK=$(ls apk/*.apk | head -1)
+adb install -r "$APK"
+
+adb shell pm grant com.dot.gallery android.permission.READ_MEDIA_IMAGES || true
+adb shell pm grant com.dot.gallery android.permission.READ_MEDIA_VIDEO || true
+adb shell pm grant com.dot.gallery android.permission.ACCESS_MEDIA_LOCATION || true
+
+mkdir -p capturas
+maestro test ci/capturas.yaml || true
+ls -la capturas
