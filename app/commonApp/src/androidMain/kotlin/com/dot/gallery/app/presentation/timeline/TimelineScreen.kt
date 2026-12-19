@@ -153,9 +153,6 @@ fun TimelineScreen(
                 ),
                 isScrolling = isScrolling.value,
                 filtro = trailingIcon,
-                menu = {
-                    com.dot.gallery.app.presentation.timeline.components.TimelineNavActions()
-                },
             )
         },
     )

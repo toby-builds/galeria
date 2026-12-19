@@ -30,6 +30,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dot.gallery.core.LocalMediaSelector
+import com.dot.gallery.core.presentation.components.OptionItem
+import com.dot.gallery.app.presentation.timeline.components.TimelineNavActions
 import com.dot.gallery.generated.resources.Res
 import com.dot.gallery.generated.resources.select
 import com.dot.gallery.generated.resources.cancel
@@ -46,7 +48,7 @@ fun GaleriaBarraSuperior(
     isScrolling: Boolean,
     modifier: Modifier = Modifier,
     filtro: (@Composable () -> Unit)? = null,
-    menu: @Composable () -> Unit,
+    menuItems: List<OptionItem> = emptyList(),
     statusBarInsets: WindowInsets = WindowInsets.statusBars,
 ) {
     val selector = LocalMediaSelector.current
@@ -94,7 +96,7 @@ fun GaleriaBarraSuperior(
                         if (seleccionActiva) selector.clearSelection() else selector.startSelection()
                     },
                 )
-                menu()
+                TimelineNavActions(extraItems = menuItems)
             }
         }
     }

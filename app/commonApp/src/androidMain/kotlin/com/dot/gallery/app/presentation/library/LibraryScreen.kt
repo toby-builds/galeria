@@ -199,9 +199,6 @@ fun LibraryScreen(
                 actions = actions,
                 routes = routes,
                 layout = layout,
-                title = org.jetbrains.compose.resources.stringResource(
-                    com.dot.gallery.generated.resources.Res.string.library,
-                ),
                 mapContent = mapContent,
                 rememberedShortcuts = remembered,
                 onRememberedShortcutsChange = { remembered = it },

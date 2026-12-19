@@ -31,6 +31,7 @@ import com.dot.gallery.cloud.ui.descriptor.ProviderBrandIcon
 import com.dot.gallery.core.LocalMediaHandler
 import com.dot.gallery.core.presentation.components.FilterOption
 import com.dot.gallery.core.presentation.components.OptionItem
+import com.dot.gallery.generated.resources.library
 import com.dot.gallery.core.Settings.Album.rememberAlbumGridSize
 import com.dot.gallery.core.startup.LocalStartupWorkGate
 import com.dot.gallery.core.startup.StartupContentEffect
@@ -101,8 +102,11 @@ fun AlbumsScreen(
         gridSizeIndex = rememberAlbumGridSize(),
         scrollToTopRoute = Screen.LibraryScreen.route,
         topBar = { onArrange ->
-            MainScreenTopBar(
-                isScrolling = isScrolling,
+            com.dot.gallery.app.presentation.main.GaleriaBarraSuperior(
+                titulo = org.jetbrains.compose.resources.stringResource(
+                    com.dot.gallery.generated.resources.Res.string.library,
+                ),
+                isScrolling = isScrolling.value,
                 menuItems = menuItems + (onArrange?.let { arrange ->
                     listOf(
                         OptionItem(
