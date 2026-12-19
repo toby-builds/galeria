@@ -2,7 +2,7 @@
 
 App de fotos propia de Toby, tipo Apple Photos por dentro y por fuera, con buscador estilo Google Photos y un interruptor de sincronizacion hacia su servidor (R2). Nada se le entrega hasta que este completa, compilada y con las pantallas revisadas.
 
-Ultima actualizacion: 2026-12-19 12:25 (America/Caracas)
+Ultima actualizacion: 2026-12-19 13:46 (America/Caracas)
 
 ## Base
 
@@ -197,6 +197,20 @@ Lo que NO esta hecho y no se va a presentar como hecho:
 2. Recuerdos: carrusel de tarjetas dentro de Colecciones (la pantalla y la entrada ya existen).
 3. Meses y Anos: rejilla de tarjetas con portada y recuento, y el gesto de pellizcar.
 4. Tarjetas de album al estilo de la especificacion.
+
+## 2026-12-19 13:46 — el bloqueo de Biblioteca > Meses: que se midio y que se arreglo
+
+Toby reporto (12:07 y 12:24) que la 6.0.0 se traba en Biblioteca > Meses, con el pellizco y tambien tocando rapido Dias-Meses-Anos.
+
+Medido, no supuesto:
+- Corridas 50509122462 (600 fotos, ciclo lento) y 50510815655 (600 fotos, toques rapidos): el emulador NO reproduce el "no responde". Pero dejan numeros: con 600 fotos los primeros fotogramas de la biblioteca tardan 2,7 s y 3,1 s (Davey) y el GC suelta 22 MB de golpe.
+- `VistaMesesAnos.kt` agrupaba TODA la biblioteca en el hilo principal dentro de la composicion, y el flujo de fotos emite muchas veces mientras la app indexa: cada emision volvia a agrupar en el hilo que dibuja.
+- Arreglo en `7f585ce`: agrupar sale a `Dispatchers.Default` con 120 ms de espera para juntar rafagas, tope de 36 tarjetas con "Ver mas" y aviso "Preparando los meses…".
+- Corrida 50516022177 (3000 fotos, un solo nucleo, toques rapidos): SIN ANR. Cambios de vista en 40–350 ms y agrupar en 1–7 ms. Registros con la etiqueta `GaleriaVista`.
+
+Lo que queda abierto y medido: la rejilla de Dias se reconstruye entera en cada cambio de vista (2,7–3,1 s la primera vez con 600 fotos en el emulador). Si Toby vuelve a ver el bloqueo, ese es el siguiente punto: mantener la rejilla compuesta mientras se muestra Meses/Anos, con un fondo que trague los toques para que no se pulse una foto invisible.
+
+APK entregada: `https://galeria-webdav.cesarronier.workers.dev/apk/galeria-6.0.1-arm64.apk`, 210.713.312 bytes, sha256 `ccfa1acb446e4cfbb3b9695b05a89a80caf177850bdde6afa64d0025f5d5d69f`.
 
 ## 2026-12-19 12:25 — Limpieza dentro de la galeria (modulo nuevo)
 
