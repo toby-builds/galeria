@@ -15,8 +15,16 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.navigationBarsPaddingScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,7 +37,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -93,8 +103,10 @@ fun galleryFloatingSurface(shape: Shape = CircleShape): Modifier {
 }
 
 /**
- * Floating destination group with a separate, thumb-reachable search action.
- * Its bounded width keeps the dock compact on both phones and large previews.
+ * Barra inferior con la forma de la especificacion de diseno (docs/diseno-gemini.md):
+ * ancho completo, 60 dp, separador de medio dp, tres destinos con icono de 24 dp y
+ * etiqueta caption2 a 3 dp, y el buscador como tercer destino. Sustituye al muelle
+ * flotante de ReFra, que no lleva etiquetas y deja las fotos por debajo.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -107,86 +119,83 @@ fun GalleryNavigationBarContent(
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
 ) {
-    val surfaceModifier = galleryFloatingSurface()
-    val selectedIndex = navigationItems.indexOfFirst { it.route == selectedRoute }
-    val target = selectedIndex.coerceAtLeast(0).toFloat()
-    val position by animateFloatAsState(target, GalleryIndicatorSpring, label = "dockIndicator")
-    val indicatorAlpha by animateFloatAsState(
-        if (selectedIndex >= 0) 1f else 0f,
-        label = "dockIndicatorAlpha",
-    )
-    val indicatorColor = MaterialTheme.colorScheme.surfaceContainerHighest
-    val itemPadding = 12.dp
-    Box(
+    Column(
         modifier = modifier
-            .padding(horizontal = Spacing.ScreenHorizontal, vertical = Spacing.Medium),
-        contentAlignment = Alignment.Center,
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.96f))
     ) {
+        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
         Row(
             modifier = Modifier
-                .widthIn(max = GalleryChrome.DockMaxWidth)
                 .fillMaxWidth()
-                .testTag(GalleryNavigationDockTag),
-            horizontalArrangement = Arrangement.spacedBy(GalleryChrome.DockGap),
+                .height(ComponentSize.NavigationBarHeight)
+                .navigationBarsPadding()
+                .testTag(GalleryNavigationDockTag)
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(ComponentSize.NavigationBarHeight)
-                    .then(surfaceModifier)
-                    .drawBehind {
-                        if (navigationItems.isEmpty() || indicatorAlpha <= 0f) return@drawBehind
-                        val pad = itemPadding.toPx()
-                        val itemWidth = (size.width - pad * 2) / navigationItems.size
-                        // Stretch along the travel direction while the indicator is still moving.
-                        val travel = abs(position - target).coerceAtMost(1f)
-                        val width = GalleryChrome.DockIndicatorWidth.toPx() + 20.dp.toPx() * travel
-                        val height = GalleryChrome.DockIndicatorHeight.toPx()
-                        val centre = pad + (position + 0.5f) * itemWidth
-                        val x = if (layoutDirection == LayoutDirection.Rtl) size.width - centre else centre
-                        drawRoundRect(
-                            color = indicatorColor,
-                            topLeft = Offset(x - width / 2, (size.height - height) / 2),
-                            size = Size(width, height),
-                            cornerRadius = CornerRadius(GalleryChrome.IndicatorCornerRadius.toPx()),
-                            alpha = indicatorAlpha,
-                        )
-                    }
-                    .selectableGroup()
-                    .padding(horizontal = itemPadding),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                navigationItems.forEach { item ->
-                    GalleryNavBarItem(
-                        navItem = item,
-                        isSelected = item.route == selectedRoute,
-                        onClick = onClick,
-                    )
-                }
+            navigationItems.forEach { item ->
+                GalleryNavBarItem(
+                    navItem = item,
+                    isSelected = item.route == selectedRoute,
+                    onClick = onClick,
+                )
             }
             if (onSearchClick != null) {
                 val searchBoundsModifier =
                     if (sharedTransitionScope != null && animatedVisibilityScope != null) {
                         Modifier.sharedSearchBounds(sharedTransitionScope, animatedVisibilityScope)
                     } else Modifier
-                IconButton(
-                    onClick = onSearchClick,
+                Box(
                     modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
                         .then(searchBoundsModifier)
-                        .size(ComponentSize.NavigationBarHeight)
-                        .then(surfaceModifier)
-                        .testTag(GalleryNavigationSearchTag),
+                        .testTag(GalleryNavigationSearchTag)
+                        .selectable(
+                            selected = false,
+                            role = Role.Tab,
+                            onClick = onSearchClick,
+                        ),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Search,
-                        contentDescription = stringResource(Res.string.search_media),
-                        modifier = Modifier.size(24.dp),
-                        tint = MaterialTheme.colorScheme.onSurface,
+                    BarItemContent(
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Rounded.Search,
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        },
+                        label = stringResource(Res.string.search),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun BarItemContent(
+    icon: @Composable () -> Unit,
+    label: String,
+    color: androidx.compose.ui.graphics.Color,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        icon()
+        Spacer(Modifier.height(3.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = color,
+            maxLines = 1,
+        )
     }
 }
 
@@ -196,13 +205,17 @@ fun RowScope.GalleryNavBarItem(
     isSelected: Boolean,
     onClick: (route: String) -> Unit,
 ) {
-    val selectedIconColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+    val color by animateColorAsState(
+        targetValue = if (isSelected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
         label = "selectedIconColor"
     )
     Box(
         modifier = Modifier
-            .height(ComponentSize.NavigationBarHeight)
+            .fillMaxHeight()
             .weight(1f)
             .testTag(galleryNavigationItemTag(navItem.route))
             .selectable(
@@ -212,11 +225,17 @@ fun RowScope.GalleryNavBarItem(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            modifier = Modifier.size(24.dp),
-            imageVector = navItem.icon,
-            contentDescription = navItem.name,
-            tint = selectedIconColor,
+        BarItemContent(
+            icon = {
+                Icon(
+                    modifier = Modifier.size(24.dp),
+                    imageVector = navItem.icon,
+                    contentDescription = null,
+                    tint = color,
+                )
+            },
+            label = navItem.name,
+            color = color,
         )
     }
 }
