@@ -2,7 +2,7 @@
 
 App de fotos propia de Toby, tipo Apple Photos por dentro y por fuera, con buscador estilo Google Photos y un interruptor de sincronizacion hacia su servidor (R2). Nada se le entrega hasta que este completa, compilada y con las pantallas revisadas.
 
-Ultima actualizacion: 2026-12-19 11:17 (America/Caracas)
+Ultima actualizacion: 2026-12-19 12:01 (America/Caracas)
 
 ## Base
 
@@ -197,6 +197,14 @@ Lo que NO esta hecho y no se va a presentar como hecho:
 2. Recuerdos: carrusel de tarjetas dentro de Colecciones (la pantalla y la entrada ya existen).
 3. Meses y Anos: rejilla de tarjetas con portada y recuento, y el gesto de pellizcar.
 4. Tarjetas de album al estilo de la especificacion.
+
+## 2026-12-19 12:01 — APK completa entregada
+
+- Compilacion `257dec1` verde (corrida 50503887403): APK arm64 con todos los arreglos y el pellizco.
+- Entregada: `https://galeria-webdav.cesarronier.workers.dev/apk/galeria-6.0.0-arm64.apk`, 210.696.704 bytes, sha256 `240e46ba0432143d6dd681571391f08490f5b995870ab1b3dee12dec87f1e746`, firma permanente verificada, copia en `boveda-respaldo/apk/galeria-6.0.0-arm64.apk`.
+- Comprobada en emulador Android 14 antes de mandarla: abre, recorre asistente, Biblioteca (Dias/Meses/Anos), Colecciones, Buscar, Visor y Ajustes en claro y oscuro, sin cerrarse.
+- El pellizco no se pudo probar en el emulador (Maestro no hace gestos de dos dedos); se le dijo a Toby tal cual.
+- Avisado: los modelos ya descargados (527,7 MB) se conservan al actualizar, mismo paquete y misma llave.
 
 ## 2026-12-19 11:17 — arreglos de la grabacion de Toby y pellizco
 
