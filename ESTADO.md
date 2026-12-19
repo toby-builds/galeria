@@ -326,3 +326,12 @@ Colecciones, Meses y Anos, Recuerdos y buscador.
 - Revisar las capturas antes de mandar nada.
 - Nada de datos personales en repos publicos (el repo es publico: no subir fotos, ni tokens, ni la llave).
 - Todo lo que se construye queda en su repositorio; los borradores se borran.
+
+### 18:14 - Arreglo del cargador del sistema
+- La compilacion del commit `1dc3ee1` fallo en `:app:commonApp:compileAndroidMain`:
+  `MediaUtilsProvider.kt:361 @Composable invocations can only happen from the context of a @Composable function`.
+  Causa: el cargador se creaba como valor por defecto de la funcion.
+- Arreglo en el commit `b350b3f`: el cargador se crea dentro de la funcion (`remember(context.applicationContext)`).
+- Compilacion nueva: run 50546531430. La anterior (50544828368) cancelada.
+- Siguiente: capturas + medicion ANR contra la linea base (26 bloqueos, 17 363 ms), APK 6.0.5.
+
