@@ -2,7 +2,7 @@
 
 App de fotos propia de Toby, tipo Apple Photos por dentro y por fuera, con buscador estilo Google Photos y un interruptor de sincronizacion hacia su servidor (R2). Nada se le entrega hasta que este completa, compilada y con las pantallas revisadas.
 
-Ultima actualizacion: 2026-12-18 23:00 (America/Caracas)
+Ultima actualizacion: 2026-12-19 00:15 (America/Caracas)
 
 ## Base
 
@@ -63,6 +63,19 @@ Ultima actualizacion: 2026-12-18 23:00 (America/Caracas)
 - Servidor WebDAV DESPLEGADO Y PROBADO: https://galeria-webdav.cesarronier.workers.dev/dav — responde 401 sin credenciales y con ellas acepta PROPFIND, MKCOL, PUT, GET y listado. Bucket R2 `galeria`. Credenciales en R2: `boveda-respaldo/llaves-del-sistema/galeria-webdav-2026-12-18.txt` (usuario `toby`). Codigo en `server/webdav/`.
 - Firebase: app `com.dot.gallery` (alias Galeria) registrada en el proyecto `calendario-toby`, el mismo de Notas, Clave y Recordatorios. App ID `1:873968048743:android:f7fcae91e5f6622d5d52c2`. `google-services.json` reconstruido y puesto en `app/androidApp/`.
 - Perro guardian, lado app: `app/androidApp/src/main/java/com/toby/galeria/AvisosFcm.kt` (servicio de FCM, canal "galeria_avisos", no molesta si la app esta abierta) y sus permisos y servicio en el manifiesto. Pendiente el envio desde el servidor (Worker con la cuenta de servicio de Firebase) y la prueba con la app cerrada.
+
+
+## 2026-12-19 00:15
+
+- Flujo de capturas suelto (`capturas.yml`, workflow_dispatch con `run_id`): baja el APK x86_64 de una corrida anterior y no recompila. Tarda unos 10 minutos.
+- Primera tanda de capturas ejecutada con exito: Maestro abrio la app y tomo las cuatro pantallas, pero las imagenes no llegaron al artefacto y las etiquetas "Colecciones/Buscar/Biblioteca" no se encontraron (probablemente el emulador seguia en ingles). Corregido en `ci/capturas.sh` y `ci/capturas.yaml`: locale forzado, recogida de las capturas con `find` y volcado de la jerarquia de vistas en `capturas/jerarquia.txt`.
+- Barra inferior reescrita a la especificacion (`ClassicNavigationBar.kt`): 60 dp, tres destinos, icono 24 dp, etiqueta caption2 a 3 dp, separador de 0.5 dp y fondo translucido. Sustituye la NavigationBar de Material y su pastilla.
+
+## Perro guardian: decision de diseno
+
+- Aviso instantaneo (copia terminada, error de subida): lo lanza la propia app al terminar la copia; no depende de nadie y llega con la app en segundo plano.
+- Vigilancia de que el mecanismo sigue vivo: trabajo periodico (WorkManager) que compara la ultima copia buena con la regla y avisa si lleva demasiado tiempo callado. Es lo que responde a "si el mecanismo se cae, enterarse".
+- Aviso desde el servidor (FCM): el servicio de la app ya esta puesto y compila. Falta la cuenta de servicio de Firebase para que el Worker pueda empujar mensajes; sin ella, el canal instantaneo del servidor queda sin usar.
 
 ## Pendiente inmediato
 

@@ -5,19 +5,29 @@
 
 package com.dot.gallery.core.presentation.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemColors
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -28,6 +38,9 @@ import org.jetbrains.compose.resources.stringResource
 
 const val ClassicNavigationSearchTag = "Classic.NavigationSearch"
 
+/** Alto de la barra, sin contar el inset del gesto de navegacion (especificacion 1.1). */
+private val BarHeight = 60.dp
+
 /**
  * Position of the Search item among [itemCount] classic destinations: the middle, so two
  * destinations get it between them. Returns -1 when [showSearch] is false.
@@ -36,13 +49,10 @@ fun classicSearchSlot(itemCount: Int, showSearch: Boolean): Int =
     if (showSearch) itemCount.coerceAtLeast(0) / 2 else -1
 
 /**
- * The classic Material bottom bar. Pure rendering extracted unchanged from the
- * app's `ClassicNavBar` so docs previews render the same bar without a
- * NavController.
- *
- * A non-null [onSearchClick] adds a Search item in the middle of the destinations. It is an
- * action rather than a destination, so it is never shown as selected; the host passes null on
- * the search screen to hide it.
+ * Barra inferior con la forma de la especificacion de diseno (docs/diseno-gemini.md):
+ * 60 dp de alto, tres destinos, icono de 24 dp, etiqueta caption2 a 3 dp del icono,
+ * separador de medio dp arriba y fondo translucido. No usa la NavigationBar de
+ * Material para no arrastrar su indicador en forma de pastilla.
  */
 @Composable
 fun ClassicNavigationBarContent(
@@ -51,49 +61,86 @@ fun ClassicNavigationBarContent(
     onClick: (route: String) -> Unit,
     onSearchClick: (() -> Unit)? = null,
 ) {
-    val colors = NavigationBarItemDefaults.colors(
-        indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
-        selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        selectedTextColor = MaterialTheme.colorScheme.onSurface,
-        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
     val searchSlot = classicSearchSlot(navigationItems.size, showSearch = onSearchClick != null)
-    NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.96f))
     ) {
-        navigationItems.forEachIndexed { index, item ->
-            if (index == searchSlot && onSearchClick != null) {
-                ClassicSearchBarItem(onSearchClick, colors)
+        HorizontalDivider(
+            thickness = 0.5.dp,
+            color = MaterialTheme.colorScheme.outline
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(BarHeight)
+                .navigationBarsPadding(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            navigationItems.forEachIndexed { index, item ->
+                if (index == searchSlot && onSearchClick != null) {
+                    AppleBarItem(
+                        label = stringResource(Res.string.search),
+                        selected = false,
+                        onClick = onSearchClick,
+                        modifier = Modifier.testTag(ClassicNavigationSearchTag),
+                        icon = { ClassicSearchIcon() }
+                    )
+                }
+                AppleBarItem(
+                    label = item.name,
+                    selected = item.route == selectedRoute,
+                    onClick = { onClick(item.route) },
+                    icon = { NavigationItemIcon(item) }
+                )
             }
-            val selected = item.route == selectedRoute
-            NavigationBarItem(
-                selected = selected,
-                colors = colors,
-                onClick = { onClick(item.route) },
-                label = { NavigationItemLabel(item) },
-                icon = { NavigationItemIcon(item) }
-            )
-        }
-        if (searchSlot == navigationItems.size && onSearchClick != null) {
-            ClassicSearchBarItem(onSearchClick, colors)
+            if (searchSlot == navigationItems.size && onSearchClick != null) {
+                AppleBarItem(
+                    label = stringResource(Res.string.search),
+                    selected = false,
+                    onClick = onSearchClick,
+                    modifier = Modifier.testTag(ClassicNavigationSearchTag),
+                    icon = { ClassicSearchIcon() }
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun RowScope.ClassicSearchBarItem(
-    onSearchClick: () -> Unit,
-    colors: NavigationBarItemColors,
+private fun RowScope.AppleBarItem(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    NavigationBarItem(
-        selected = false,
-        colors = colors,
-        onClick = onSearchClick,
-        modifier = Modifier.testTag(ClassicNavigationSearchTag),
-        label = { ClassicSearchLabel() },
-        icon = { ClassicSearchIcon() },
-    )
+    val color: Color = if (selected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Column(
+        modifier = modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        CompositionLocalProvider(LocalContentColor provides color) {
+            icon()
+        }
+        Spacer(Modifier.height(3.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = color,
+            maxLines = 1
+        )
+    }
 }
 
 @Composable
