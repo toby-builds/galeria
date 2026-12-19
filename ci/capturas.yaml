@@ -66,14 +66,12 @@ appId: com.dot.gallery
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 03-buscar
-- tapOn:
-    text: "Library"
-    optional: true
-- tapOn:
-    text: "Biblioteca"
-    optional: true
+# La busqueda ocupa la pantalla entera (sin barra inferior): se sale con atras.
+- back
+- waitForAnimationToEnd
+- back
 - waitForAnimationToEnd
 - tapOn:
-    point: "50%,30%"
+    point: "20%,22%"
 - waitForAnimationToEnd
 - takeScreenshot: 04-visor
