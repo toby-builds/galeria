@@ -86,7 +86,46 @@ Ultima actualizacion: 2026-12-19 01:35 (America/Caracas)
 - La barra inferior que se veia era el muelle flotante de ReFra (dos iconos y un circulo de busqueda, sin etiquetas), no la barra clasica. Se reescribio `GalleryNavigationBarContent` a la especificacion: ancho completo, 60 dp, separador de medio dp, tres destinos con icono de 24 dp y etiqueta caption2. `ComponentSize.NavigationBarHeight` paso de 64 a 60 dp.
 - Traducciones: los modulos library, albums, timeline y search no tenian NADA en espanol (197 cadenas). Se tradujeron las 197 y se crearon sus `values-es-rES/strings.xml`.
 
+## 2026-12-19 04:10 — capturas de la compilacion a160d83 y perro guardian
+
+Capturas reales revisadas (artefacto `capturas` de la corrida 50461968337, commit a160d83):
+
+- La biblioteca abre en espanol, agrupa por dia ("Hoy") y muestra 12 fotos de prueba.
+- **Fallo encontrado mirando la captura**: la barra inferior pintaba los iconos pero NO las
+  etiquetas. El relleno de la barra de sistema se aplicaba dentro de los 60 dp, asi que el
+  contenido quedaba aplastado. Arreglado en `0103216` (orden de `navigationBarsPadding()` y
+  `height()`).
+- La biblioteca llevaba una tarjeta grande "Pictures" encima de la rejilla (funcion de ReFra).
+  La especificacion (1.1) no la pone ahi: `aboveGridContent` queda en null. Quitada en `0103216`.
+- La barra superior seguia siendo la de ReFra (logo circular + cuatro botones). Nueva
+  `GaleriaBarraSuperior` en `2fd992e`: titulo grande "Biblioteca" (34 sp) que se encoge a 17 sp
+  al hacer scroll, capsula "Seleccionar/Cancelar" de 34 dp y el menu de siempre.
+
+Perro guardian (commit `dc51c2e`), en `app/commonApp/src/androidMain/kotlin/com/dot/gallery/guardian/PerroGuardian.kt`:
+
+- `AvisoGaleria`: canal `galeria_avisos`, notificacion con la app cerrada.
+- `EstadoCopia`: el worker de subida anota la ultima copia buena y si la copia esta encendida
+  (se engancha en `CloudUploadWorker`, sin tocar su comportamiento).
+- `Vigilante`: alarma exacta cada 6 h (`setExactAndAllowWhileIdle`, permiso SCHEDULE_EXACT_ALARM;
+  si el sistema no deja alarmas exactas cae a `setAndAllowWhileIdle`), receptor
+  `ReceptorVigilante`, y `ReceptorArranque` para BOOT_COMPLETED / MY_PACKAGE_REPLACED.
+  Avisa "La copia dejo de funcionar" si la copia esta encendida y no hay copia buena en 48 h.
+- Con la copia apagada no avisa nada: `copia_activa` queda en false y el vigilante calla.
+- Camino de servidor: `AvisosFcm` recibe avisos del tema `galeria` (Firebase) y los deja en la
+  barra si la app no esta abierta.
+
+Prueba con la app cerrada: `.github/workflows/avisos.yml` + `ci/avisos/prueba.sh`.
+Instala, abre para que Firebase de el identificador, quita la app de recientes, mata el proceso,
+arma la alarma del vigilante a 90 s y hace captura de la barra de avisos. Evidencia en la rama
+`avisos-evidencia` y en el artefacto `avisos`.
+
 ## Pendiente inmediato
+
+- Correr `.github/workflows/avisos.yml` contra la compilacion `2fd992e` y mirar la captura
+  `03-aviso-app-cerrada.png`: si el aviso no esta, el punto 1 de Toby NO cumple y hay que decirlo.
+- Volver a capturar con la barra superior nueva y la barra inferior con etiquetas.
+
+## Pendiente inmediato (anterior)
 
 - Mirar el artefacto `capturas` de la corrida 50434128579 cuando termine y decidir la siguiente pegada de diseno con los ojos en la pantalla, no en la especificacion.
 - Envio de avisos desde el Worker (FCM v1 con cuenta de servicio) y su prueba en el emulador con la app cerrada.
