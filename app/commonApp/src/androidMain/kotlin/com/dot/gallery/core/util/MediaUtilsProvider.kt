@@ -356,13 +356,13 @@ fun SetupMediaProviders(
     mediaHandler: MediaHandler,
     mediaSelector: MediaSelector,
     mediaImageRenderer: MediaImageRenderer = GlideMediaImageRenderer,
-    /** Miniaturas de la rejilla pedidas al sistema, decodificadas fuera del hilo que dibuja. */
-    sistemaThumbnailRenderer: MediaImageRenderer = remember {
-        SistemaThumbnailRenderer(LocalContext.current.applicationContext)
-    },
     content: @Composable () -> Unit
 ): Unit {
     val context = LocalContext.current
+    // Miniaturas de la rejilla pedidas al sistema y decodificadas fuera del hilo que dibuja.
+    val sistemaThumbnailRenderer: MediaImageRenderer = remember(context.applicationContext) {
+        SistemaThumbnailRenderer(context.applicationContext)
+    }
     val component = (context.applicationContext as ComponentOwner).component
     CompositionLocalProvider(
     LocalEventHandler provides eventHandler,
