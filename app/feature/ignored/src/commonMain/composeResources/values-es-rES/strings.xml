@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_save">Guardar</string>
+    <string name="albums">Álbumes</string>
+    <string name="continue_string">Continuar</string>
+    <string name="go_back">Volver</string>
+    <string name="ignored_albums">Álbumes ignorados</string>
+    <string name="no_ignored_albums">No hay nada ignorado</string>
+    <string name="setup_type_regex_example_second_subtitle">.*/WhatsApp/.*</string>
+    <string name="setup_type_regex_example_third_subtitle">/storage/emulated/0/DCIM/.*</string>
+    <string name="setup_type_regex_example_title">Ejemplos</string>
+    <string name="setup_type_regex_first_subtitle">.*Capturas.*</string>
+    <string name="unknown_album">Desconocido</string>
+    <string name="no_matches">No hay coincidencias</string>
+    <string name="matched_more_count">+%1$d más</string>
+    <string name="album_items_count">%1$d elementos</string>
+    <string name="continue_with_count">%1$s · %2$d</string>
+    <string name="ignored_summary_title">Fuera de la vista, pero en tu teléfono</string>
+    <string name="ignored_summary_body">Los álbumes ignorados nunca se mueven ni se borran. Solo dejan de aparecer donde tú elijas.</string>
+    <string name="ignored_rules_label">activas</string>
+    <string name="ignored_albums_hidden_label">fuera de la vista</string>
+    <string name="ignored_filter_all">Todos</string>
+    <string name="ignored_filter_single">Un álbum</string>
+    <string name="ignored_filter_several">Varios álbumes</string>
+    <string name="ignored_filter_patterns">Patrones</string>
+    <string name="ignored_filter_empty">No hay reglas de este tipo</string>
+    <string name="ignored_group_both">Álbumes y cronología</string>
+    <string name="ignored_group_both_summary">Ocultos en toda la galería</string>
+    <string name="ignored_group_albums">Solo en la pestaña de álbumes</string>
+    <string name="ignored_group_albums_summary">Sus fotos siguen saliendo en la cronología</string>
+    <string name="ignored_group_timeline">Solo en la cronología</string>
+    <string name="ignored_group_timeline_summary">Los álbumes se quedan en colecciones y sus fotos salen de la cronología</string>
+    <string name="ignored_kind_single">Un álbum</string>
+    <string name="ignored_footnote">Los archivos se quedan donde están, así que otras apps y las copias en la nube los siguen viendo. Para encerrar fotos, usa la caja fuerte.</string>
+    <string name="ignored_add_action">Ignorar álbumes</string>
+    <string name="ignored_empty_body">Esconde los álbumes por los que no quieres pasar, como capturas de pantalla o descargas de chats. No se mueve ni se borra nada.</string>
+    <string name="ignored_rule_hidden_from">Oculto de</string>
+    <string name="ignored_rule_name">Nombre</string>
+    <string name="ignored_rule_name_unset">Sin poner</string>
+    <string name="ignored_rule_pattern">Patrón de ruta</string>
+    <string name="ignored_location_albums">Pestaña de álbumes</string>
+    <string name="ignored_location_timeline">Cronología</string>
+    <string name="ignored_location_both">Álbumes y cronología</string>
+    <string name="ignored_stop">Dejar de ignorar</string>
+    <string name="ignored_stopped">Ya no se ignora %1$s</string>
+    <string name="ignored_undo">Deshacer</string>
+    <string name="ignored_setup_step">Paso %1$d de %2$d</string>
+    <string name="ignored_setup_choose_title">Elige qué ignorar</string>
+    <string name="ignored_setup_edit_albums_title">Cambiar lo que se ignora</string>
+    <string name="ignored_method_albums">Álbumes</string>
+    <string name="ignored_method_pattern">Patrón de ruta</string>
+    <string name="ignored_search_albums">Buscar álbumes</string>
+    <string name="ignored_search_empty">Ningún álbum coincide con «%1$s»</string>
+    <string name="ignored_album_already_ignored">Ya se ignora</string>
+    <string name="ignored_action_back">Atrás</string>
+    <string name="ignored_pattern_label">Patrón de la ruta de la carpeta</string>
+    <string name="ignored_pattern_no_matches">Todavía no coincide ningún álbum. Las carpetas que se creen después y coincidan también se ocultan.</string>
+    <string name="ignored_pattern_invalid">Patrón no válido. Revisa los corchetes y los caracteres especiales.</string>
+    <string name="ignored_pattern_in_use">Otra regla ya usa este patrón.</string>
+    <string name="ignored_matches_title">Coincidencias</string>
+    <string name="ignored_examples_summary">Toca uno para empezar con él. El patrón tiene que coincidir con la ruta entera de la carpeta.</string>
+    <string name="ignored_example_screenshots">Cualquier cosa con «Capturas» en la ruta</string>
+    <string name="ignored_example_whatsapp">Todo lo que hay dentro de la carpeta de WhatsApp</string>
+    <string name="ignored_example_dcim">Todo lo que hay bajo DCIM en el almacenamiento interno</string>
+    <string name="ignored_setup_where_title">¿Dónde se ocultan?</string>
+    <string name="ignored_setup_edit_where_title">Editar esta regla</string>
+    <string name="ignored_hide_from">Ocultar de</string>
+    <string name="ignored_hide_from_summary">No se borra nada. Esto lo puedes cambiar después.</string>
+    <string name="ignored_option_albums_summary">El álbum sale de colecciones. Sus fotos siguen en la cronología.</string>
+    <string name="ignored_option_timeline_summary">Sus fotos salen de la cronología. El álbum se queda en colecciones.</string>
+    <string name="ignored_option_both">En todas partes</string>
+    <string name="ignored_option_both_summary">Oculto en colecciones y en la cronología.</string>
+    <string name="ignored_name_label">Nombre de la regla (opcional)</string>
+    <string name="ignored_confirm_pattern">Ignorar los álbumes que coincidan</string>
+    <plurals name="ignored_rules_count">
+        <item quantity="one">%1$d regla</item>
+        <item quantity="other">%1$d reglas</item>
+    </plurals>
+    <plurals name="ignored_albums_hidden_count">
+        <item quantity="one">%1$d álbum</item>
+        <item quantity="other">%1$d álbumes</item>
+    </plurals>
+    <plurals name="ignored_kind_several">
+        <item quantity="one">%1$d álbum</item>
+        <item quantity="other">%1$d álbumes</item>
+    </plurals>
+    <plurals name="ignored_kind_pattern">
+        <item quantity="one">Patrón de ruta · %1$d coincidencia</item>
+        <item quantity="other">Patrón de ruta · %1$d coincidencias</item>
+    </plurals>
+    <plurals name="ignored_pattern_matches">
+        <item quantity="one">Coincide %1$d álbum. Se actualiza mientras escribes.</item>
+        <item quantity="other">Coinciden %1$d álbumes. Se actualiza mientras escribes.</item>
+    </plurals>
+    <plurals name="ignored_selection_summary">
+        <item quantity="one">%1$d álbum · %2$d elementos</item>
+        <item quantity="other">%1$d álbumes · %2$d elementos</item>
+    </plurals>
+    <string name="ignored_confirm_albums">Ignorar los álbumes elegidos</string>
+</resources>

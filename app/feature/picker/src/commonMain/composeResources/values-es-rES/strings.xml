@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photos">Fotos</string>
+    <string name="albums">Álbumes</string>
+    <string name="favorites">Favoritos</string>
+    <string name="preview">Vista previa</string>
+    <string name="close">Cerrar</string>
+    <string name="security_private_folder">Carpeta privada</string>
+    <string name="cloud">Servidor</string>
+    <string name="vault">Caja fuerte</string>
+    <string name="action_add">Añadir</string>
+    <string name="action_add_count">Añadir %1$d</string>
+    <string name="action_ok">Vale</string>
+    <string name="add_media">Añadir archivos</string>
+    <string name="picker_selected_count">%1$d elegidos</string>
+    <string name="picker_preparing_title">Preparando tus archivos</string>
+    <string name="picker_preparing">Preparando %1$d de %2$d…</string>
+    <string name="picker_preparing_generic">Preparando…</string>
+    <string name="picker_prepare_failed">Algunos archivos no se pudieron preparar</string>
+    <string name="picker_locked_title">Configura un bloqueo de pantalla</string>
+    <string name="locked">Bloqueado</string>
+    <string name="locked_album_security_error">Configura antes una protección del teléfono (PIN, patrón, contraseña o huella) para bloquear o desbloquear álbumes.</string>
+    <string name="picker_vault_intro_title">Elige una caja fuerte</string>
+    <string name="picker_vault_intro">Desbloquea una caja fuerte para elegir de ahí. Solo se descifra lo que añadas.</string>
+    <string name="picker_vault_notice">Solo se descifra lo que añadas, al tocar Añadir.</string>
+    <string name="picker_cloud_notice">Lo que añadas se descarga primero, así que los vídeos grandes pueden tardar.</string>
+    <string name="picker_empty_title">Todavía no hay nada que elegir</string>
+    <string name="picker_empty_summary">Aquí salen las fotos y los vídeos. Prueba Álbumes para la carpeta privada, las cajas fuertes y el servidor.</string>
+    <string name="picker_empty_source">Aquí todavía no hay nada.</string>
+    <string name="header_today">Hoy</string>
+    <string name="header_yesterday">Ayer</string>
+</resources>
