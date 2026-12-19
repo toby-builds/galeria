@@ -168,6 +168,25 @@ Lo que NO esta hecho y no se va a presentar como hecho:
 - Captura del visor con una foto abierta: el flujo de Maestro no llegaba a abrirla; corregido en
   `6093368` (reabre la app y toca una foto).
 
+## Siguiente modulo despues del diseno: Limpieza dentro de la galeria
+
+Decision de Toby (aprobada con pulgar arriba, comunicada el 2026-12-19 09:10): el motor de la app
+Limpieza va DENTRO de la galeria, para no tener dos apps, con una opcion para automatizar el borrado
+de capturas de pantalla.
+
+**Cuando:** cuando el diseno de la galeria este terminado. No se toca antes ni se desvia de
+Colecciones, Meses y Anos, Recuerdos y buscador.
+
+**Que hay que traer de Limpieza 1.5 (ya probada y aprobada por Toby hoy, es traerla, no inventarla):**
+
+- Reglas por carpeta o album (que se limpia y que no).
+- Intervalo entre corridas.
+- Umbral de edad (borrar lo que tenga mas de X dias).
+- Papelera propia con 30 dias antes de borrar de verdad.
+- Aviso de que la corrida ocurrio.
+- Vigilante que avisa si una corrida no ocurre (el mismo patron del perro guardian de la copia:
+  alarma exacta + receptor de arranque).
+
 ## Pendiente inmediato
 
 - Correr `.github/workflows/avisos.yml` contra la compilacion `2fd992e` y mirar la captura
