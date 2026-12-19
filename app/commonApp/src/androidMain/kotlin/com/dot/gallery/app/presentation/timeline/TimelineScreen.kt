@@ -39,6 +39,7 @@ import com.dot.gallery.feature.timeline.TimelineContent
 import com.dot.gallery.feature.timeline.storycards.StoryCardsViewModel
 import com.dot.gallery.app.presentation.storycards.components.StoryCardsRow
 import com.dot.gallery.app.presentation.main.MainScreenTopBar
+import com.dot.gallery.generated.resources.nav_timeline
 import com.dot.gallery.core.presentation.util.Screen
 import com.dot.gallery.core.presentation.util.rememberBottomBarInset
 import kotlinx.coroutines.flow.emitAll
