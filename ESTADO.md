@@ -2,7 +2,7 @@
 
 App de fotos propia de Toby, tipo Apple Photos por dentro y por fuera, con buscador estilo Google Photos y un interruptor de sincronizacion hacia su servidor (R2). Nada se le entrega hasta que este completa, compilada y con las pantallas revisadas.
 
-Ultima actualizacion: 2026-12-19 12:01 (America/Caracas)
+Ultima actualizacion: 2026-12-19 12:25 (America/Caracas)
 
 ## Base
 
@@ -197,6 +197,16 @@ Lo que NO esta hecho y no se va a presentar como hecho:
 2. Recuerdos: carrusel de tarjetas dentro de Colecciones (la pantalla y la entrada ya existen).
 3. Meses y Anos: rejilla de tarjetas con portada y recuento, y el gesto de pellizcar.
 4. Tarjetas de album al estilo de la especificacion.
+
+## 2026-12-19 12:25 — Limpieza dentro de la galeria (modulo nuevo)
+
+Orden del padre: arrancar el modulo de Limpieza que Toby aprobo, con lo que el ya definio en su app Limpieza 1.5 (carpetas elegidas por el, intervalo personalizable, gratis y sin Google).
+
+Hecho en `f8c397b` (sin tocar nada del diseno):
+- `app/commonApp/src/androidMain/kotlin/com/dot/gallery/limpieza/Limpieza.kt`: `LimpiezaPrefs` (carpetas, intervalo en horas, edad minima, ultima corrida), `PapeleraLimpieza` (copia el archivo a la carpeta privada y borra el original; a los 30 dias se borra de verdad; se puede recuperar), `MotorLimpieza` (consulta MediaStore por carpeta y edad, salta favoritos y papelera, maximo 300 por corrida, avisa al terminar) y `VigilanteLimpieza` (alarma exacta cada intervalo + vigilante que avisa si una corrida no ocurre; receptores de arranque y de actualizacion de la app).
+- `LimpiezaPantalla.kt` en Ajustes: interruptor, intervalo (3/4/6/12/24 h), edad (7/30/60/90 dias), carpetas del telefono con su nombre corto, papelera con recuperar y vaciar, ultima corrida y boton "Probar ahora".
+- Cableado: `SettingsRoute.LIMPIEZA`, `Screen.SettingsLimpiezaScreen`, fila en el panel de Ajustes, entrada en el grafo de navegacion y receptores en el manifiesto.
+- Requisito real: sin el permiso de "modificar fotos" (MANAGE_MEDIA) la app no puede borrar en segundo plano. La pantalla lo detecta, avisa y lleva al permiso; el vigilante tambien avisa si falta. Sin permiso no se toca ni una foto.
 
 ## 2026-12-19 12:01 — APK completa entregada
 
