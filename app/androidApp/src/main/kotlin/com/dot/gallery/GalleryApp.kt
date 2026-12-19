@@ -441,6 +441,7 @@ class GalleryApp : Application(), SingletonSketch.Factory, ComponentOwner {
         val mediaStoreRefresh = MediaStoreForegroundRefresh(readVersion = { mediaStoreVersion })
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
+                com.dot.gallery.guardian.AppAbierta.estaAbierta = true
                 appScope.launch {
                     startupGate.awaitFirstContent()
                     runCatching { cloudSyncScheduler.syncOnAppOpen() }
@@ -450,9 +451,24 @@ class GalleryApp : Application(), SingletonSketch.Factory, ComponentOwner {
             }
 
             override fun onStop(owner: LifecycleOwner) {
+                com.dot.gallery.guardian.AppAbierta.estaAbierta = false
                 appScope.launch(Dispatchers.Main.immediate) { mediaStoreRefresh.onBackground() }
             }
         })
+
+        // Perro guardian: el tema de avisos del servidor y la alarma que vigila la copia.
+        appScope.launch {
+            runCatching {
+                com.google.firebase.messaging.FirebaseMessaging.getInstance()
+                    .subscribeToTopic("galeria")
+                    .addOnSuccessListener { Log.i("GaleriaAvisos", "tema galeria suscrito") }
+                    .addOnFailureListener { Log.w("GaleriaAvisos", "no se pudo suscribir al tema", it) }
+                com.google.firebase.messaging.FirebaseMessaging.getInstance().token
+                    .addOnSuccessListener { Log.i("GaleriaAvisos", "token guardado: ${'$'}it") }
+                    .addOnFailureListener { Log.w("GaleriaAvisos", "sin token", it) }
+            }
+            runCatching { com.dot.gallery.guardian.Vigilante.armar(this@GalleryApp) }
+        }
 
         StartupTracer.end(onCreateSpan)
     }

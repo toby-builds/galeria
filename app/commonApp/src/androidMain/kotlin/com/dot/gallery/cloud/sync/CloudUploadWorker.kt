@@ -143,6 +143,14 @@ class CloudUploadWorker @Inject constructor(
                 it.isActive && (isManual || it.syncEnabled) &&
                     (targetConfigId <= 0L || it.id == targetConfigId)
             }
+            // Perro guardian: la copia esta encendida si alguna cuenta activa tiene
+            // sincronizacion. Con la copia apagada el vigilante no avisa de nada.
+            runCatching {
+                com.dot.gallery.guardian.EstadoCopia.marcarActiva(
+                    applicationContext,
+                    configs.any { it.isActive && it.syncEnabled }
+                )
+            }
             if (activeConfigs.isEmpty()) {
                 printDebug("CloudUploadWorker: No active server config (manual=$isManual, target=$targetConfigId)")
                 return WorkerResult.Success()
@@ -437,6 +445,13 @@ class CloudUploadWorker @Inject constructor(
             // removed ONLY once it's confirmed present on EVERY cloud that album backs up to.
             // This runs after all uploads so partial fan-out never causes data loss.
             runDeleteLocalPass()
+
+            // Perro guardian: anota que la copia funciono y avisa si hubo algo nuevo.
+            runCatching {
+                com.dot.gallery.guardian.EstadoCopia.copiaTerminada(
+                    applicationContext, completedItems, failedItems
+                )
+            }
 
             printDebug("CloudUploadWorker: Upload check complete")
             return if (failedItems == 0 && !unavailableAccounts) WorkerResult.Success()

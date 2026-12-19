@@ -1,0 +1,90 @@
+name: Galeria - prueba del aviso con la app cerrada
+
+# Comprueba en el emulador que el perro guardian avisa con la app CERRADA:
+# instala la copia, la abre para que Firebase le de su identificador, la quita
+# de recientes, arma la alarma del vigilante y hace captura de la barra de
+# avisos. Deja el registro y las capturas en la rama avisos-evidencia.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Numero de la compilacion de la que se baja el APK (vacio: la ultima buena)"
+        required: false
+        default: ""
+      espera_fcm:
+        description: "Segundos de espera para un aviso del servidor (0 = no probar)"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  avisos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Bajar el APK del emulador
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -e
+          if [ -z "$RUN_ID" ]; then
+            RUN_ID=$(curl -s -H "Authorization: token $GH_TOKEN" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" \
+              | python3 -c "import json,sys;print([a['workflow_run']['id'] for a in json.load(sys.stdin)['artifacts'] if a['name']=='apk-galeria-X86_64'][0])")
+          fi
+          echo "compilacion: $RUN_ID"
+          mkdir -p apk
+          curl -sL -H "Authorization: token $GH_TOKEN" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs/$RUN_ID/artifacts" \
+            | python3 -c "import json,sys;[print(a['id']) for a in json.load(sys.stdin)['artifacts'] if a['name']=='apk-galeria-X86_64']" > /tmp/art.txt
+          curl -sL -H "Authorization: token $GH_TOKEN" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/$(cat /tmp/art.txt)/zip" -o apk/apk.zip
+          cd apk && unzip -o -q apk.zip && rm apk.zip && ls -l
+
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          if test -c /dev/kvm; then sudo chmod 666 /dev/kvm; fi
+
+      - name: Emulador y prueba
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ESPERA_FCM: ${{ inputs.espera_fcm }}
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash ci/avisos/prueba.sh
+
+      - name: Guardar la evidencia
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/rama"
+          cp -r evidencia/. "$RUNNER_TEMP/rama/" 2>/dev/null || true
+          cd "$RUNNER_TEMP/rama"
+          { echo "== contenido =="; ls -la; } > 00-contenido.txt 2>&1 || true
+          git init -q -b avisos-evidencia
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' commit -qm "Evidencia del aviso con la app cerrada" || echo "nada nuevo"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" avisos-evidencia || echo "no se pudo guardar la rama"
+
+      - name: Guardar capturas
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: avisos
+          path: evidencia/
+          if-no-files-found: warn
