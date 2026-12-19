@@ -152,7 +152,9 @@ internal fun LibraryShortcuts(
         columns = if (layout == LibraryHeaderLayout.WIDE) {
             LibraryShortcutSize.COLUMNS * 2
         } else LibraryShortcutSize.COLUMNS,
-        collapsible = layout == LibraryHeaderLayout.COMPACT && !showAllShortcuts,
+        // En Colecciones se ven todas las secciones, como en la app de fotos de Apple;
+        // nada de esconder la mitad detras de "Mostrar mas".
+        collapsible = false,
         collapsedRows = collapsedShortcutRows(working),
         mapContent = if (state.mapsEnabled) mapContent else null,
         onClick = onNavigate,
