@@ -84,17 +84,19 @@ object Diagnostico {
 
     private fun anotar(context: Context, tardanza: Long, traza: Array<StackTraceElement>) {
         try {
+            // Compacto a proposito: 8 marcos con el nombre corto de la clase. Asi el informe
+            // cabe en un mensaje y se puede mandar sin que se corte.
             val pila = traza
-                .take(24)
-                .joinToString("\n    ") { "${it.className}.${it.methodName}(${it.fileName}:${it.lineNumber})" }
+                .filterNot { it.className.startsWith("android.os.") || it.className.startsWith("java.lang.Thread") }
+                .take(8)
+                .joinToString("\n    ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
             val memoria = Runtime.getRuntime()
             val linea = buildString {
                 append(formato.format(Date()))
-                append("  bloqueo de ").append(tardanza).append(" ms")
-                append("  pantalla=").append(pantalla)
-                append("  memoria=").append((memoria.totalMemory() - memoria.freeMemory()) / 1048576).append(" MB de ")
-                append(memoria.maxMemory() / 1048576).append(" MB")
-                append("\n    hilo principal:\n    ").append(pila).append("\n")
+                append(" · ").append(tardanza).append(" ms · ").append(pantalla)
+                append(" · ").append((memoria.totalMemory() - memoria.freeMemory()) / 1048576)
+                append("/").append(memoria.maxMemory() / 1048576).append(" MB\n    ")
+                append(pila).append("\n")
             }
             val f = archivo(context)
             val previo = if (f.exists()) f.readText() else ""
