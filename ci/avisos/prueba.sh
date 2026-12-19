@@ -25,7 +25,7 @@ adb wait-for-device
 sleep 15
 anota "google play services: $(adb shell pm list packages 2>/dev/null | grep -c 'com.google.android.gms')"
 adb shell settings put global window_animation_scale 0 >/dev/null 2>&1 || true
-APK=$(ls apk/*.apk | head -1)
+APK=$(find apk -name "*.apk" | head -1)
 anota "instalando $APK"
 if ! adb install -r "$APK"; then anota "no se pudo instalar"; exit 1; fi
 adb shell pm grant "$APP" android.permission.POST_NOTIFICATIONS 2>/dev/null || true
