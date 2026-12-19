@@ -131,7 +131,9 @@ appId: com.dot.gallery
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 05-ajustes
-# Limpieza dentro de Ajustes.
+# Limpieza dentro de Ajustes: hay que bajar para que aparezca.
+- scroll
+- waitForAnimationToEnd
 - tapOn:
     text: "Limpieza"
     optional: true
