@@ -142,7 +142,11 @@ class GalleryApp : Application(), SingletonSketch.Factory, ComponentOwner {
      * — including ContentProvider.attachInfo paths — sees real values.
      */
     override fun attachBaseContext(base: Context) {
-        super.attachBaseContext(base)
+        // La app es de una sola persona y habla espanol: se fija el idioma para que
+        // no dependa del idioma del telefono ni de la region.
+        val configuracion = android.content.res.Configuration(base.resources.configuration)
+        configuracion.setLocale(java.util.Locale("es", "ES"))
+        super.attachBaseContext(base.createConfigurationContext(configuracion))
         BuildConfig.VERSION_NAME = AppBuildConfig.VERSION_NAME
         BuildConfig.VERSION_CODE = AppBuildConfig.VERSION_CODE
         BuildConfig.APPLICATION_ID = AppBuildConfig.APPLICATION_ID
