@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Manifest/widget/XML-referenced strings. UI strings live in commonMain/composeResources. -->
 <resources>
-    <string name="app_name">ReFra</string>
-    <string name="app_name_gallery">Galerija</string>
+    <string name="app_name">Galería</string>
+    <string name="app_name_gallery">Galería</string>
     <string name="location_cd">Lokacija medija</string>
     <string name="set_wallpaper">Pozadina</string>
     <string name="widget_single_label">Jedna fotografija</string>
