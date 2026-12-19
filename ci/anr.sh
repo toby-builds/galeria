@@ -14,18 +14,23 @@ done
 # 600 fotos repartidas: diciembre 230, noviembre 210, octubre 160.
 rm -rf lote && mkdir -p lote
 n=0
-for mes in 12 11 10; do
+for mes in 12 11 10 9; do
   case $mes in
-    12) total=230 ;;
-    11) total=210 ;;
-    *) total=160 ;;
+    12) total=1100 ;;
+    11) total=900 ;;
+    10) total=600 ;;
+    *) total=400 ;;
   esac
   for k in $(seq 1 $total); do
     n=$((n+1))
     b=$(( (k % 12) + 1 ))
     dia=$(( (k % 27) + 1 ))
-    cp "fotos/base${b}.jpg" "lote/f${n}.jpg"
-    touch -d "2026-${mes}-$(printf '%02d' $dia) 10:$(( (k % 50) + 10 )):00" "lote/f${n}.jpg"
+    if [ $(( n % 2 )) -eq 0 ] && command -v convert >/dev/null 2>&1; then
+      convert "fotos/base${b}.jpg" -quality 80 "lote/f${n}.webp" 2>/dev/null || cp "fotos/base${b}.jpg" "lote/f${n}.jpg"
+    else
+      cp "fotos/base${b}.jpg" "lote/f${n}.jpg"
+    fi
+    touch -d "2026-${mes}-$(printf '%02d' $dia) 10:$(( (k % 50) + 10 )):00" lote/f${n}.* 2>/dev/null || true
   done
 done
 echo "fotos preparadas: $n"

@@ -110,6 +110,14 @@ fun TimelineScreen(
     val lastCellIndex = rememberGridSize()
     val lastMosaicCellIndex = rememberMosaicGridSize()
 
+    androidx.compose.runtime.LaunchedEffect(porMes, porAnio) {
+        android.util.Log.i(
+            "GaleriaVista",
+            "vista porMes=$porMes porAnio=$porAnio fotos=${mediaState.value.media.size} " +
+                "t=${System.currentTimeMillis()}",
+        )
+    }
+
     if (porMes || porAnio) {
         val vista = if (porAnio) {
             com.dot.gallery.app.presentation.main.VistaBiblioteca.ANIOS
@@ -152,6 +160,9 @@ fun TimelineScreen(
             )
         }
         return
+    }
+    androidx.compose.runtime.SideEffect {
+        android.util.Log.i("GaleriaVista", "rejilla de dias compuesta t=${System.currentTimeMillis()}")
     }
     androidx.compose.foundation.layout.Box(
         modifier = androidx.compose.ui.Modifier

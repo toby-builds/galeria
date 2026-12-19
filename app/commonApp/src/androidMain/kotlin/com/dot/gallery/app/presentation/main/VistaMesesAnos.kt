@@ -82,7 +82,16 @@ fun VistaMesesAnos(
     modifier: Modifier = Modifier,
     onAbrir: (anio: Int, mes: Int) -> Unit,
 ) {
-    val grupos = remember(media, porAnio) { agrupar(media, porAnio) }
+    val grupos = remember(media, porAnio) {
+        val inicio = System.currentTimeMillis()
+        val resultado = agrupar(media, porAnio)
+        android.util.Log.i(
+            "GaleriaVista",
+            "agrupar porAnio=$porAnio fotos=${media.size} grupos=${resultado.size} " +
+                "ms=${System.currentTimeMillis() - inicio}",
+        )
+        resultado
+    }
     val nombresMes = remember { DateFormatSymbols().months }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
