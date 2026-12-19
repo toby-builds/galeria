@@ -14,6 +14,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -101,9 +103,49 @@ fun TimelineScreen(
     val aboveGridContent: @Composable (() -> Unit)? = null
 
     val refreshScope = rememberCoroutineScope()
+    // Vista de la biblioteca: dias, meses o anos (docs/medidas-apple-fotos.md, 5).
+    var porMes by com.dot.gallery.core.Settings.Misc.rememberTimelineGroupByMonth()
+    var porAnio by com.dot.gallery.core.Settings.Misc.rememberTimelineGroupByYear()
     val lastCellIndex = rememberGridSize()
     val lastMosaicCellIndex = rememberMosaicGridSize()
 
+    if (porMes || porAnio) {
+        val vista = if (porAnio) {
+            com.dot.gallery.app.presentation.main.VistaBiblioteca.ANIOS
+        } else {
+            com.dot.gallery.app.presentation.main.VistaBiblioteca.MESES
+        }
+        Column(modifier = Modifier.fillMaxSize()) {
+            com.dot.gallery.app.presentation.main.GaleriaBarraSuperior(
+                titulo = org.jetbrains.compose.resources.stringResource(
+                    com.dot.gallery.generated.resources.Res.string.nav_timeline,
+                ),
+                isScrolling = false,
+                debajo = {
+                    com.dot.gallery.app.presentation.main.SelectorVista(
+                        vista = vista,
+                        onVista = { nueva ->
+                            porMes = nueva != com.dot.gallery.app.presentation.main.VistaBiblioteca.DIAS
+                            porAnio = nueva == com.dot.gallery.app.presentation.main.VistaBiblioteca.ANIOS
+                        },
+                    )
+                },
+            )
+            com.dot.gallery.app.presentation.main.VistaMesesAnos(
+                media = mediaState.value.media,
+                porAnio = porAnio,
+                paddingValues = androidx.compose.foundation.layout.PaddingValues(
+                    bottom = paddingValues.calculateBottomPadding(),
+                ),
+                onAbrir = { _, _ ->
+                    // Tocar una tarjeta vuelve a la rejilla por dias.
+                    porMes = false
+                    porAnio = false
+                },
+            )
+        }
+        return
+    }
     TimelineContent(
         paddingValues = paddingValues,
         isScrolling = isScrolling,
@@ -148,8 +190,6 @@ fun TimelineScreen(
             )
         },
         topBar = { trailingIcon ->
-            var porMes by com.dot.gallery.core.Settings.Misc.rememberTimelineGroupByMonth()
-            var porAnio by com.dot.gallery.core.Settings.Misc.rememberTimelineGroupByYear()
             val vista = when {
                 porAnio -> com.dot.gallery.app.presentation.main.VistaBiblioteca.ANIOS
                 porMes -> com.dot.gallery.app.presentation.main.VistaBiblioteca.MESES
