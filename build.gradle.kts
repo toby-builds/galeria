@@ -15,6 +15,7 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform) apply false
     alias(libs.plugins.composeMultiplatform) apply false
     alias(libs.plugins.kotlinSerialization) apply false
+    id("com.google.gms.google-services") version "4.6.0" apply false
 }
 
 // The wasmJs toolchain injects an exact ws pin into every generated

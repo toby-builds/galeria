@@ -2,7 +2,7 @@
 
 App de fotos propia de Toby, tipo Apple Photos por dentro y por fuera, con buscador estilo Google Photos y un interruptor de sincronizacion hacia su servidor (R2). Nada se le entrega hasta que este completa, compilada y con las pantallas revisadas.
 
-Ultima actualizacion: 2026-12-18 22:10 (America/Caracas)
+Ultima actualizacion: 2026-12-18 23:00 (America/Caracas)
 
 ## Base
 
@@ -54,6 +54,21 @@ Ultima actualizacion: 2026-12-18 22:10 (America/Caracas)
 2. Cuando haya APK y capturas: mirarlas y seguir con la barra inferior (60 dp, tres destinos, etiquetas caption2, fondo translucido) y la pantalla Colecciones, que es la que falta de verdad.
 3. Desplegar el WebDAV y probar subida y bajada real desde la app.
 4. Perro guardian (FCM). Reutilizar el proyecto de Firebase de Notas (`toby-builds/notas/app/google-services.json`): anadir la app `com.dot.gallery`, servicio que escuche, y envio desde el Worker. Probar con la app cerrada en el emulador, como `notas/.github/workflows/avisos.yml`.
+
+
+## Hitos cumplidos
+
+- Compilacion verde: corridas 50428413541 (base) y 50428937577 (con la paleta y la tipografia nuevas) terminaron en exito. Corrida 50429213849: los dos APK (arm64 y x86_64) compilaron; solo fallo el trabajo de capturas, ya corregido (el script del emulador iba suelto en el YAML y rompia el `for`; ahora vive en `ci/capturas.sh`).
+- APK arm64 descargado y guardado en `/tmp/apk-arm64/` del sandbox: 210.035.393 bytes, nombre `ReFra-6.0.0-600094-NoML-arm64-v8a-release.apk`.
+- Servidor WebDAV DESPLEGADO Y PROBADO: https://galeria-webdav.cesarronier.workers.dev/dav — responde 401 sin credenciales y con ellas acepta PROPFIND, MKCOL, PUT, GET y listado. Bucket R2 `galeria`. Credenciales en R2: `boveda-respaldo/llaves-del-sistema/galeria-webdav-2026-12-18.txt` (usuario `toby`). Codigo en `server/webdav/`.
+- Firebase: app `com.dot.gallery` (alias Galeria) registrada en el proyecto `calendario-toby`, el mismo de Notas, Clave y Recordatorios. App ID `1:873968048743:android:f7fcae91e5f6622d5d52c2`. `google-services.json` reconstruido y puesto en `app/androidApp/`.
+- Perro guardian, lado app: `app/androidApp/src/main/java/com/toby/galeria/AvisosFcm.kt` (servicio de FCM, canal "galeria_avisos", no molesta si la app esta abierta) y sus permisos y servicio en el manifiesto. Pendiente el envio desde el servidor (Worker con la cuenta de servicio de Firebase) y la prueba con la app cerrada.
+
+## Pendiente inmediato
+
+- Mirar el artefacto `capturas` de la corrida 50434128579 cuando termine y decidir la siguiente pegada de diseno con los ojos en la pantalla, no en la especificacion.
+- Envio de avisos desde el Worker (FCM v1 con cuenta de servicio) y su prueba en el emulador con la app cerrada.
+- Interruptor de sincronizacion: comprobar en la app que el alta de cuenta WebDAV trae su propio interruptor y que nace apagado.
 
 ## Pendiente, en orden
 

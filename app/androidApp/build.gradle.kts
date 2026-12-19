@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     id("apk-versioning")
     id("manifest-config")
+    id("com.google.gms.google-services")
 }
 
 manifestConfig {
@@ -419,6 +420,7 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
+    implementation("com.google.firebase:firebase-messaging:26.0.3")
     implementation(project(":app:commonApp"))
     // Standalone photo editor host (GalleryEditorActivity).
     implementation(project(":editor:android"))
