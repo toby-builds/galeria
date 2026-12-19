@@ -131,9 +131,12 @@ appId: com.dot.gallery
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 05-ajustes
-# Limpieza dentro de Ajustes: hay que bajar para que aparezca.
-- scroll
-- waitForAnimationToEnd
+# Limpieza dentro de Ajustes: hay que bajar hasta que aparezca.
+- repeat:
+    times: 3
+    commands:
+      - scroll
+      - waitForAnimationToEnd
 - tapOn:
     text: "Limpieza"
     optional: true
@@ -142,3 +145,16 @@ appId: com.dot.gallery
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 06-limpieza
+# Diagnostico, al lado de Limpieza.
+- back
+- waitForAnimationToEnd
+- repeat:
+    times: 3
+    commands:
+      - scroll
+      - waitForAnimationToEnd
+- tapOn:
+    text: "Diagnóstico"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 06-diagnostico
