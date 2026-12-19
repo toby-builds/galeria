@@ -55,6 +55,9 @@ fun GalleryTheme(
     }
     val colorScheme = remember(dynamicScheme, forcedDarkTheme, isAmoledMode, themeColorSeed) {
         when {
+            themeColorSeed == THEME_SEED_APPLE ->
+                if (forcedDarkTheme) AppleDarkColors else AppleLightColors
+
             themeColorSeed == THEME_SEED_NEUTRAL ->
                 neutralColorScheme(forcedDarkTheme, isAmoledMode)
 

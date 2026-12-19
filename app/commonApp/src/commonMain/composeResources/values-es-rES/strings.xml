@@ -16,7 +16,7 @@
     <string name="select_all">Seleccionar todo</string>
     <string name="back_cd">Atrás</string>
     <string name="settings_title">Ajustes</string>
-    <string name="nav_timeline">Cronología</string>
+    <string name="nav_timeline">Biblioteca</string>
     <string name="location_map_cd">Mapa de ubicaciones</string>
     <string name="no_map_app">Ninguna aplicación disponible para mostrar la ubicación</string>
     <string name="set_as">Establecer como:</string>
@@ -62,7 +62,7 @@
     <string name="edit_backups_select">Seleccionar</string>
     <string name="edit_backups_viewing_original">Original</string>
     <string name="edit_backups_viewing_edited">Editado</string>
-    <string name="library">Biblioteca</string>
+    <string name="library">Colecciones</string>
     <string name="biometric_authentication">Autenticación biométrica</string>
     <string name="continue_string">Continuar</string>
     <string name="apply">Aplicar</string>

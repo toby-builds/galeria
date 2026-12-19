@@ -25,7 +25,7 @@
     <string name="delete_remote_album_confirm_summary">The album will be removed from the server. The media inside it is not deleted.</string>
     <string name="remove_from_album">Remove from album</string>
     <string name="cloud_album_action_failed">Album action failed</string>
-    <string name="nav_timeline">Timeline</string>
+    <string name="nav_timeline">Library</string>
     <string name="media_location" translatable="false">Media Location</string>
     <string name="location_map_cd">Location Map</string>
     <string name="no_map_app">No app available to show the location</string>
@@ -171,7 +171,7 @@
     <string name="edit_backups_select">Select</string>
     <string name="edit_backups_viewing_original">Original</string>
     <string name="edit_backups_viewing_edited">Edited</string>
-    <string name="library">Library</string>
+    <string name="library">Collections</string>
     <string name="biometric_authentication">Biometric Authentication</string>
     <string name="continue_string">Continue</string>
     <string name="apply">Apply</string>

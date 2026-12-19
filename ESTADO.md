@@ -25,6 +25,12 @@ Ultima actualizacion: 2026-12-18 22:05 (America/Caracas)
 
 - 2026-12-18 21:56 — fork creado y renombrado a `galeria`; flujo de compilacion empujado (`cfed04e`); secretos de firma cargados; primera corrida lanzada (run 50428413541).
 
+
+## Hecho (continuacion)
+
+- 2026-12-18 22:05 — especificacion de diseno de Gemini guardada en `docs/diseno-gemini.md` (tokens, seis pantallas, medidas, estados y adaptacion).
+- 2026-12-18 22:05 — primera pegada del diseno: paleta de la especificacion (`AppleScheme.kt`, semilla `apple` como opcion de fabrica), tipografia Inter con la escala de la tabla 0.2, nombre de la app (Galería) y etiquetas de la barra inferior (Biblioteca / Colecciones).
+
 ## Pendiente, en orden
 
 1. Primera compilacion verde y APK firmado descargado.
