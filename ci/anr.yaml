@@ -50,3 +50,18 @@ appId: com.dot.gallery
       - waitForAnimationToEnd
       - takeScreenshot: ciclo-dias
 - takeScreenshot: final
+# Toques rapidos seguidos, sin esperar animaciones: la otra via del bloqueo.
+- repeat:
+    times: 6
+    commands:
+      - tapOn:
+          text: "Meses"
+          optional: true
+      - tapOn:
+          text: "Años"
+          optional: true
+      - tapOn:
+          text: "Días"
+          optional: true
+- waitForAnimationToEnd
+- takeScreenshot: despues-de-toques-rapidos
