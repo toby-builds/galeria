@@ -141,6 +141,33 @@ para iconos tematizados.
 Nombre: la app se llamaba "ReFra" en los idiomas que no eran espanol (se vio en la notificacion).
 Ahora `app_name` es "Galería" en los 44 archivos de cadenas de Android.
 
+## 2026-12-19 08:30 — diseno: biblioteca y colecciones con la forma de la especificacion
+
+Lo que ya se ve en las capturas del emulador (compilacion `689df90`):
+
+- Biblioteca: titulo grande "Biblioteca" (34 sp) que se encoge al hacer scroll, capsula
+  "Seleccionar", menu, encabezado de dia "Hoy", rejilla de 3 columnas y barra inferior de ancho
+  completo con etiquetas Biblioteca / Colecciones / Buscar.
+- Conmutador Anos | Meses | Dias bajo el titulo (`SelectorVista`), que agrupa la rejilla por mes o
+  por ano usando los ajustes que ya trae ReFra. Es el "zoom out" de Apple Photos como control que
+  se puede tocar; el gesto de pellizcar no esta hecho.
+- Colecciones: barra Apple con titulo "Colecciones" y las secciones de ReFra (Papelera, Favoritos,
+  Caja fuerte, Albumes, Tipos de contenido). En `142feb3` las pastillas de color pasan a tarjetas
+  blancas con borde fino y desaparece "Mostrar mas": todas las secciones a la vista.
+- Buscar: campo redondeado, sugerencias, tipos de medio y la tarjeta de busqueda inteligente.
+- La app habla espanol siempre: el idioma se fija en `GalleryApp.attachBaseContext`, no depende
+  del idioma del telefono (el emulador estaba en ingles y por eso las capturas salian en ingles).
+
+Lo que NO esta hecho y no se va a presentar como hecho:
+
+- Recuerdos como carrusel de tarjetas dentro de Colecciones. ReFra ya tiene la pantalla de
+  Recuerdos y su acceso en Colecciones; falta el carrusel grande al estilo Apple.
+- El gesto de pellizcar para pasar de Dias a Meses y Anos (hay conmutador, no gesto).
+- Meses y Anos como rejilla de tarjetas con portada y recuento (hoy es la misma rejilla agrupada).
+- Las tarjetas de Album al estilo Apple (hoy son las tarjetas de ReFra con sus chips).
+- Captura del visor con una foto abierta: el flujo de Maestro no llegaba a abrirla; corregido en
+  `6093368` (reabre la app y toca una foto).
+
 ## Pendiente inmediato
 
 - Correr `.github/workflows/avisos.yml` contra la compilacion `2fd992e` y mirar la captura
