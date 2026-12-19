@@ -38,6 +38,7 @@ import com.dot.gallery.core.util.SetupMediaProviders
 import com.dot.gallery.domain.model.UIEvent
 import com.dot.gallery.domain.util.EventHandler
 import com.dot.gallery.feature.exif.ui.MetadataViewContent
+import com.dot.gallery.core.presentation.util.LocalBlurEnabled
 import com.dot.gallery.core.presentation.util.LocalHazeGlassEnabled
 import com.dot.gallery.core.presentation.util.LocalHazeState
 import com.dot.gallery.core.presentation.util.Screen
@@ -145,7 +146,8 @@ open class StandaloneActivity : AppCompatActivity() {
                     LocalHazeBlurStyle provides HazeMaterials.thin(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                     ).then { blurEnabled(allowBlur) },
-                    LocalHazeGlassEnabled provides (allowBlur && allowGlass)
+                    LocalHazeGlassEnabled provides (allowBlur && allowGlass),
+                    LocalBlurEnabled provides allowBlur
                 ) {
                     // Standalone has no NavHost, so the "view all metadata" button's navigate()
                     // call was dropped and nothing happened (/). We intercept that route

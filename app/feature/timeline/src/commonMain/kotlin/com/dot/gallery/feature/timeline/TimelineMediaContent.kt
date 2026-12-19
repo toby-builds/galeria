@@ -211,7 +211,6 @@ fun TimelineMediaContent(
     if (!isMosaicLayout) {
         GridPinchZoomLayout(
             state = pinchState,
-            modifier = Modifier.hazeSource(LocalHazeState.current),
             indicatorTopPadding = contentPadding.calculateTopPadding() + 16.dp,
             onPinchOutPastMin = openMonths,
         ) {
@@ -317,7 +316,6 @@ fun TimelineMediaContent(
                 },
             ) {
                 MosaicMediaGrid(
-                    modifier = Modifier.hazeSource(LocalHazeState.current),
                     gridState = mosaicGridState,
                     columns = currentColumns,
                     mediaState = mediaState,

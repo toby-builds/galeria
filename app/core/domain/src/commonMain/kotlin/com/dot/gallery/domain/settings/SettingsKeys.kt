@@ -33,7 +33,7 @@ object SettingsKeys {
     val useSystemFont = PrefKey.bool("use_system_font", default = false)
 
     // Appearance / visual effects
-    val allowBlur = PrefKey.bool("allow_blur", default = true)
+    val allowBlur = PrefKey.bool("allow_blur", default = false)
     val allowGlass = PrefKey.bool("allow_glass", default = false)
     val autoContrast = PrefKey.bool("auto_contrast", default = false)
     val sharedElements = PrefKey.bool("shared_elements", default = true)

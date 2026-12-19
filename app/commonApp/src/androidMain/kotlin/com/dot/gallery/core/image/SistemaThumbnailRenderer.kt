@@ -35,6 +35,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import com.dot.gallery.core.presentation.components.MediaImageRenderer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -45,9 +46,22 @@ class SistemaThumbnailRenderer(
     private val ladoMaximoMiniatura: Int = 640,
 ) : MediaImageRenderer {
 
-    /** Cache en memoria de miniaturas ya decodificadas; se vacia sola por tamano. */
-    private val cache = object : LruCache<String, Bitmap>(160) {
-        override fun sizeOf(key: String, value: Bitmap): Int = 1
+    /**
+     * Cache en memoria de miniaturas ya decodificadas, medida en BYTES, no en cantidad: una
+     * miniatura de celda ocupa unos 500 KB, asi que una cache de 160 entradas guardaba hasta
+     * 80 MB y empujaba el heap al tope. Con 1/8 del heap maximo (entre 24 y 64 MB) alcanza para
+     * varias pantallas y la memoria deja de crecer al desplazarse.
+     */
+    /** Cuatro decodificaciones a la vez como maximo. */
+    private val puerta = kotlinx.coroutines.sync.Semaphore(4)
+
+    private val cache = object : LruCache<String, Bitmap>(limiteCacheBytes()) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
+    }
+
+    private fun limiteCacheBytes(): Int {
+        val max = Runtime.getRuntime().maxMemory()
+        return (max / 8).coerceIn(24L * 1024 * 1024, 64L * 1024 * 1024).toInt()
     }
 
     @Composable
@@ -81,11 +95,15 @@ class SistemaThumbnailRenderer(
             val pedido = ladoPx.coerceIn(96, ladoMaximoMiniatura)
             LaunchedEffect(clave, pedido) {
                 if (imagen != null) return@LaunchedEffect
-                // Decodificar SIEMPRE fuera del hilo que dibuja.
+                // Decodificar SIEMPRE fuera del hilo que dibuja, y como mucho cuatro a la vez:
+                // pedir cientos de miniaturas de golpe satura al proveedor del sistema y todas
+                // llegan juntas al hilo que dibuja.
                 val bitmap = withContext(Dispatchers.IO) {
-                    runCatching {
-                        context.contentResolver.loadThumbnail(Uri.parse(clave), Size(pedido, pedido), null)
-                    }.getOrNull()
+                    puerta.withPermit {
+                        runCatching {
+                            context.contentResolver.loadThumbnail(Uri.parse(clave), Size(pedido, pedido), null)
+                        }.getOrNull()
+                    }
                 }
                 if (bitmap != null) {
                     cache.put(clave, bitmap)

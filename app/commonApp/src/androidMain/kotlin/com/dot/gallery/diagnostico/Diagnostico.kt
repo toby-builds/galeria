@@ -54,8 +54,12 @@ object Diagnostico {
             while (true) {
                 try {
                     Thread.sleep(120)
-                    val ocupado = principal.state == Thread.State.RUNNABLE && !estaDormido(principal.stackTrace)
-                    if (!ocupado) {
+                    // Mirar el estado del hilo no cuesta nada; copiar su pila SI: lo obliga a
+                    // detenerse en un punto seguro y hacerlo ocho veces por segundo mete tirones
+                    // propios. Por eso la pila solo se copia cuando ya lleva medio segundo
+                    // ocupado y toca anotar. Un hilo esperando en la cola esta en WAITING, asi
+                    // que RUNNABLE basta como senal de que hay trabajo encima.
+                    if (principal.state != Thread.State.RUNNABLE) {
                         desde = 0L
                         continue
                     }
@@ -63,8 +67,11 @@ object Diagnostico {
                     val tardanza = System.currentTimeMillis() - desde
                     val ahora = System.currentTimeMillis()
                     if (tardanza >= UMBRAL_MS && ahora - ultimoAviso > 1500) {
-                        ultimoAviso = ahora
-                        anotar(app, tardanza, principal.stackTrace)
+                        val pila = principal.stackTrace
+                        if (!estaDormido(pila)) {
+                            ultimoAviso = ahora
+                            anotar(app, tardanza, pila)
+                        }
                     }
                 } catch (e: Throwable) {
                     android.util.Log.w("GaleriaDiagnostico", "vigilante", e)

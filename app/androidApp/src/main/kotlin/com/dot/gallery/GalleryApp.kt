@@ -190,7 +190,7 @@ class GalleryApp : Application(), SingletonSketch.Factory, ComponentOwner {
             MemoryCache.Builder(context)
                 // El 70% de la memoria disponible llenaba la memoria del telefono y el
                 // recolector de basura no daba abasto al pasar por Meses y Anos.
-                .maxSizePercent(0.30)
+                .maxSizePercent(0.15)
                 .build()
         }
 

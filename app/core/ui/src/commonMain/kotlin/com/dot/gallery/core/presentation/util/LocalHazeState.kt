@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -37,6 +38,14 @@ val LocalHazeState = compositionLocalOf { HazeState() }
 val LocalHazeGlassEnabled = compositionLocalOf { false }
 
 /**
+ * Puerta unica del desenfoque. Cuando esta en false, [hazeEffectScaled] no monta ningun efecto
+ * (ni blur ni glass): pinta un fondo solido. El desenfoque de fondo obliga a capturar y mezclar
+ * la pantalla en cada cuadro, y en telefonos con GPU modesta eso cuesta cientos de milisegundos
+ * por cuadro, asi que viene apagado y se enciende en Ajustes.
+ */
+val LocalBlurEnabled = compositionLocalOf { false }
+
+/**
  * Unified frosted-surface effect: [hazeGlass] when [LocalHazeGlassEnabled] is set, otherwise
  * [hazeBlur] over the shared [HazeState] sources.
  *
@@ -58,6 +67,10 @@ fun Modifier.hazeEffectScaled(
      */
     glassContainerColor: Color? = null,
 ): Modifier = composed {
+    if (!LocalBlurEnabled.current) {
+        // Sin efecto: fondo solido del tema, cero trabajo por cuadro.
+        return@composed this.background(MaterialTheme.colorScheme.surface)
+    }
     if (LocalHazeGlassEnabled.current) {
         // Haze picks its built-in light/dark glass response from the platform uiMode, which knows
         // nothing about the app's forced theme — replay the matching response so the glass follows

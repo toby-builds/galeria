@@ -69,6 +69,7 @@ import com.dot.gallery.app.presentation.mediaview.canPresentMediaViewerOverlay
 import com.dot.gallery.app.presentation.mediaview.rememberMediaViewerOverlayController
 import com.dot.gallery.app.presentation.storycards.StoryViewerScreen
 import com.dot.gallery.feature.timeline.storycards.StoryViewerSnapshot
+import com.dot.gallery.core.presentation.util.LocalBlurEnabled
 import com.dot.gallery.core.presentation.util.LocalHazeGlassEnabled
 import com.dot.gallery.core.presentation.util.LocalHazeState
 import com.dot.gallery.core.presentation.util.Screen
@@ -319,7 +320,8 @@ class MainActivity : AppCompatActivity() {
                             LocalHazeBlurStyle provides HazeMaterials.regular(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                             ).then { blurEnabled(allowBlur) },
-                            LocalHazeGlassEnabled provides (allowBlur && allowGlass)
+                            LocalHazeGlassEnabled provides (allowBlur && allowGlass),
+                            LocalBlurEnabled provides allowBlur
                         ) {
                             SetupMediaProviders(
                                 eventHandler = eventHandler,

@@ -31,6 +31,7 @@ import com.dot.gallery.feature.editor.components.develop.RawExportSheet
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dot.gallery.feature.editor.adjustments.Crop
 import com.dot.gallery.core.decoder.RawDevelopParams
+import com.dot.gallery.core.presentation.util.LocalBlurEnabled
 import com.dot.gallery.core.presentation.util.LocalHazeGlassEnabled
 import com.dot.gallery.core.presentation.util.LocalHazeState
 import com.dot.gallery.core.ui.settings.LocalSettingsStore
@@ -99,7 +100,8 @@ class EditActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalHazeState provides hazeState,
                     LocalHazeBlurStyle provides editHazeBlurStyle(allowBlur),
-                    LocalHazeGlassEnabled provides (allowBlur && allowGlass)
+                    LocalHazeGlassEnabled provides (allowBlur && allowGlass),
+                    LocalBlurEnabled provides allowBlur
                 ) {
                     LaunchedEffect(Unit) {
                         enableEdgeToEdge(

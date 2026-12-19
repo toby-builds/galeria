@@ -249,7 +249,6 @@ fun <T: Media> MediaScreen(
                         scrubState = scrub,
                     ) {
                         MosaicMediaGrid(
-                            modifier = Modifier.hazeSource(hazeState),
                             gridState = mosaicGridState,
                             columns = currentColumns,
                             mediaState = mediaState,
@@ -303,7 +302,6 @@ fun <T: Media> MediaScreen(
             } else {
                 GridPinchZoomLayout(
                     state = pinchState,
-                    modifier = Modifier.hazeSource(hazeState),
                     indicatorTopPadding = contentTopPadding + 16.dp,
                 ) {
                     MediaGridView(
