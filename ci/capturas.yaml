@@ -39,6 +39,12 @@ appId: com.dot.gallery
       - tapOn:
           text: "Get started"
           optional: true
+      - tapOn:
+          text: "Start browsing"
+          optional: true
+      - tapOn:
+          text: "Empezar a explorar"
+          optional: true
       - waitForAnimationToEnd
 - takeScreenshot: 01-biblioteca
 - tapOn:
