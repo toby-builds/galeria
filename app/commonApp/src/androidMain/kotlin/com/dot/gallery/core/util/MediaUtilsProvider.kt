@@ -36,6 +36,7 @@ import com.dot.gallery.core.image.thumbnail.RefinedThumbnailKey
 import com.dot.gallery.core.image.thumbnail.RefinedThumbnailLoadTracker
 import com.dot.gallery.core.image.thumbnail.ThumbnailTelemetry
 import com.dot.gallery.core.decoder.glide.MediaStoreThumbnailModelLoader
+import com.dot.gallery.core.image.SistemaThumbnailRenderer
 import com.dot.gallery.core.image.thumbnail.MotionThumbnailBridge
 import com.dot.gallery.core.image.thumbnail.motionThumbnailBridge
 import com.dot.gallery.core.image.thumbnail.shouldUseMotionThumbnail
@@ -355,6 +356,10 @@ fun SetupMediaProviders(
     mediaHandler: MediaHandler,
     mediaSelector: MediaSelector,
     mediaImageRenderer: MediaImageRenderer = GlideMediaImageRenderer,
+    /** Miniaturas de la rejilla pedidas al sistema, decodificadas fuera del hilo que dibuja. */
+    sistemaThumbnailRenderer: MediaImageRenderer = remember {
+        SistemaThumbnailRenderer(LocalContext.current.applicationContext)
+    },
     content: @Composable () -> Unit
 ): Unit {
     val context = LocalContext.current
@@ -364,7 +369,7 @@ fun SetupMediaProviders(
     LocalMediaDistributor provides mediaDistributor,
     LocalMediaHandler provides mediaHandler,
     LocalMediaSelector provides mediaSelector,
-    LocalMediaImageRenderer provides mediaImageRenderer,
+    LocalMediaImageRenderer provides sistemaThumbnailRenderer,
         LocalMediaPrefetcher provides sketchMediaPrefetcher(context),
         LocalViewerRuntime provides component,
         LocalFloatingProgressRegistry provides component.floatingProgressRegistry,
