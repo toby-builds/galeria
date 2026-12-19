@@ -1225,4 +1225,7 @@
     <string name="duplicates_copy_position">Copy %1$d of %2$d</string>
     <string name="duplicates_dont_remove">Don't remove</string>
     <string name="duplicates_keep_this_copy">Keep this copy</string>
+    <string name="vista_dias">Days</string>
+    <string name="vista_meses">Months</string>
+    <string name="vista_anios">Years</string>
 </resources>

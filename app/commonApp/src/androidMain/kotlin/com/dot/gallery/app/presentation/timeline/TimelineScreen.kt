@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -147,12 +148,28 @@ fun TimelineScreen(
             )
         },
         topBar = { trailingIcon ->
+            var porMes by com.dot.gallery.core.Settings.Misc.rememberTimelineGroupByMonth()
+            var porAnio by com.dot.gallery.core.Settings.Misc.rememberTimelineGroupByYear()
+            val vista = when {
+                porAnio -> com.dot.gallery.app.presentation.main.VistaBiblioteca.ANIOS
+                porMes -> com.dot.gallery.app.presentation.main.VistaBiblioteca.MESES
+                else -> com.dot.gallery.app.presentation.main.VistaBiblioteca.DIAS
+            }
             com.dot.gallery.app.presentation.main.GaleriaBarraSuperior(
                 titulo = org.jetbrains.compose.resources.stringResource(
                     com.dot.gallery.generated.resources.Res.string.nav_timeline,
                 ),
                 isScrolling = isScrolling.value,
                 filtro = trailingIcon,
+                debajo = {
+                    com.dot.gallery.app.presentation.main.SelectorVista(
+                        vista = vista,
+                        onVista = { nueva ->
+                            porMes = nueva != com.dot.gallery.app.presentation.main.VistaBiblioteca.DIAS
+                            porAnio = nueva == com.dot.gallery.app.presentation.main.VistaBiblioteca.ANIOS
+                        },
+                    )
+                },
             )
         },
     )

@@ -49,6 +49,7 @@ fun GaleriaBarraSuperior(
     modifier: Modifier = Modifier,
     filtro: (@Composable () -> Unit)? = null,
     menuItems: List<OptionItem> = emptyList(),
+    debajo: (@Composable () -> Unit)? = null,
     statusBarInsets: WindowInsets = WindowInsets.statusBars,
 ) {
     val selector = LocalMediaSelector.current
@@ -98,6 +99,9 @@ fun GaleriaBarraSuperior(
                 )
                 TimelineNavActions(extraItems = menuItems)
             }
+        }
+        debajo?.let {
+            Box(modifier = Modifier.padding(top = 6.dp, bottom = 4.dp)) { it() }
         }
     }
 }
