@@ -184,7 +184,11 @@ fun LibraryScreen(
     val arrangeRequest = remember { AlbumArrangeRequest() }
 
     // The window width needs no subcomposition above the album grid, unlike measuring this box.
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+    ) {
         val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
         // Without any section the pane would hold only a few tiles, so the grid takes the width.
         val sidePane = windowWidth >= SidePaneMinWidth && sections.count > 0
