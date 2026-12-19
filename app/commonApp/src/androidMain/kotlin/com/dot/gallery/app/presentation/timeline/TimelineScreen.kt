@@ -5,6 +5,10 @@
 
 package com.dot.gallery.app.presentation.timeline
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.background
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -118,57 +122,31 @@ fun TimelineScreen(
         )
     }
 
-    if (porMes || porAnio) {
-        val vista = if (porAnio) {
-            com.dot.gallery.app.presentation.main.VistaBiblioteca.ANIOS
-        } else {
-            com.dot.gallery.app.presentation.main.VistaBiblioteca.MESES
-        }
-        Column(modifier = Modifier.fillMaxSize()) {
-            com.dot.gallery.app.presentation.main.GaleriaBarraSuperior(
-                titulo = org.jetbrains.compose.resources.stringResource(
-                    com.dot.gallery.generated.resources.Res.string.nav_timeline,
-                ),
-                isScrolling = false,
-                debajo = {
-                    com.dot.gallery.app.presentation.main.SelectorVista(
-                        vista = vista,
-                        onVista = { nueva ->
-                            porMes = nueva != com.dot.gallery.app.presentation.main.VistaBiblioteca.DIAS
-                            porAnio = nueva == com.dot.gallery.app.presentation.main.VistaBiblioteca.ANIOS
-                        },
-                    )
-                },
-            )
-            com.dot.gallery.app.presentation.main.VistaMesesAnos(
-                media = mediaState.value.media,
-                porAnio = porAnio,
-                modifier = androidx.compose.ui.Modifier.pellizcarVista(
-                    onAlejar = { if (!porAnio) porAnio = true },
-                    onAcercar = {
-                        if (porAnio) porAnio = false else porMes = false
-                    },
-                ),
-                paddingValues = androidx.compose.foundation.layout.PaddingValues(
-                    bottom = paddingValues.calculateBottomPadding(),
-                ),
-                onAbrir = { _, _ ->
-                    // Tocar una tarjeta vuelve a la rejilla por dias.
-                    porMes = false
-                    porAnio = false
-                },
-            )
-        }
-        return
-    }
-    androidx.compose.runtime.SideEffect {
-        android.util.Log.i("GaleriaVista", "rejilla de dias compuesta t=${System.currentTimeMillis()}")
-    }
+    // La rejilla de Dias se queda compuesta aunque se muestre Meses o Anos: reconstruirla en
+    // cada cambio de vista era lo que dejaba el telefono sin aire (miniaturas encimadas y
+    // "no responde" al volver a Dias, grabacion de Toby del 19 dic 14:05).
+    val enMesesOAnos = porMes || porAnio
+    androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
     androidx.compose.foundation.layout.Box(
         modifier = androidx.compose.ui.Modifier
             .fillMaxSize()
+            .graphicsLayer { alpha = if (enMesesOAnos) 0f else 1f }
+            .pointerInput(enMesesOAnos) {
+                if (enMesesOAnos) {
+                    // Invisible pero compuesta: se traga sus propios toques para que no se abra
+                    // una foto que no se esta viendo.
+                    awaitPointerEventScope {
+                        while (true) {
+                            awaitPointerEvent().changes.forEach { it.consume() }
+                        }
+                    }
+                }
+            }
             .pellizcarVista(onAlejar = { porMes = true }),
     ) {
+    androidx.compose.runtime.SideEffect {
+        android.util.Log.i("GaleriaVista", "rejilla de dias compuesta t=${System.currentTimeMillis()}")
+    }
     TimelineContent(
         paddingValues = paddingValues,
         isScrolling = isScrolling,
@@ -236,5 +214,54 @@ fun TimelineScreen(
             )
         },
     )
+    }
+    if (enMesesOAnos) {
+        androidx.compose.foundation.layout.Box(
+            modifier = androidx.compose.ui.Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+        ) {
+        val vista = if (porAnio) {
+            com.dot.gallery.app.presentation.main.VistaBiblioteca.ANIOS
+        } else {
+            com.dot.gallery.app.presentation.main.VistaBiblioteca.MESES
+        }
+        Column(modifier = Modifier.fillMaxSize()) {
+            com.dot.gallery.app.presentation.main.GaleriaBarraSuperior(
+                titulo = org.jetbrains.compose.resources.stringResource(
+                    com.dot.gallery.generated.resources.Res.string.nav_timeline,
+                ),
+                isScrolling = false,
+                debajo = {
+                    com.dot.gallery.app.presentation.main.SelectorVista(
+                        vista = vista,
+                        onVista = { nueva ->
+                            porMes = nueva != com.dot.gallery.app.presentation.main.VistaBiblioteca.DIAS
+                            porAnio = nueva == com.dot.gallery.app.presentation.main.VistaBiblioteca.ANIOS
+                        },
+                    )
+                },
+            )
+            com.dot.gallery.app.presentation.main.VistaMesesAnos(
+                media = mediaState.value.media,
+                porAnio = porAnio,
+                modifier = androidx.compose.ui.Modifier.pellizcarVista(
+                    onAlejar = { if (!porAnio) porAnio = true },
+                    onAcercar = {
+                        if (porAnio) porAnio = false else porMes = false
+                    },
+                ),
+                paddingValues = androidx.compose.foundation.layout.PaddingValues(
+                    bottom = paddingValues.calculateBottomPadding(),
+                ),
+                onAbrir = { _, _ ->
+                    // Tocar una tarjeta vuelve a la rejilla por dias.
+                    porMes = false
+                    porAnio = false
+                },
+            )
+        }
+        }
+    }
     }
 }
