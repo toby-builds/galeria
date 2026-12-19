@@ -146,10 +146,15 @@ fun TimelineScreen(
             )
         },
         topBar = { trailingIcon ->
-            MainScreenTopBar(
-                isScrolling = isScrolling,
-                filter = trailingIcon,
-                timelineShortcuts = true,
+            com.dot.gallery.app.presentation.main.GaleriaBarraSuperior(
+                titulo = org.jetbrains.compose.resources.stringResource(
+                    com.dot.gallery.generated.resources.Res.string.nav_timeline,
+                ),
+                isScrolling = isScrolling.value,
+                filtro = trailingIcon,
+                menu = {
+                    com.dot.gallery.app.presentation.timeline.components.TimelineNavActions()
+                },
             )
         },
     )
