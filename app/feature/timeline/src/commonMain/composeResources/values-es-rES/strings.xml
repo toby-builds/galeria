@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="timeline_controls">Controles de la cronología</string>
+    <string name="order_by">Ordenar por</string>
+    <string name="capture_time">Fecha de la foto</string>
+    <string name="capture_time_summary">La fecha guardada en la foto o el vídeo, con la del archivo como respaldo</string>
+    <string name="sort_by_date_modified">Fecha del archivo</string>
+    <string name="modified_time_summary">Cuándo se cambió el archivo por última vez</string>
+    <string name="sort_descending">Más recientes primero</string>
+    <string name="sort_ascending">Más antiguas primero</string>
+    <string name="sort_by_file_name">Nombre del archivo</string>
+    <string name="file_name_summary">Alfabético por nombre de archivo</string>
+    <string name="sort_name_ascending">De la A a la Z</string>
+    <string name="sort_name_descending">De la Z a la A</string>
+    <string name="filter_display">Vista</string>
+    <string name="show_date_headers">Mostrar los encabezados de fecha</string>
+    <string name="show_date_headers_summary">Agrupa la cuadrícula bajo títulos de fecha</string>
+    <string name="capture_time_indexing">Revisando las fechas de las fotos: %1$d %</string>
+    <string name="filter_type">Tipo</string>
+    <string name="filter_all">Todo</string>
+    <string name="photos">Fotos</string>
+    <string name="videos">Vídeos</string>
+    <string name="filter_status">Estado</string>
+    <string name="favorites">Favoritos</string>
+    <string name="filter_time">Fecha</string>
+    <string name="filter_source">Origen</string>
+    <string name="filter_reset">Restablecer</string>
+    <string name="remember_filters">Recordar los filtros</string>
+    <string name="save_for_this_album">Guardar para este álbum</string>
+    <string name="save_for_this_album_summary">Mantén este orden y estos filtros para %1$s</string>
+    <string name="month_highlights_eyebrow">Lo mejor del mes</string>
+    <string name="month_best_of">Lo mejor de %1$s</string>
+    <string name="month_places_title">Lugares</string>
+    <string name="month_all_photos">Todas las fotos</string>
+    <string name="month_photo_position">Foto %1$s de %2$s</string>
+    <string name="month_place_more">+%1$s</string>
+    <string name="month_open_photo">Abrir la foto</string>
+    <string name="month_show_places">Ver los lugares de este mes</string>
+    <string name="month_open_place">Abrir %1$s</string>
+    <string name="remember_filters_summary">Mantén estos filtros cuando salgas de la cronología y vuelvas</string>
+    <string name="sort_and_filter">Ordenar y filtrar</string>
+    <string name="story_this_year">Este año</string>
+    <string name="story_highlight_count">%1$d destacados de %2$d elementos</string>
+    <string name="timeline_months_title">Meses</string>
+    <string name="timeline_months_close">Volver a la cronología</string>
+    <string name="timeline_months_this_month">Este mes</string>
+</resources>

@@ -2,7 +2,7 @@
 
 App de fotos propia de Toby, tipo Apple Photos por dentro y por fuera, con buscador estilo Google Photos y un interruptor de sincronizacion hacia su servidor (R2). Nada se le entrega hasta que este completa, compilada y con las pantallas revisadas.
 
-Ultima actualizacion: 2026-12-19 00:15 (America/Caracas)
+Ultima actualizacion: 2026-12-19 01:35 (America/Caracas)
 
 ## Base
 
@@ -76,6 +76,15 @@ Ultima actualizacion: 2026-12-19 00:15 (America/Caracas)
 - Aviso instantaneo (copia terminada, error de subida): lo lanza la propia app al terminar la copia; no depende de nadie y llega con la app en segundo plano.
 - Vigilancia de que el mecanismo sigue vivo: trabajo periodico (WorkManager) que compara la ultima copia buena con la regla y avisa si lleva demasiado tiempo callado. Es lo que responde a "si el mecanismo se cae, enterarse".
 - Aviso desde el servidor (FCM): el servicio de la app ya esta puesto y compila. Falta la cuenta de servicio de Firebase para que el Worker pueda empujar mensajes; sin ella, el canal instantaneo del servidor queda sin usar.
+
+
+## 2026-12-19 01:35 — primera captura real de la app
+
+- El asistente de primera vez tiene CINCO pasos (permisos, apariencia, nube, IA y fin). El ultimo boton es "Start browsing". El flujo de capturas ya lo recorre entero.
+- La app abre en espanol cuando el emulador esta en espanol.
+- Lo que se ve hoy: la biblioteca ya agrupa por dia ("Hoy"), con tarjeta de destacados arriba; la pantalla de colecciones tiene Papelera/Favoritos/Caja fuerte, Albumes con chips y Tipos de contenido.
+- La barra inferior que se veia era el muelle flotante de ReFra (dos iconos y un circulo de busqueda, sin etiquetas), no la barra clasica. Se reescribio `GalleryNavigationBarContent` a la especificacion: ancho completo, 60 dp, separador de medio dp, tres destinos con icono de 24 dp y etiqueta caption2. `ComponentSize.NavigationBarHeight` paso de 64 a 60 dp.
+- Traducciones: los modulos library, albums, timeline y search no tenian NADA en espanol (197 cadenas). Se tradujeron las 197 y se crearon sus `values-es-rES/strings.xml`.
 
 ## Pendiente inmediato
 

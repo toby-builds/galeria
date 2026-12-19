@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_models_not_installed">Los modelos de IA no están instalados. Descárgalos en Ajustes > Funciones inteligentes.</string>
+    <string name="night_mode">Modo noche</string>
+    <string name="panoramas">Panorámicas</string>
+    <string name="photospheres">Fotoesferas</string>
+    <string name="long_exposures">Larga exposición</string>
+    <string name="motion_photos">Fotos en movimiento</string>
+    <string name="group_type_bursts">Ráfagas</string>
+    <string name="group_type_raw_jpg">RAW + JPG</string>
+    <string name="group_type_edits">Ediciones</string>
+    <string name="visual_search_failed">La búsqueda visual no pudo procesar esta imagen</string>
+    <string name="search_failed">La búsqueda no se pudo completar</string>
+</resources>
