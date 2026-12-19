@@ -1,0 +1,43 @@
+# Galeria — estado del proyecto
+
+App de fotos propia de Toby, tipo Apple Photos por dentro y por fuera, con buscador estilo Google Photos y un interruptor de sincronizacion hacia su servidor (R2). Nada se le entrega hasta que este completa, compilada y con las pantallas revisadas.
+
+Ultima actualizacion: 2026-12-18 22:05 (America/Caracas)
+
+## Base
+
+- Fork: `toby-builds/galeria` (publico), copia de `IacobIonut01/ReFra`, licencia Apache-2.0.
+- Commit base: `c2cdef9` "ReFra 6.0.0 Release".
+- ReFra es Kotlin Multiplatform + Compose Multiplatform, con codecs nativos (HEIF, RAW, JP2, ZXing) compilados por ABI. La nightly del proyecto tarda hasta 90 min por arquitectura.
+- Solo se compila `arm64-v8a` y variante `NoML` (los modelos de IA se pueden descargar despues). APK de referencia: ~113 MB.
+
+## Compilacion
+
+- Flujo: `.github/workflows/compilar.yml` (workflow_dispatch y push a main; ignora cambios en `**.md` y `docs/**`).
+- Tarea: `:app:androidApp:assembleArm64-v8aNoMLRelease`.
+- Firma: llave permanente de sus apps. Secretos del repo: `SIGNING_KEY` (base64 del .jks), `ALIAS`, `KEY_STORE_PASSWORD`, `KEY_PASSWORD`.
+- La llave vive en R2: `boveda-respaldo/llaves-del-sistema/firma.tar.gz` (llave.jks, alias.txt, pass.txt; alias `clave-toby`, certificado SHA-256 `DE:D4:2E:A7:95:03:D6:66:25:18:A6:1A:D8:01:46:D5:37:54:15:99:DD:FE:2E:31:4B:10:43:9A:8C:76:36:6A`). En el sandbox se descomprime en `/tmp/sign/perm` (no persiste entre arranques).
+- Disparar: `curl -X POST -H "Authorization: token $TOKEN" https://api.github.com/repos/toby-builds/galeria/actions/workflows/compilar.yml/dispatches -d '{"ref":"main"}'`.
+- El APK sale como artefacto `apk-galeria` (14 dias) y se descarga por la API de artefactos.
+- GitHub: token clasico de la cuenta `toby-builds` con permisos `repo` + `workflow`, creado por el navegador y guardado solo en `/tmp/tok.txt` del sandbox (no va al repo).
+
+## Hecho
+
+- 2026-12-18 21:56 — fork creado y renombrado a `galeria`; flujo de compilacion empujado (`cfed04e`); secretos de firma cargados; primera corrida lanzada (run 50428413541).
+
+## Pendiente, en orden
+
+1. Primera compilacion verde y APK firmado descargado.
+2. Brief de diseno a Gemini (capturas reales de Apple Photos + buscador estilo Google Photos) y especificacion de vuelta: pantallas, medidas, tipografia, colores.
+3. Implementacion del diseno: tema, navegacion Biblioteca/Colecciones, visor, buscador, espanol, icono de la familia.
+4. Interruptor de sincronizacion por cuenta, APAGADO de fabrica, y puerta de subida a R2 (WebDAV en un Worker; ReFra ya habla WebDAV).
+5. Perro guardian (aviso push con la app cerrada y vigilancia de que el mecanismo sigue vivo), igual que Notas: FCM en la app + envio desde el servidor. Notas lo resuelve en `app/src/main/java/app/avisos/notas/AvisosFcm.java` (FirebaseMessagingService; si la app esta cerrada deja aviso en la barra, si esta abierta pide sincronizar) y lo prueba en `.github/workflows/avisos.yml` con el emulador y la app cerrada.
+6. Capturas de todas las pantallas en claro y oscuro, revisadas antes de entregar.
+7. APK al Worker (`recordatorios-api.cesarronier.workers.dev/apk/`) y a `boveda-respaldo/apk/`, con tamano y sha256 verificados.
+
+## Reglas de la casa que aplican
+
+- No tocar lo que ya funciona; una sola pegada por tanda.
+- Revisar las capturas antes de mandar nada.
+- Nada de datos personales en repos publicos (el repo es publico: no subir fotos, ni tokens, ni la llave).
+- Todo lo que se construye queda en su repositorio; los borradores se borran.
