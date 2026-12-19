@@ -180,6 +180,24 @@ Lo que NO esta hecho y no se va a presentar como hecho:
   Dias/Meses/Anos; colecciones con las seis secciones sobre fondo agrupado y tarjetas blancas;
   busqueda en espanol; visor abierto en una foto (con su hoja de ayuda la primera vez).
 
+## 2026-12-19 09:15 — entrega preparada (no enviada a Toby)
+
+- Enlace publico del instalador (Worker `galeria-webdav`, ruta `/apk/`):
+  `https://galeria-webdav.cesarronier.workers.dev/apk/galeria-6.0.0-arm64.apk`
+- Tamano: 210.516.639 bytes. sha256: `bd91e34e1d0cd32c0ef4375adab490b4ab54e1b3aafb649c617663c297f6061f`
+  (comprobado bajando otra vez desde el enlace).
+- Copia en R2 `boveda-respaldo/apk/galeria-6.0.0-arm64.apk`.
+- Firmado con la llave permanente (alias `clave-toby`).
+- Capturas revisadas: `01-biblioteca`, `02-colecciones`, `03-buscar`, `04-visor` de la corrida
+  50488476650 (commit 94a01ae), en el artefacto `capturas`.
+
+**No se manda a Toby hasta que el diseno este completo.** Lo que falta, en orden de importancia:
+
+1. Ajustes en ingles (972 cadenas), Ocultos (73) y selector de archivos (29).
+2. Recuerdos: carrusel de tarjetas dentro de Colecciones (la pantalla y la entrada ya existen).
+3. Meses y Anos: rejilla de tarjetas con portada y recuento, y el gesto de pellizcar.
+4. Tarjetas de album al estilo de la especificacion.
+
 ## Siguiente modulo despues del diseno: Limpieza dentro de la galeria
 
 Decision de Toby (aprobada con pulgar arriba, comunicada el 2026-12-19 09:10): el motor de la app
