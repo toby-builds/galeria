@@ -1,0 +1,61 @@
+name: Galeria - mapa de ofuscacion
+
+# Compila un commit concreto y guarda mapping.txt, para poder leer las pilas que el
+# diagnostico copia en el telefono (en release los nombres de clase van ofuscados).
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit del que se quiere el mapping.txt"
+        required: true
+        default: "08be31b"
+
+permissions:
+  contents: read
+
+jobs:
+  mapping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit }}
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Liberar disco
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/powershell || true
+
+      - name: Ajustar Gradle
+        run: |
+          chmod +x ./gradlew
+          echo "org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8" >> gradle.properties
+          echo "org.gradle.workers.max=2" >> gradle.properties
+
+      - name: Llave de firma
+        run: |
+          mkdir -p app/androidApp
+          echo "${{ secrets.SIGNING_KEY }}" | base64 -d > app/androidApp/release_key.jks
+
+      - name: Compilar release arm64
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew --no-daemon --stacktrace :app:androidApp:assembleArm64-v8aNoMLRelease
+
+      - name: Guardar mapping
+        uses: actions/upload-artifact@v6
+        with:
+          name: mapping
+          path: |
+            **/build/outputs/mapping/**/mapping.txt
+          if-no-files-found: error
+          retention-days: 14
