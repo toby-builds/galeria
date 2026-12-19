@@ -13,6 +13,18 @@ appId: com.dot.gallery
           text: "Let's go"
           optional: true
       - tapOn:
+          text: "Empecemos"
+          optional: true
+      - tapOn:
+          text: "Continuar"
+          optional: true
+      - tapOn:
+          text: "Saltar"
+          optional: true
+      - tapOn:
+          text: "Ahora no"
+          optional: true
+      - tapOn:
           text: "Continue"
           optional: true
       - tapOn:

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Galería</string>
+    <string name="granted">Concedido</string>
+    <string name="optional">Opcional</string>
+    <string name="back_cd">Atrás</string>
+
+    <string name="setup_step_progress">Paso %1$d de %2$d</string>
+    <string name="setup_continue">Continuar</string>
+    <string name="setup_open_app_settings">Abrir los ajustes de la app</string>
+    <string name="setup_permission_used_for">Se usa para:</string>
+    <string name="setup_permission_not_granted">Sin conceder</string>
+    <string name="setup_media_access_full">Acceso completo</string>
+    <string name="setup_media_access_limited">Fotos y vídeos elegidos</string>
+
+    <string name="setup_permissions_title">Enséñame tus fotos</string>
+    <string name="setup_permissions_subtitle">Galería solo pide lo que necesita. El resto es opcional.</string>
+
+    <string name="setup_looks_title">Hazla tuya</string>
+    <string name="setup_looks_subtitle">Elige un nombre y un icono para tu pantalla de inicio.</string>
+    <string name="setup_section_app_name">Nombre de la app</string>
+    <string name="setup_section_app_logo">Icono de la app</string>
+    <string name="setup_looks_restart_note">Galería se reinicia una vez al terminar, para aplicar el nombre o el icono nuevos.</string>
+    <string name="setup_section_appearance">Tema y colores</string>
+    <string name="setup_appearance_summary">Modo claro u oscuro, colores de acento y más</string>
+
+    <string name="setup_cloud_title">Trae tu servidor</string>
+    <string name="setup_cloud_subtitle">Opcional. Copia y navega en un servidor tuyo. Galería no tiene nube propia.</string>
+    <string name="setup_cloud_configured">Conectado · %1$s</string>
+    <string name="setup_cloud_none">No tienes ninguna cuenta conectada. Siempre puedes configurarla después desde Ajustes.</string>
+    <string name="setup_cap_remote_assets">Ver archivos del servidor</string>
+    <string name="setup_cap_remote_albums">Álbumes del servidor</string>
+    <string name="setup_cap_sync">Copia y sincronización</string>
+    <string name="setup_cap_people">Personas y caras</string>
+    <string name="setup_cap_map">Mapa y lugares</string>
+    <string name="setup_cap_smart_search">Búsqueda inteligente</string>
+    <string name="setup_cap_text_search">Búsqueda de texto</string>
+    <string name="setup_cap_share_link">Enlaces compartidos</string>
+    <string name="setup_cap_ocr">Reconocer texto</string>
+    <string name="setup_cap_archive">Archivo</string>
+    <string name="setup_cap_memories">Recuerdos</string>
+    <string name="setup_cap_tags">Etiquetas</string>
+
+    <string name="setup_ai_title">Enséñale a ver</string>
+    <string name="setup_ai_subtitle">Modelos opcionales para la búsqueda inteligente, las personas y los recortes. Se ejecutan solo en este teléfono.</string>
+    <string name="setup_ai_ready">Los modelos están instalados y listos.</string>
+    <string name="setup_feature_faces">Agrupar caras</string>
+    <string name="setup_feature_faces_desc">Encuentra y pon nombre a las personas de tus fotos</string>
+    <string name="setup_feature_search">Búsqueda inteligente</string>
+    <string name="setup_feature_search_desc">Busca por lo que hay en una foto</string>
+    <string name="setup_feature_cutout">Recortar el sujeto</string>
+    <string name="setup_feature_cutout_desc">Separa el sujeto de la foto en el editor</string>
+    <string name="setup_feature_ready">Listo</string>
+    <string name="setup_feature_not_installed">Sin descargar</string>
+    <string name="setup_feature_downloading">Descargando · %1$d%</string>
+    <string name="setup_ai_no_internet">Hace falta conexión a internet para descargar los modelos.</string>
+
+    <string name="setup_skip">Saltar</string>
+    <string name="setup_back">Atrás</string>
+    <string name="setup_not_now">Ahora no</string>
+    <string name="setup_step_label">Paso %1$d de %2$d · %3$s</string>
+    <string name="setup_welcome_title">Hola, %1$s</string>
+    <string name="setup_welcome_body">Tu galería privada, aquí mismo en el teléfono.\nLa dejamos lista en menos de un minuto.</string>
+    <string name="setup_chip_private">Se queda en tu teléfono</string>
+    <string name="setup_chip_search">Búsqueda inteligente</string>
+    <string name="setup_chip_servers">Tus propios servidores</string>
+    <string name="setup_lets_go">Empecemos</string>
+    <string name="setup_step_permissions">Permisos</string>
+    <string name="setup_allow_access">Permitir el acceso</string>
+    <string name="setup_tap_to_allow">Toca para permitir</string>
+    <string name="setup_perm_media">Fotos y vídeos</string>
+    <string name="setup_perm_media_summary">Hace falta para mostrar tu biblioteca</string>
+    <string name="setup_perm_location">Ubicación en las fotos</string>
+    <string name="setup_perm_location_summary">Opcional · para el mapa y los lugares</string>
+    <string name="setup_perm_internet">Internet</string>
+    <string name="setup_perm_internet_summary">Mapas, enviar a pantallas, modelos de IA y copia al servidor</string>
+    <string name="setup_perm_local_network">Red local</string>
+    <string name="setup_perm_local_network_summary">Opcional · para un servidor en tu red de casa</string>
+    <string name="setup_perm_notifications">Avisos</string>
+    <string name="setup_perm_notifications_summary">Progreso de la copia y de las descargas</string>
+    <string name="setup_perm_manage_media">Gestionar archivos</string>
+    <string name="setup_perm_manage_media_summary">Opcional · menos confirmaciones al editar muchos elementos</string>
+    <string name="setup_perm_files">Todos los archivos</string>
+    <string name="setup_perm_files_summary">Opcional · álbumes fuera de Pictures y DCIM</string>
+    <string name="setup_permissions_footnote">Todo esto lo puedes cambiar después en los ajustes del sistema.</string>
+    <string name="setup_step_looks">Aspecto</string>
+    <string name="setup_step_cloud">Servidor</string>
+    <string name="setup_cloud_footnote">Puedes añadir más cuentas después en Ajustes › Cuentas.</string>
+    <string name="setup_step_ai">Modelos de IA</string>
+    <string name="setup_ai_download_rest">Descargar el resto</string>
+    <string name="setup_ai_footnote">Puedes descargar o quitar modelos después desde el centro de inteligencia.</string>
+    <string name="setup_step_done">Listo</string>
+    <string name="setup_done_title">¡Todo listo!</string>
+    <string name="setup_done_subtitle">Algunas cosas que conviene saber:</string>
+    <string name="setup_tip_pinch">Pellizca la rejilla</string>
+    <string name="setup_tip_pinch_summary">Acerca o aleja la cronología con dos dedos</string>
+    <string name="setup_tip_select">Mantén pulsado y arrastra</string>
+    <string name="setup_tip_select_summary">Elige una tanda entera de fotos de una vez</string>
+    <string name="setup_tip_help">Ayuda</string>
+    <string name="setup_tip_help_summary">Tutoriales y novedades, cuando quieras en Ajustes</string>
+    <string name="setup_start_browsing">Empezar a explorar</string>
+</resources>
