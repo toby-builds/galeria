@@ -7,6 +7,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Perro guardian: alarma exacta que vigila la copia y rearranque tras reiniciar -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Para que el vigilante de la copia pueda despertar a la app a una hora exacta -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Required to query Android Advanced Protection Mode (AAPM) state on Android 16+ -->

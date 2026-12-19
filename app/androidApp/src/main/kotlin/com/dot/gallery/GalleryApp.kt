@@ -464,7 +464,7 @@ class GalleryApp : Application(), SingletonSketch.Factory, ComponentOwner {
                     .addOnSuccessListener { Log.i("GaleriaAvisos", "tema galeria suscrito") }
                     .addOnFailureListener { Log.w("GaleriaAvisos", "no se pudo suscribir al tema", it) }
                 com.google.firebase.messaging.FirebaseMessaging.getInstance().token
-                    .addOnSuccessListener { Log.i("GaleriaAvisos", "token guardado: ${'$'}it") }
+                    .addOnSuccessListener { Log.i("GaleriaAvisos", "token guardado: $it") }
                     .addOnFailureListener { Log.w("GaleriaAvisos", "sin token", it) }
             }
             runCatching { com.dot.gallery.guardian.Vigilante.armar(this@GalleryApp) }

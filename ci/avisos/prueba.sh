@@ -55,12 +55,15 @@ sleep 2
 anota "proceso tras cerrar: '$(adb shell pidof "$APP" 2>/dev/null | tr -d '\r')'"
 cap 02-cerrada
 
+# Alarma exacta: en el emulador se concede a mano lo mismo que el sistema pide al
+# instalar (Ajustes > Alarmas y recordatorios).
+adb shell appops set "$APP" SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true
 adb logcat -c >/dev/null 2>&1 || true
 anota "armando la alarma del vigilante para 90 segundos $(date -u)"
 adb shell am broadcast -a com.toby.galeria.PRUEBA_VIGILANTE \
   -n "$APP/com.dot.gallery.guardian.ReceptorPrueba" \
   --es clave perro-guardian --ei segundos 90 2>&1 | tee -a "$EV/registro.txt"
-sleep 150
+sleep 180
 anota "--- registro del vigilante ---"
 adb logcat -d -s GaleriaAvisos:* > "$EV/vigilante.log" 2>&1 || true
 tail -c 3000 "$EV/vigilante.log" >> "$EV/registro.txt" 2>/dev/null || true
