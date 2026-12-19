@@ -93,3 +93,17 @@ appId: com.dot.gallery
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 04-visor
+# Ajustes: se abre desde el menu de la biblioteca para comprobar que la pantalla carga.
+- back
+- waitForAnimationToEnd
+- tapOn:
+    point: "91%,7%"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Settings"
+    optional: true
+- tapOn:
+    text: "Ajustes"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 05-ajustes
