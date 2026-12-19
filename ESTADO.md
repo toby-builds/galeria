@@ -2,7 +2,7 @@
 
 App de fotos propia de Toby, tipo Apple Photos por dentro y por fuera, con buscador estilo Google Photos y un interruptor de sincronizacion hacia su servidor (R2). Nada se le entrega hasta que este completa, compilada y con las pantallas revisadas.
 
-Ultima actualizacion: 2026-12-19 01:35 (America/Caracas)
+Ultima actualizacion: 2026-12-19 10:48 (America/Caracas)
 
 ## Base
 
@@ -197,6 +197,15 @@ Lo que NO esta hecho y no se va a presentar como hecho:
 2. Recuerdos: carrusel de tarjetas dentro de Colecciones (la pantalla y la entrada ya existen).
 3. Meses y Anos: rejilla de tarjetas con portada y recuento, y el gesto de pellizcar.
 4. Tarjetas de album al estilo de la especificacion.
+
+## 2026-12-19 10:48 — APK de prueba entregado y cambio de flujo
+
+- Orden de Toby (por el padre, 10:46): se acaba el bucle de capturas. Se entrega el APK de prueba y una lista corta de lo que el confirma pantalla por pantalla; el revisa directo. Lo que NO se relaja: el APK abre y no se cierra, y eso se comprueba antes de mandarlo.
+- Compilacion `247678a` verde (corrida 50495043117), despues de arreglar dos errores de tipos: `recuerdos` es nullable en `LibraryScreen.kt` y `AsyncImage` de este Sketch quiere la uri como texto en `VistaMesesAnos.kt`.
+- APK arm64 entregado: `https://galeria-webdav.cesarronier.workers.dev/apk/galeria-prueba-247678a-arm64.apk`, 210.844.044 bytes, sha256 `635066e6d90d2ef9e018ca7573a2e895ed5dbf34bb3f945b807030c678d05984`, firma permanente verificada con apksigner, copia en `boveda-respaldo/apk/`.
+- Comprobado en emulador Android 14 (corrida de capturas 50499667031): instala, abre, recorre asistente, Biblioteca, Colecciones, Buscar, Visor y Ajustes, en claro y oscuro, sin cerrarse.
+- Capturas en dos pasadas: `ci/capturas.yaml` en claro y `ci/capturas-oscuro.yaml` despues de `adb shell cmd uimode night yes`. El recogedor de ficheros ya toma tambien `01b/01c/n1b/n1c` (antes se le escapaban por el patron de `find`).
+- Falta: gesto de pellizcar para Dias -> Meses -> Anos. La rejilla de Meses y Anos se confirma con la corrida 50500878713.
 
 ## Siguiente modulo despues del diseno: Limpieza dentro de la galeria
 
