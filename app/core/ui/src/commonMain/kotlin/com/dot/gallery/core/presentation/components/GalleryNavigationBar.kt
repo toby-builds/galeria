@@ -124,8 +124,8 @@ fun GalleryNavigationBarContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(ComponentSize.NavigationBarHeight)
                 .navigationBarsPadding()
+                .height(ComponentSize.NavigationBarHeight)
                 .testTag(GalleryNavigationDockTag)
                 .selectableGroup(),
             horizontalArrangement = Arrangement.SpaceEvenly,

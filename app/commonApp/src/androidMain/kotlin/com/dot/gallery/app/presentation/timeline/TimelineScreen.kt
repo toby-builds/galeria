@@ -94,18 +94,9 @@ fun TimelineScreen(
         emptyList()
     }
 
-    val aboveGridContent: @Composable (() -> Unit)? = if (storyCards == null || storyCards.isNotEmpty()) {
-        {
-            StoryCardsRow(
-                cards = storyCards,
-                onCardClick = { card -> storyCardsViewModel?.prepareViewer(card.id) },
-                sharedTransitionScope = sharedTransitionScope,
-                animatedVisibilityScope = animatedContentScope,
-                modifier = Modifier.padding(vertical = 8.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp),
-            )
-        }
-    } else null
+    // La especificacion de diseno (docs/diseno-gemini.md, 1.1) no pone tarjetas encima de
+    // la rejilla: la biblioteca empieza en el primer dia. Los recuerdos viven en Colecciones.
+    val aboveGridContent: @Composable (() -> Unit)? = null
 
     val refreshScope = rememberCoroutineScope()
     val lastCellIndex = rememberGridSize()
