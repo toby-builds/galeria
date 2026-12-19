@@ -14,7 +14,8 @@ adb shell mkdir -p /sdcard/Pictures
 adb push fotos/. /sdcard/Pictures/
 adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures
 
-APK=$(ls apk/*.apk | head -1)
+APK=$(find apk -name "*.apk" | head -1)
+echo "APK: $APK"
 adb install -r "$APK"
 
 adb shell pm grant com.dot.gallery android.permission.READ_MEDIA_IMAGES || true
