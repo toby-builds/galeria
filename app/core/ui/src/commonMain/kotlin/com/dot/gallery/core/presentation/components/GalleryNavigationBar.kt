@@ -62,7 +62,7 @@ import com.dot.gallery.ui.theme.GalleryChrome
 import com.dot.gallery.ui.theme.Spacing
 import dev.chrisbanes.haze.blur.LocalHazeBlurStyle
 import com.dot.gallery.core.ui.generated.resources.Res
-import com.dot.gallery.core.ui.generated.resources.search_media
+import com.dot.gallery.core.ui.generated.resources.search
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 
@@ -165,7 +165,7 @@ fun GalleryNavigationBarContent(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         },
-                        label = stringResource(Res.string.search_media),
+                        label = stringResource(Res.string.search),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

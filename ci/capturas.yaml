@@ -61,6 +61,9 @@ appId: com.dot.gallery
 - tapOn:
     text: "Buscar"
     optional: true
+- tapOn:
+    text: "Buscar"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 03-buscar
 - tapOn:

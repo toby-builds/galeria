@@ -84,7 +84,8 @@ fun GaleriaBarraSuperior(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                filtro?.invoke()
+                // Con el titulo grande no cabe nada mas en la fila; al encogerse aparece el filtro.
+                if (encogido > 0.5f) filtro?.invoke()
                 CapsulaAccion(
                     texto = stringResource(
                         if (seleccionActiva) Res.string.cancel else Res.string.select,
