@@ -65,5 +65,8 @@
     <string name="move_original_to_trash">Mover el original a la papelera</string>
     <string name="save_date">Guardar la fecha</string>
     <string name="set_capture_date">Poner la fecha</string>
-    <string name="metadata_field_count">%1$d campos</string>
+    <plurals name="metadata_field_count">
+        <item quantity="one">%1$d campo</item>
+        <item quantity="other">%1$d campos</item>
+    </plurals>
 </resources>
