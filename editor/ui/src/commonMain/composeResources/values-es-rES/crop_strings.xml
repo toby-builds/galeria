@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="editor_crop_free">Libre</string>
+    <string name="editor_crop_ratio_desc">Proporción %1$s</string>
+    <string name="editor_crop_swap_orientation">Cambiar la orientación</string>
+    <string name="editor_crop_swap_to_portrait">Pasar a vertical</string>
+    <string name="editor_crop_swap_to_landscape">Pasar a horizontal</string>
+    <string name="editor_crop_tab_straighten">Enderezar</string>
+    <string name="editor_crop_reset_value">Poner %1$s en 0</string>
+    <string name="editor_crop_value_hint">Toca dos veces para restablecer, toca para escribir</string>
+    <string name="editor_crop_frame">Marco del recorte</string>
+    <string name="editor_crop_frame_state">%1$s × %2$s px</string>
+    <string name="editor_crop_handle_left">Borde izquierdo</string>
+    <string name="editor_crop_handle_right">Borde derecho</string>
+    <string name="editor_crop_handle_top">Borde superior</string>
+    <string name="editor_crop_handle_bottom">Borde inferior</string>
+    <string name="editor_crop_reset">Restablecer</string>
+    <string name="editor_crop_guided_upright">Enderezado guiado</string>
+    <string name="editor_crop_guided_hint">Dibuja sobre las líneas que deberían quedar rectas</string>
+    <string name="editor_crop_guided_count">%1$d de 4 guías</string>
+    <string name="editor_crop_guides_clear">Borrar las guías</string>
+    <string name="editor_crop_guide">Guía %1$d</string>
+</resources>

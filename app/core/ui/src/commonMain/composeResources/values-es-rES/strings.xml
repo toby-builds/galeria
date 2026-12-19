@@ -167,4 +167,19 @@
         <item quantity="one">%2$s, %3$s y %1$d más</item>
         <item quantity="other">%2$s, %3$s y %1$d más</item>
     </plurals>
+    <string name="github_url">https://github.com/IacobIonut01/Gallery</string>
+    <string name="cast">Enviar a pantalla</string>
+    <string name="action_desc_cast_item">Mostrar el elemento actual en una pantalla cercana</string>
+    <string name="action_desc_rotate_item">Girar el elemento actual 90° a la derecha</string>
+    <string name="sort_custom">Personalizado</string>
+    <string name="sort_clears_custom_order">Borra el orden personalizado</string>
+    <string name="home_shortcut_favorites">Favoritos</string>
+    <string name="home_shortcut_trash">Papelera</string>
+    <string name="home_shortcut_vault">Carpeta privada</string>
+    <string name="home_shortcut_camera">Cámara</string>
+    <string name="home_shortcut_none">Ninguno</string>
+    <plurals name="delete_scope_backed_up_info">
+        <item quantity="one">%1$d elemento está en el teléfono y en la nube</item>
+        <item quantity="other">%1$d elementos están en el teléfono y en la nube</item>
+    </plurals>
 </resources>

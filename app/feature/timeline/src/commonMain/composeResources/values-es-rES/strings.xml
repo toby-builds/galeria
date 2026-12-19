@@ -44,4 +44,12 @@
     <string name="timeline_months_title">Meses</string>
     <string name="timeline_months_close">Volver a la cronología</string>
     <string name="timeline_months_this_month">Este mes</string>
+    <plurals name="story_years_ago">
+        <item quantity="one">Hace %1$d año</item>
+        <item quantity="other">Hace %1$d años</item>
+    </plurals>
+    <plurals name="story_item_count">
+        <item quantity="one">%1$d elemento</item>
+        <item quantity="other">%1$d elementos</item>
+    </plurals>
 </resources>

@@ -994,4 +994,8 @@
     <string name="settings_limpieza_summary">Borra sola las fotos viejas de las carpetas que elijas, con papelera de 30 días</string>
     <string name="settings_diagnostico">Diagnóstico</string>
     <string name="settings_diagnostico_summary">Anota los bloqueos del teléfono para saber dónde se traba</string>
+    <plurals name="album_count">
+        <item quantity="one">%1$d álbum</item>
+        <item quantity="other">%1$d álbumes</item>
+    </plurals>
 </resources>

@@ -51,4 +51,16 @@
     <string name="favorites_info_summary">Mantén pulsada una foto o un vídeo para seleccionarlo y toca el corazón para añadirlo a favoritos. Lo que añadas aquí es un atajo y no se quita de su álbum original.</string>
     <string name="unknown_location">Ubicación desconocida</string>
     <string name="duplicates">Duplicados</string>
+    <plurals name="library_vault_count">
+        <item quantity="one">%1$d elemento privado</item>
+        <item quantity="other">%1$d elementos privados</item>
+    </plurals>
+    <plurals name="library_trash_next_expiry">
+        <item quantity="one">El siguiente elemento se borra en %1$d día</item>
+        <item quantity="other">El siguiente elemento se borra en %1$d días</item>
+    </plurals>
+    <plurals name="library_duplicates_summary">
+        <item quantity="one">%1$d grupo · %2$s</item>
+        <item quantity="other">%1$d grupos · %2$s</item>
+    </plurals>
 </resources>

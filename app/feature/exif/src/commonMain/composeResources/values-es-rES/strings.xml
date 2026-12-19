@@ -69,4 +69,8 @@
         <item quantity="one">%1$d campo</item>
         <item quantity="other">%1$d campos</item>
     </plurals>
+    <plurals name="cloud_copy_failed_count">
+        <item quantity="one">%1$d de %2$d elementos no se pudo copiar</item>
+        <item quantity="other">%1$d de %2$d elementos no se pudieron copiar</item>
+    </plurals>
 </resources>
