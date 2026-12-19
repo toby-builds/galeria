@@ -335,3 +335,12 @@ Colecciones, Meses y Anos, Recuerdos y buscador.
 - Compilacion nueva: run 50546531430. La anterior (50544828368) cancelada.
 - Siguiente: capturas + medicion ANR contra la linea base (26 bloqueos, 17 363 ms), APK 6.0.5.
 
+### 19:02 - APK 6.0.5 publicada (cargador del sistema)
+- Compilacion en verde: run 50546531430 (commit `b350b3f`, mas `e5a81fb` que solo toca este archivo).
+- APK arm64: 210 729 812 bytes, sha256 `36a2dd656f06c544426ee0bc434f814e0602287229884f288e5d3d1faab7fdb6`,
+  version 6.0.0 (60009), firma `ded42ea7...366a` (la de siempre).
+- Publicada en `https://galeria-webdav.cesarronier.workers.dev/apk/galeria-6.0.5-arm64.apk`
+  y copia en `boveda-respaldo`. Descargada del Worker y el sha256 coincide.
+- Capturas de esta compilacion revisadas: Biblioteca (Dias), Meses y Anios cargan sin huecos y sin cierres.
+- Pendiente: medicion de bloqueos de hilo principal (corrida anr 50551198200) contra la linea base
+  de la version anterior: 26 bloqueos, 17 363 ms, peor 2022 ms.
