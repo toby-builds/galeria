@@ -23,7 +23,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +37,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.dot.gallery.domain.model.UriMedia
 import com.github.panpf.sketch.AsyncImage
 import java.text.DateFormatSymbols
@@ -82,15 +88,24 @@ fun VistaMesesAnos(
     modifier: Modifier = Modifier,
     onAbrir: (anio: Int, mes: Int) -> Unit,
 ) {
-    val grupos = remember(media, porAnio) {
+    // Agrupar la biblioteca entera cuesta, y el flujo de fotos emite muchas veces mientras la
+    // app indexa. Se hace fuera del hilo principal, con una espera corta que junta las rafagas,
+    // para que el hilo que dibuja no se quede sin aire (bloqueo de Biblioteca > Meses).
+    var grupos by remember(porAnio) { mutableStateOf<List<Grupo>>(emptyList()) }
+    var calculando by remember(porAnio) { mutableStateOf(true) }
+    var tope by remember(porAnio) { mutableStateOf(TOPE_TARJETAS) }
+    LaunchedEffect(media, porAnio) {
+        calculando = true
+        kotlinx.coroutines.delay(120)
         val inicio = System.currentTimeMillis()
-        val resultado = agrupar(media, porAnio)
+        val resultado = withContext(Dispatchers.Default) { agrupar(media, porAnio) }
         android.util.Log.i(
             "GaleriaVista",
             "agrupar porAnio=$porAnio fotos=${media.size} grupos=${resultado.size} " +
                 "ms=${System.currentTimeMillis() - inicio}",
         )
-        resultado
+        grupos = resultado
+        calculando = false
     }
     val nombresMes = remember { DateFormatSymbols().months }
     LazyColumn(
@@ -103,7 +118,17 @@ fun VistaMesesAnos(
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        items(grupos, key = { "${it.anio}-${it.mes}" }) { grupo ->
+        if (calculando && grupos.isEmpty()) {
+            item(key = "calculando") {
+                Text(
+                    text = "Preparando los meses…",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 24.dp),
+                )
+            }
+        }
+        items(grupos.take(tope), key = { "${it.anio}-${it.mes}" }) { grupo ->
             Column {
                 if (!porAnio) {
                     Text(
@@ -121,8 +146,32 @@ fun VistaMesesAnos(
                 )
             }
         }
+        if (grupos.size > tope) {
+            item(key = "ver-mas") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "Ver más",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .clickable { tope += TOPE_TARJETAS }
+                            .padding(horizontal = 20.dp, vertical = 10.dp),
+                    )
+                }
+            }
+        }
     }
 }
+
+/** Cuantas tarjetas se dibujan de entrada; el resto entra con "Ver mas". */
+private const val TOPE_TARJETAS = 36
 
 @Composable
 private fun TarjetaGrupo(
