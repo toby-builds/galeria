@@ -1,0 +1,11 @@
+== contenido ==
+total 2216
+drwxr-xr-x 2 runner runner    4096 Dec 19 10:03 .
+drwxr-xr-x 5 runner runner    4096 Dec 19 10:03 ..
+-rw-r--r-- 1 runner runner      16 Dec 19 10:03 00-contenido.txt
+-rw-r--r-- 1 runner runner  729945 Dec 19 10:03 01-abierta.png
+-rw-r--r-- 1 runner runner 1373220 Dec 19 10:03 02-cerrada.png
+-rw-r--r-- 1 runner runner  131056 Dec 19 10:03 03-aviso-app-cerrada.png
+-rw-r--r-- 1 runner runner     603 Dec 19 10:03 arranque.log
+-rw-r--r-- 1 runner runner    4954 Dec 19 10:03 registro.txt
+-rw-r--r-- 1 runner runner     747 Dec 19 10:03 vigilante.log

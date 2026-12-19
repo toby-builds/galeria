@@ -1,0 +1,50 @@
+arranca Sat Dec 19 09:59:17 UTC 2026
+google play services: 2
+instalando apk/apk/x86_64NoML/release/ReFra-6.0.0-60009-x86_64-NoML-release.apk
+captura 01-abierta (729945 bytes)
+identificador: 1
+proceso tras cerrar: ''
+captura 02-cerrada (1373220 bytes)
+armando la alarma del vigilante para 90 segundos Sat Dec 19 10:00:20 UTC 2026
+Broadcasting: Intent { act=com.toby.galeria.PRUEBA_VIGILANTE flg=0x400000 cmp=com.dot.gallery/.guardian.ReceptorPrueba (has extras) }
+Broadcast completed: result=0
+--- registro del vigilante ---
+--------- beginning of main
+12-19 10:00:20.967  5315  5338 I GaleriaAvisos: vigilante armado exacto para 1797696020966
+12-19 10:00:20.969  5315  5315 I GaleriaAvisos: vigilante armado exacto para 1797674510969
+12-19 10:00:20.969  5315  5315 I GaleriaAvisos: prueba armada para 90 segundos
+12-19 10:00:20.970  5315  5315 I GaleriaAvisos: token guardado: fHwULx5ZTYGbQa1-laYdBf:APA91bEuqfmcxPOST45cVhCcJFOMUs_QH8eIytDJbhS_qNdeIfsw8EWp9SkRZVRon1-19mao7P5feIlpCpdtATL-k9m6g60xLcBDFmVw4xx-rYSYuMXYi6I
+12-19 10:00:21.697  5315  5315 I GaleriaAvisos: tema galeria suscrito
+12-19 10:01:50.992  5315  5315 I GaleriaAvisos: vigilante revisando: activa=true ultimo=0
+12-19 10:01:51.033  5315  5315 I GaleriaAvisos: vigilante armado exacto para 1797696111009
+captura 03-aviso-app-cerrada (131056 bytes)
+Current Notification Manager state:
+  Notification List:
+    NotificationRecord(0x05197a9e: pkg=com.dot.gallery user=UserHandle{0} id=3 tag=null importance=3 key=0|com.dot.gallery|3|null|10192: Notification(channel=galeria_avisos shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0x00000000 vis=PRIVATE))
+      uid=10192 userId=0
+      opPkg=com.dot.gallery
+      icon=Icon(typ=RESOURCE pkg=com.dot.gallery id=0x7f0800fa)
+      flags=0x10
+      originalFlags=0x10
+      pri=0
+--
+      isBubble=false
+      mIsInterruptive=true
+      effectiveNotificationChannel=NotificationChannel{mId='galeria_avisos', mName=Galería, mDescription=, mImportance=3, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=3, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+      mAdjustments=[]
+      shortcut=null found valid? false
+      mUserVisOverride=-1000
+    NotificationRecord(0x0739e195: pkg=android user=UserHandle{-1} id=2147483647 tag=ranker_group importance=2 key=-1|android|2147483647|ranker_group|1000|ranker_group: Notification(channel=DEVELOPER shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x702 color=0x00000000 groupKey=ranker_group vis=PRIVATE))
+      uid=1000 userId=-1
+      opPkg=android
+--
+      AppSettings: com.android.systemui.emulation.pixel_6 (10074)
+      AppSettings: com.dot.gallery (10192) importance=DEFAULT userSet=false
+        NotificationChannel{mId='galeria_avisos', mName=Galería, mDescription=, mImportance=3, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=3, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+      AppSettings: com.android.internal.emulation.pixel_5 (10012)
+      AppSettings: com.google.android.overlay.permissioncontroller (10003)
+      AppSettings: com.android.mtp (10085) importance=DEFAULT userSet=false fixedImportance=true
+        NotificationChannel{mId='device_notification_channel', mName=Uncategorized, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+      AppSettings: com.android.internal.display.cutout.emulation.hole (10073)
+      AppSettings: com.android.systemui.emulation.pixel_fold (10009)
+fin
