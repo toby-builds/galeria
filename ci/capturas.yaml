@@ -66,12 +66,10 @@ appId: com.dot.gallery
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 03-buscar
-# La busqueda ocupa la pantalla entera (sin barra inferior): se sale con atras.
-- back
-- waitForAnimationToEnd
-- back
+# La busqueda ocupa la pantalla entera: se vuelve a abrir la app y se toca una foto.
+- launchApp
 - waitForAnimationToEnd
 - tapOn:
-    point: "20%,22%"
+    point: "20%,25%"
 - waitForAnimationToEnd
 - takeScreenshot: 04-visor
