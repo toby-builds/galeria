@@ -29,5 +29,8 @@
     <string name="picker_empty_source">Aquí todavía no hay nada.</string>
     <string name="header_today">Hoy</string>
     <string name="header_yesterday">Ayer</string>
-    <string name="picker_album_items">%1$d elementos</string>
+    <plurals name="picker_album_items">
+        <item quantity="one">%1$d elemento</item>
+        <item quantity="other">%1$d elementos</item>
+    </plurals>
 </resources>
