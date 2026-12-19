@@ -157,7 +157,7 @@ private fun TitleWithCount(
 @Composable
 private fun IconTile(data: RuntimeShortcut, count: Int?) {
     Row(
-        modifier = Modifier.fillMaxSize().background(data.contentColor.copy(alpha = 0.1f)).padding(horizontal = 8.dp),
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -189,7 +189,7 @@ private fun WideTile(data: RuntimeShortcut, count: Int?, media: List<UriMedia>, 
     Row(
         modifier = Modifier
             .fillMaxSize()
-            .background(data.contentColor.copy(alpha = 0.1f))
+            .background(MaterialTheme.colorScheme.surface)
             .padding(start = 16.dp, end = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -324,7 +324,7 @@ private fun ScrapbookCard(data: RuntimeShortcut, size: LibraryShortcutSize, coun
         modifier = Modifier
             .fillMaxSize()
             .testTag("library-shortcut-scrapbook")
-            .background(data.contentColor.copy(alpha = 0.12f))
+            .background(MaterialTheme.colorScheme.surface)
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val wide = maxWidth > maxHeight * 1.5f
@@ -365,7 +365,7 @@ private fun BleedScrapbookCard(data: RuntimeShortcut, size: LibraryShortcutSize,
         modifier = Modifier
             .fillMaxSize()
             .testTag("library-shortcut-scrapbook-bleed")
-            .background(data.contentColor.copy(alpha = 0.12f))
+            .background(MaterialTheme.colorScheme.surface)
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val shown = media.take(bleedPrintLimit(size))
@@ -398,7 +398,7 @@ private fun SpreadCard(data: RuntimeShortcut, size: LibraryShortcutSize, count: 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(data.contentColor.copy(alpha = 0.1f))
+            .background(MaterialTheme.colorScheme.surface)
             .padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -526,7 +526,7 @@ private fun PlaceholderCard(data: RuntimeShortcut, size: LibraryShortcutSize, co
         modifier = Modifier
             .fillMaxSize()
             .testTag("library-shortcut-placeholder")
-            .background(data.contentColor.copy(alpha = 0.1f))
+            .background(MaterialTheme.colorScheme.surface)
     ) {
         PhotoGrid(size, cardCells(size, MAX_SPREAD)) { index, cell -> PlaceholderSwatch(data, index, cell) }
         CardLabel(
@@ -582,7 +582,7 @@ private fun IconCard(data: RuntimeShortcut, count: Int?) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(data.contentColor.copy(alpha = 0.1f))
+            .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
