@@ -3,7 +3,7 @@
 set -x
 
 adb root || true
-adb shell "setprop persist.sys.locale es-ES; setprop ctl.restart zygote" || true
+adb shell "setprop persist.sys.locale es-ES; setprop persist.sys.language es; setprop persist.sys.country ES; setprop ctl.restart zygote" || true
 sleep 25
 
 mkdir -p fotos
@@ -24,4 +24,10 @@ adb shell pm grant com.dot.gallery android.permission.ACCESS_MEDIA_LOCATION || t
 
 mkdir -p capturas
 maestro test ci/capturas.yaml || true
+
+# Maestro a veces deja las capturas fuera del directorio de trabajo: recogerlas.
+find / -name "0[0-9]-*.png" -newermt "-15 minutes" 2>/dev/null | while read -r f; do
+  cp "$f" capturas/ 2>/dev/null || true
+done
+maestro hierarchy > capturas/jerarquia.txt 2>/dev/null || true
 ls -la capturas

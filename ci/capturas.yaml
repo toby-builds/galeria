@@ -2,17 +2,17 @@ appId: com.dot.gallery
 ---
 - launchApp
 - waitForAnimationToEnd
-- takeScreenshot: capturas/01-biblioteca
+- takeScreenshot: 01-biblioteca
 - tapOn:
     text: "Colecciones"
     optional: true
 - waitForAnimationToEnd
-- takeScreenshot: capturas/02-colecciones
+- takeScreenshot: 02-colecciones
 - tapOn:
     text: "Buscar"
     optional: true
 - waitForAnimationToEnd
-- takeScreenshot: capturas/03-buscar
+- takeScreenshot: 03-buscar
 - tapOn:
     text: "Biblioteca"
     optional: true
@@ -20,4 +20,4 @@ appId: com.dot.gallery
 - tapOn:
     point: "50%,30%"
 - waitForAnimationToEnd
-- takeScreenshot: capturas/04-visor
+- takeScreenshot: 04-visor
