@@ -7,6 +7,7 @@ package com.dot.gallery.feature.library.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -35,7 +36,7 @@ fun LibrarySmallItem(
     subtitle: String? = null,
     icon: ImageVector?,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    containerColor: Color = contentColor.copy(alpha = 0.1f),
+    containerColor: Color = MaterialTheme.colorScheme.surface,
     useIndicator: Boolean = false,
     indicatorCounter: Int = 0,
     contentDescription: String = title,
@@ -47,11 +48,12 @@ fun LibrarySmallItem(
             headlineColor = contentColor
         ),
         modifier = modifier
-            .clip(shape),
+            .clip(shape)
+            .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, shape),
         headlineContent = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.titleMedium,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1
             )
