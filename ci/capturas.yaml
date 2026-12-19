@@ -59,6 +59,30 @@ appId: com.dot.gallery
           optional: true
       - waitForAnimationToEnd
 - takeScreenshot: 01-biblioteca
+# Conmutador: meses y anos, y de vuelta a dias.
+- tapOn:
+    text: "Meses"
+    optional: true
+- tapOn:
+    text: "Months"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 01b-meses
+- tapOn:
+    text: "Años"
+    optional: true
+- tapOn:
+    text: "Years"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 01c-anios
+- tapOn:
+    text: "Días"
+    optional: true
+- tapOn:
+    text: "Days"
+    optional: true
+- waitForAnimationToEnd
 - tapOn:
     text: "Collections"
     optional: true
