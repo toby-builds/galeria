@@ -131,3 +131,12 @@ appId: com.dot.gallery
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 05-ajustes
+# Limpieza dentro de Ajustes.
+- tapOn:
+    text: "Limpieza"
+    optional: true
+- tapOn:
+    text: "Cleanup"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 06-limpieza
