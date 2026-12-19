@@ -113,6 +113,7 @@ import com.dot.gallery.app.presentation.settings.subsettings.SettingsMediaViewer
 import com.dot.gallery.feature.settings.ui.SettingsSelectionActionsContent
 import com.dot.gallery.feature.settings.ui.SettingsViewerActionsContent
 import com.dot.gallery.app.presentation.settings.subsettings.SlideshowSettingsScreen
+import com.dot.gallery.app.presentation.settings.subsettings.LimpiezaPantalla
 import com.dot.gallery.app.presentation.settings.subsettings.SettingsTimelineAlbumsScreen
 import com.dot.gallery.app.presentation.settings.subsettings.EditBackupsViewerScreen
 import com.dot.gallery.app.presentation.settings.subsettings.AIModelsManagerScreen
@@ -1476,6 +1477,9 @@ fun NavigationComp(
             }
             composable(Screen.SettingsTimelineAlbumsScreen()) {
                 SettingsTimelineAlbumsScreen()
+            }
+            composable(Screen.SettingsLimpiezaScreen()) {
+                LimpiezaPantalla()
             }
             composable(Screen.SettingsMediaViewerScreen()) {
                 SettingsMediaViewerScreen()

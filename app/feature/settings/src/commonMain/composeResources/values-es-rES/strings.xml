@@ -990,4 +990,6 @@
         <item quantity="one">Comprobado %1$d archivo</item>
         <item quantity="other">Comprobados %1$d archivos</item>
     </plurals>
+    <string name="settings_limpieza">Limpieza</string>
+    <string name="settings_limpieza_summary">Borra sola las fotos viejas de las carpetas que elijas, con papelera de 30 días</string>
 </resources>

@@ -15,6 +15,7 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Cloud
+import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Fullscreen
@@ -65,6 +66,8 @@ import com.dot.gallery.feature.settings.generated.resources.settings_root_footno
 import com.dot.gallery.feature.settings.generated.resources.settings_search
 import com.dot.gallery.feature.settings.generated.resources.settings_security
 import com.dot.gallery.feature.settings.generated.resources.settings_security_summary
+import com.dot.gallery.feature.settings.generated.resources.settings_limpieza
+import com.dot.gallery.feature.settings.generated.resources.settings_limpieza_summary
 import com.dot.gallery.feature.settings.generated.resources.settings_timeline_albums
 import com.dot.gallery.feature.settings.generated.resources.settings_timeline_albums_summary
 import com.dot.gallery.feature.settings.generated.resources.settings_title
@@ -148,6 +151,13 @@ fun SettingsScreenContent(
             onClick = { actions.onNavigate(SettingsRoute.CLOUD_ACCOUNTS) },
             screenPosition = Position.Bottom
         ) else null
+        val limpiezaPref = rememberPreference(
+            icon = Icons.Outlined.CleaningServices,
+            title = stringResource(Res.string.settings_limpieza),
+            summary = stringResource(Res.string.settings_limpieza_summary),
+            onClick = { actions.onNavigate(SettingsRoute.LIMPIEZA) },
+            screenPosition = Position.Top
+        )
         val smartPref = rememberPreference(
             icon = Icons.Outlined.AutoAwesome,
             title = stringResource(Res.string.ai_category),
@@ -171,8 +181,8 @@ fun SettingsScreenContent(
         )
         return remember(
             appearancePref, timelineAlbumsPref, mediaViewerPref, gesturesPref, editorsPref,
-            securityPref, generalPref, backupPref, cloudPref, smartPref, helpPref,
-            developerPref,
+            securityPref, generalPref, backupPref, cloudPref, limpiezaPref, smartPref,
+            helpPref, developerPref,
         ) {
             mutableStateListOf<SettingsEntity>(
                 appearancePref, timelineAlbumsPref,
@@ -180,7 +190,7 @@ fun SettingsScreenContent(
                 securityPref, generalPref, backupPref,
             ).apply {
                 if (cloudPref != null) add(cloudPref)
-                addAll(listOf(smartPref, helpPref, developerPref))
+                addAll(listOf(limpiezaPref, smartPref, helpPref, developerPref))
             }
         }
     }

@@ -131,6 +131,23 @@
             android:exported="false" />
 
         <receiver
+            android:name="com.dot.gallery.limpieza.ReceptorLimpieza"
+            android:exported="false" />
+
+        <receiver
+            android:name="com.dot.gallery.limpieza.ReceptorVigilanteLimpieza"
+            android:exported="false" />
+
+        <receiver
+            android:name="com.dot.gallery.limpieza.ReceptorArranqueLimpieza"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name="com.dot.gallery.guardian.ReceptorArranque"
             android:exported="true">
             <intent-filter>
