@@ -14,6 +14,13 @@ const PREFIX = "/dav";
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    // Descargas publicas de la app: /apk/<archivo>. No pide contrasena porque es
+    // solo el instalador de la galeria, y sirve para pasarselo a Toby con un enlace fijo.
+    if (url.pathname.startsWith("/apk/")) {
+      return await serveApk(request, env, url.pathname.slice("/apk/".length));
+    }
+
     if (!url.pathname.startsWith(PREFIX)) {
       return new Response("Not found", { status: 404 });
     }
@@ -306,4 +313,21 @@ function xml(s) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+/** Sirve el instalador guardado en R2 bajo la carpeta apk/. */
+async function serveApk(request, env, nombre) {
+  if (!nombre || nombre.includes("/")) {
+    return new Response("Not found", { status: 404 });
+  }
+  const obj = await env.BUCKET.get(`apk/${nombre}`);
+  if (!obj) return new Response("Not found", { status: 404 });
+  const headers = new Headers();
+  headers.set("Content-Type", "application/vnd.android.package-archive");
+  headers.set("Content-Disposition", `attachment; filename="${nombre}"`);
+  headers.set("Content-Length", String(obj.size));
+  headers.set("Cache-Control", "public, max-age=300");
+  headers.set("ETag", obj.httpEtag);
+  if (request.method === "HEAD") return new Response(null, { status: 200, headers });
+  return new Response(obj.body, { status: 200, headers });
 }
