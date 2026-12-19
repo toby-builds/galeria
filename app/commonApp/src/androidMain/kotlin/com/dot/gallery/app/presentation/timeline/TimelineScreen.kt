@@ -42,6 +42,7 @@ import com.dot.gallery.feature.timeline.TimelineContent
 import com.dot.gallery.feature.timeline.storycards.StoryCardsViewModel
 import com.dot.gallery.app.presentation.storycards.components.StoryCardsRow
 import com.dot.gallery.app.presentation.main.MainScreenTopBar
+import com.dot.gallery.app.presentation.main.pellizcarVista
 import com.dot.gallery.generated.resources.nav_timeline
 import com.dot.gallery.core.presentation.util.Screen
 import com.dot.gallery.core.presentation.util.rememberBottomBarInset
@@ -134,6 +135,12 @@ fun TimelineScreen(
             com.dot.gallery.app.presentation.main.VistaMesesAnos(
                 media = mediaState.value.media,
                 porAnio = porAnio,
+                modifier = androidx.compose.ui.Modifier.pellizcarVista(
+                    onAlejar = { if (!porAnio) porAnio = true },
+                    onAcercar = {
+                        if (porAnio) porAnio = false else porMes = false
+                    },
+                ),
                 paddingValues = androidx.compose.foundation.layout.PaddingValues(
                     bottom = paddingValues.calculateBottomPadding(),
                 ),
@@ -146,6 +153,11 @@ fun TimelineScreen(
         }
         return
     }
+    androidx.compose.foundation.layout.Box(
+        modifier = androidx.compose.ui.Modifier
+            .fillMaxSize()
+            .pellizcarVista(onAlejar = { porMes = true }),
+    ) {
     TimelineContent(
         paddingValues = paddingValues,
         isScrolling = isScrolling,
@@ -213,4 +225,5 @@ fun TimelineScreen(
             )
         },
     )
+    }
 }
