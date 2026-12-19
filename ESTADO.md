@@ -2,7 +2,7 @@
 
 App de fotos propia de Toby, tipo Apple Photos por dentro y por fuera, con buscador estilo Google Photos y un interruptor de sincronizacion hacia su servidor (R2). Nada se le entrega hasta que este completa, compilada y con las pantallas revisadas.
 
-Ultima actualizacion: 2026-12-19 16:50 (America/Caracas)
+Ultima actualizacion: 2026-12-19 18:00 (America/Caracas)
 
 ## Base
 
@@ -197,6 +197,23 @@ Lo que NO esta hecho y no se va a presentar como hecho:
 2. Recuerdos: carrusel de tarjetas dentro de Colecciones (la pantalla y la entrada ya existen).
 3. Meses y Anos: rejilla de tarjetas con portada y recuento, y el gesto de pellizcar.
 4. Tarjetas de album al estilo de la especificacion.
+
+## 2026-12-19 18:00 — miniaturas por el sistema (cambio de fondo pedido por Toby)
+
+Decision de Toby (por el padre, 17:56): dejar de decodificar miniaturas con el motor propio en la
+biblioteca y usar el del sistema, como la galeria del telefono; y sacar cualquier decodificacion o
+reciclado del hilo que dibuja.
+
+- `core/image/SistemaThumbnailRenderer.kt` (nuevo): pide `MediaStore.loadThumbnail` al tamano de la
+  celda, decodifica en `Dispatchers.IO`, guarda en un `LruCache` y dibuja. Se conecta en
+  `SetupMediaProviders` (`LocalMediaImageRenderer`). El decodificador propio (Glide + codecs raros)
+  queda como respaldo: cuando el sistema no da miniatura, cuando el modelo no es `content://`, en
+  Android < 29 y cuando se pide tamano completo (visor, lado > 640 px).
+- Medido antes del cambio, en la prueba de 3000 fotos con un nucleo (corrida 50540544386, commit
+  08be31b): 26 bloqueos del hilo principal, 17.363 ms en total, media 668 ms, el peor 2022 ms.
+  Esa es la linea base para comparar el despues.
+- El diagnostico compacto (8 marcos por bloqueo) ya esta en `b8aa3a0`.
+- Pendiente: comparar la misma prueba con el cambio, y que Toby lo pruebe en su telefono.
 
 ## 2026-12-19 16:50 — diagnostico dentro de la app y pantallas nuevas vistas
 
