@@ -6,6 +6,7 @@
 package com.dot.gallery.feature.albums.ui.collections
 
 import androidx.compose.foundation.background
+import com.dot.gallery.domain.util.displayLabel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -174,7 +175,7 @@ fun CollectionAlbumSelectorContent(
                 Header(subtitleText)
                 for (album in albumsState.albums.filter { isSelectableCollectionAlbumId(it.id) }) {
                     Preference(
-                        title = album.label,
+                        title = album.displayLabel(),
                         icon = album.uri.toString(),
                         summary = "${album.count} items",
                         tag = album.id,

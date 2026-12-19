@@ -119,6 +119,8 @@ import com.dot.gallery.core.presentation.components.ModalSheet
 import com.dot.gallery.core.presentation.components.SelectionSheet
 import com.dot.gallery.core.presentation.components.SetupButton
 import com.dot.gallery.domain.model.Album
+import com.dot.gallery.domain.util.AlbumDisplayName
+import com.dot.gallery.domain.util.displayLabel
 import com.dot.gallery.domain.model.Media
 import com.dot.gallery.domain.model.MediaItem
 import com.dot.gallery.domain.util.getUri
@@ -217,7 +219,7 @@ fun AlbumTimelineScreen(
             }
         } else emptyList()
     }
-    val resolvedAlbumName = currentAlbum?.label ?: albumName
+    val resolvedAlbumName = currentAlbum?.displayLabel() ?: AlbumDisplayName.of(albumName)
     val hasMergeInfo = currentAlbum?.isMerged == true && constituentAlbums.isNotEmpty()
     var showMergedBanner by rememberSaveable(albumId) { mutableStateOf(true) }
     val showMergeContent = hasMergeInfo && (isSubGallery || showMergedBanner)

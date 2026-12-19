@@ -26,7 +26,7 @@
     <string name="setup_appearance_summary">Light or dark mode, accent colours and more</string>
 
     <string name="setup_cloud_title">Bring your server</string>
-    <string name="setup_cloud_subtitle">Optional. Back up and browse on a server you run. ReFra has no cloud of its own.</string>
+    <string name="setup_cloud_subtitle">Optional. Back up your photos to your own server over WebDAV.</string>
     <string name="setup_cloud_configured">Connected · %1$s</string>
     <string name="setup_cloud_none">You have no cloud account connected. You can always set this up later from Settings.</string>
     <string name="setup_cap_remote_assets">Browse remote media</string>

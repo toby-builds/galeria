@@ -173,7 +173,7 @@
     <string name="search_error_title">Search didn’t finish</string>
     <string name="search_try_again">Try again</string>
     <string name="search_smart_off_title">Search by what’s in your photos</string>
-    <string name="search_smart_off_body">Find “dog on the beach” or search with a photo. Smart search runs on this phone and downloads once.</string>
+    <string name="search_smart_off_body">Find “dog on the beach” or search with a photo. Turning it on downloads an AI model once (it takes up space on the phone); after that everything runs here, with no internet and nothing uploaded.</string>
     <string name="search_smart_off_dismiss">Not now</string>
     <string name="search_smart_off_action">Turn on</string>
     <string name="search_by_image_subtitle">Pick a photo to find others like it.</string>

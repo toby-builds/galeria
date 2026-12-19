@@ -49,6 +49,7 @@ import com.dot.gallery.core.LocalMediaDistributor
 import com.dot.gallery.core.presentation.components.LocalMediaImageRenderer
 import com.dot.gallery.core.util.rememberFeedbackManager
 import com.dot.gallery.domain.model.Album
+import com.dot.gallery.domain.util.displayLabel
 import com.dot.gallery.feature.albums.ui.util.formatSize
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -258,7 +259,7 @@ private fun EditGroupAlbumItem(
                             }
                         ),
                     model = album.uri,
-                    contentDescription = album.label,
+                    contentDescription = album.displayLabel(),
                     contentScale = ContentScale.Crop,
                     signature = album
                 )
@@ -268,7 +269,7 @@ private fun EditGroupAlbumItem(
             modifier = Modifier
                 .padding(top = 12.dp)
                 .padding(horizontal = 16.dp),
-            text = album.label,
+            text = album.displayLabel(),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
             overflow = TextOverflow.Ellipsis,

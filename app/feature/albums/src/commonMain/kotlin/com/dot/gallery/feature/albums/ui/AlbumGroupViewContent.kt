@@ -50,6 +50,7 @@ import com.dot.gallery.core.presentation.util.mediaSharedElement
 import com.dot.gallery.core.ui.components.SettingsItem
 import com.dot.gallery.core.ui.util.rememberAppBottomSheetState
 import com.dot.gallery.domain.date.formatEpochSec
+import com.dot.gallery.domain.util.displayLabel
 import com.dot.gallery.domain.model.Album
 import com.dot.gallery.domain.model.AlbumGroupWithAlbums
 import com.dot.gallery.feature.albums.generated.resources.Res
@@ -243,7 +244,7 @@ private fun GroupMemberRow(
         modifier = modifier.fillMaxWidth(),
         item = SettingsEntity.Preference(
             icon = Icons.Outlined.PhotoAlbum,
-            title = album.label,
+            title = album.displayLabel(),
             summary = listOfNotNull(items, newest).joinToString(" · "),
             screenPosition = position,
             onClick = onClick,

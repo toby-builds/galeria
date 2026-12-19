@@ -129,27 +129,31 @@ private fun TitleWithCount(
     style: TextStyle,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
-            text = title,
-            style = style,
-            color = color,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (count != null) {
+    BoxWithConstraints(modifier = modifier) {
+        // On a narrow tile the count would squeeze the title into an ellipsis ("Papel..."),
+        // so it steps aside and the name keeps its room.
+        val showCount = count != null && maxWidth >= 132.dp
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
-                modifier = Modifier.alignByBaseline(),
-                text = "· ${shortcutCount(count)}",
-                style = MaterialTheme.typography.labelMedium,
-                color = color.copy(alpha = 0.8f),
+                modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
+                text = title,
+                style = style,
+                color = color,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
+            if (showCount && count != null) {
+                Text(
+                    modifier = Modifier.alignByBaseline(),
+                    text = "· ${shortcutCount(count)}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = color.copy(alpha = 0.8f),
+                    maxLines = 1,
+                )
+            }
         }
     }
 }

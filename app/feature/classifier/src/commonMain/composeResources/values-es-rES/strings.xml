@@ -173,7 +173,7 @@
     <string name="search_error_title">La búsqueda no terminó</string>
     <string name="search_try_again">Reintentar</string>
     <string name="search_smart_off_title">Busca por lo que hay en tus fotos</string>
-    <string name="search_smart_off_body">Encuentra «perro en la playa» o busca con una foto. La búsqueda inteligente se hace en este teléfono y se descarga una vez.</string>
+    <string name="search_smart_off_body">Encuentra «perro en la playa» o busca con una foto. Al activarla se descarga una vez un modelo de IA que ocupa espacio en el teléfono; después todo se hace aquí, sin internet y sin subir tus fotos.</string>
     <string name="search_smart_off_dismiss">Ahora no</string>
     <string name="search_smart_off_action">Activar</string>
     <string name="search_by_image_subtitle">Elige una foto para encontrar otras parecidas.</string>

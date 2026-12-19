@@ -85,6 +85,7 @@ import com.dot.gallery.core.ui.util.AppBottomSheetState
 import com.dot.gallery.core.ui.util.rememberAppBottomSheetState
 import com.dot.gallery.core.util.rememberFeedbackManager
 import com.dot.gallery.domain.model.Album
+import com.dot.gallery.domain.util.displayLabel
 import com.dot.gallery.domain.model.MergedSubfolderAlbum
 import com.dot.gallery.domain.settings.SettingsKeys
 import com.dot.gallery.feature.albums.ui.AlbumThumbnailActions
@@ -220,7 +221,7 @@ fun AlbumComponent(
             if (coverLabel) {
                 val coverRadius = albumCornerRadius(thumbnailInteraction)
                 AlbumCoverLabel(
-                    name = album.label,
+                    name = album.displayLabel(),
                     count = labelCount,
                     sizeBytes = album.size,
                     coverWidth = maxWidth,
@@ -254,7 +255,7 @@ fun AlbumComponent(
             Spacer(Modifier.height(16.dp))
         } else {
             AlbumBelowLabel(
-                name = album.label,
+                name = album.displayLabel(),
                 count = labelCount,
                 sizeBytes = album.size,
             )
@@ -435,7 +436,7 @@ fun AlbumRowComponent(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = album.label,
+                text = album.displayLabel(),
                 maxLines = 1,
                 style = MaterialTheme.typography.titleMedium
             )
@@ -807,7 +808,7 @@ fun AlbumOptionSheet(
         confirmIcon = Icons.Outlined.Delete,
         details = {
             SheetSummaryTile(
-                title = album.label,
+                title = album.displayLabel(),
                 summary = albumSummary,
                 leading = { AlbumOptionThumbnail(album = album, size = 48.dp) },
             )
@@ -844,7 +845,7 @@ fun AlbumOptionSheetHeader(
         AlbumOptionThumbnail(album = album, size = 72.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                text = album.label,
+                text = album.displayLabel(),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
@@ -877,7 +878,7 @@ fun AlbumOptionThumbnail(album: Album, size: Dp) {
                 .clip(shape),
             contentScale = ContentScale.Crop,
             model = album.uri,
-            contentDescription = album.label,
+            contentDescription = album.displayLabel(),
             signature = album
         )
     }
@@ -968,7 +969,7 @@ fun AlbumImage(
                     }
                 ),
             model = album.uri,
-            contentDescription = album.label,
+            contentDescription = album.displayLabel(),
             contentScale = ContentScale.Crop,
             signature = album
         )

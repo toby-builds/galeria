@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.dot.gallery.core.ui.settings.rememberPreference
 import com.dot.gallery.domain.settings.SettingsKeys
 import com.dot.gallery.feature.setup.generated.resources.Res
+import com.dot.gallery.feature.setup.generated.resources.app_name
 import com.dot.gallery.feature.setup.generated.resources.setup_appearance_summary
 import com.dot.gallery.feature.setup.generated.resources.setup_back
 import com.dot.gallery.feature.setup.generated.resources.setup_continue
@@ -69,7 +70,6 @@ fun SetupLooksFeelContent(
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var appNameAlias by rememberPreference(SettingsKeys.appNameAlias)
     var appLogoAlias by rememberPreference(SettingsKeys.appLogoAlias)
 
     SetupStepScaffold(
@@ -97,37 +97,34 @@ fun SetupLooksFeelContent(
         },
     ) {
         SetupGlassPanel {
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(22.dp, 22.dp, 6.dp, 6.dp))
                     .background(GalleryGlass.row)
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                PanelLabel(stringResource(Res.string.setup_section_app_logo))
-                Row(
+                Image(
+                    painter = logoPainter(appLogoAlias),
+                    contentDescription = null,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .selectableGroup(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    state.logoAliases.forEach { alias ->
-                        LauncherChoice(
-                            label = alias,
-                            painter = logoPainter(alias),
-                            selected = appLogoAlias == alias,
-                            onClick = { appLogoAlias = alias },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-                PanelLabel(stringResource(Res.string.setup_section_app_name))
-                NameSegments(
-                    options = state.nameAliases,
-                    selected = appNameAlias,
-                    onSelect = { appNameAlias = it },
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(12.dp)),
                 )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(Res.string.app_name),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(Res.string.setup_section_app_name),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             SetupGlassRow(
                 title = stringResource(Res.string.setup_section_appearance),
@@ -144,7 +141,6 @@ fun SetupLooksFeelContent(
                 },
             )
         }
-        SetupNote(icon = Icons.Outlined.Info, text = stringResource(Res.string.setup_looks_restart_note))
     }
 }
 

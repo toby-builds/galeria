@@ -50,6 +50,7 @@ import com.dot.gallery.core.presentation.components.LocalMediaImageRenderer
 import com.dot.gallery.core.ui.util.rememberAppBottomSheetState
 import com.dot.gallery.core.util.rememberFeedbackManager
 import com.dot.gallery.domain.model.Album
+import com.dot.gallery.domain.util.displayLabel
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import com.dot.gallery.feature.albums.generated.resources.Res
@@ -79,7 +80,7 @@ private fun PinnedAlbumCard(
             AlbumThumbnailPresentation.MEDIA -> LocalMediaImageRenderer.current.RenderImage(
                 modifier = Modifier.fillMaxSize(),
                 model = album.uri,
-                contentDescription = album.label,
+                contentDescription = album.displayLabel(),
                 contentScale = ContentScale.Crop,
                 signature = album
             )
@@ -108,7 +109,7 @@ private fun PinnedAlbumCard(
                 .padding(start = 14.dp, end = 14.dp, top = 28.dp, bottom = 12.dp),
         ) {
             Text(
-                text = album.label,
+                text = album.displayLabel(),
                 style = MaterialTheme.typography.titleMedium,
                 color = Color.White,
                 maxLines = 1,

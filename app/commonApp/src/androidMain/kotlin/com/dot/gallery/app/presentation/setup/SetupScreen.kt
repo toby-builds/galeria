@@ -248,7 +248,7 @@ fun SetupScreen(onComplete: () -> Unit = {}) {
     val cloudState = if (SetupPage.CLOUD in pages) {
         val cloudViewModel = injectViewModel<CloudAccountsViewModel> {cloudAccountsViewModel}
         val configs by cloudViewModel.accountState.collectAsStateWithLifecycle()
-        val providerTypes = remember { ProviderType.availableRemoteTypes() }
+        val providerTypes = remember { listOf(ProviderType.WEBDAV) }
         SetupCloudState(
             accounts = configs.map { config ->
                 SetupCloudAccountUi(
