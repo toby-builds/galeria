@@ -1,0 +1,62 @@
+name: Galeria - capturas
+
+# Solo capturas: baja el APK x86_64 de una corrida anterior y lo abre en el
+# emulador. No compila nada, asi que tarda minutos y no gasta runners de build.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Corrida de la que se baja el APK x86_64"
+        required: true
+        default: "50434128579"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  capturas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: APK para el emulador
+        uses: actions/download-artifact@v6
+        with:
+          name: apk-galeria-X86_64
+          path: apk
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Instalar Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+
+      - name: Emulador, fotos de prueba y capturas
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash ci/capturas.sh
+
+      - name: Guardar capturas
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: capturas
+          path: capturas/
+          if-no-files-found: warn
+          retention-days: 14
