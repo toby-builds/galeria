@@ -1,0 +1,52 @@
+appId: com.dot.gallery
+---
+- launchApp:
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+# Asistente de primera vez.
+- repeat:
+    times: 10
+    commands:
+      - tapOn:
+          text: "Empecemos"
+          optional: true
+      - tapOn:
+          text: "Continuar"
+          optional: true
+      - tapOn:
+          text: "Saltar"
+          optional: true
+      - tapOn:
+          text: "Ahora no"
+          optional: true
+      - tapOn:
+          text: "Allow"
+          optional: true
+      - tapOn:
+          text: "While using the app"
+          optional: true
+      - tapOn:
+          text: "Empezar a explorar"
+          optional: true
+      - waitForAnimationToEnd
+# El recorrido que lo traba: Dias > Meses > Anos > Dias, cinco veces.
+- repeat:
+    times: 5
+    commands:
+      - tapOn:
+          text: "Meses"
+          optional: true
+      - waitForAnimationToEnd
+      - takeScreenshot: ciclo-meses
+      - tapOn:
+          text: "Años"
+          optional: true
+      - waitForAnimationToEnd
+      - takeScreenshot: ciclo-anios
+      - tapOn:
+          text: "Días"
+          optional: true
+      - waitForAnimationToEnd
+      - takeScreenshot: ciclo-dias
+- takeScreenshot: final
