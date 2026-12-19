@@ -119,6 +119,28 @@ Instala, abre para que Firebase de el identificador, quita la app de recientes, 
 arma la alarma del vigilante a 90 s y hace captura de la barra de avisos. Evidencia en la rama
 `avisos-evidencia` y en el artefacto `avisos`.
 
+## 2026-12-19 06:06 — aviso con la app cerrada PROBADO
+
+Corrida `50473419061` (compilacion `7c5e33d`), artefacto `avisos`:
+
+- La app se abrio, Firebase dio identificador y se suscribio al tema `galeria`.
+- Se cerro de verdad: quitada de recientes y proceso matado ("proceso tras cerrar: ''").
+- Se armo la alarma del vigilante a 90 s con la copia marcada como encendida y sin copia buena.
+- A los 90 s, con la app cerrada: `vigilante revisando: activa=true ultimo=0` y notificacion
+  "La copia dejo de funcionar" en la barra (canal `galeria_avisos`, pkg `com.dot.gallery`).
+- Evidencia: `03-aviso-app-cerrada.png` en el artefacto `avisos` y en la rama `avisos-evidencia`.
+
+La primera corrida (`50468224328`) NO cumplio: sin permiso de alarma exacta Android la dejo en la
+cola de las imprecisas y no sono. Arreglo: `USE_EXACT_ALARM` en el manifiesto y la prueba concede
+`SCHEDULE_EXACT_ALARM` con `appops` (lo mismo que el sistema pide al instalar).
+
+Icono: `ic_launcher_foreground.xml` es la flor de ocho petalos (el objeto de la app de fotos de
+Apple) sobre fondo blanco, en la familia de las apps de Toby (objeto solo, sin letras). Monocromo
+para iconos tematizados.
+
+Nombre: la app se llamaba "ReFra" en los idiomas que no eran espanol (se vio en la notificacion).
+Ahora `app_name` es "Galería" en los 44 archivos de cadenas de Android.
+
 ## Pendiente inmediato
 
 - Correr `.github/workflows/avisos.yml` contra la compilacion `2fd992e` y mirar la captura
