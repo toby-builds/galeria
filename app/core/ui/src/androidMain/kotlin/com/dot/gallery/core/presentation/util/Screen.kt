@@ -132,6 +132,7 @@ sealed class Screen(val route: String) {
     data object SettingsAppearanceScreen : Screen("settings_appearance_screen")
     data object SettingsTimelineAlbumsScreen : Screen("settings_timeline_albums_screen")
     data object SettingsLimpiezaScreen : Screen("settings_limpieza_screen")
+    data object SettingsDiagnosticoScreen : Screen("settings_diagnostico_screen")
     data object SettingsMediaViewerScreen : Screen("settings_media_viewer_screen")
     data object SettingsEditorsScreen : Screen("settings_editors_screen")
     data object SettingsGesturesScreen : Screen("settings_gestures_screen")

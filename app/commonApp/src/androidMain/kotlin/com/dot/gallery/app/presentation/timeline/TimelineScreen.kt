@@ -115,6 +115,8 @@ fun TimelineScreen(
     val lastMosaicCellIndex = rememberMosaicGridSize()
 
     androidx.compose.runtime.LaunchedEffect(porMes, porAnio) {
+        com.dot.gallery.diagnostico.Diagnostico.pantalla =
+            if (porAnio) "Biblioteca Anos" else if (porMes) "Biblioteca Meses" else "Biblioteca Dias"
         android.util.Log.i(
             "GaleriaVista",
             "vista porMes=$porMes porAnio=$porAnio fotos=${mediaState.value.media.size} " +
@@ -126,6 +128,14 @@ fun TimelineScreen(
     // cada cambio de vista era lo que dejaba el telefono sin aire (miniaturas encimadas y
     // "no responde" al volver a Dias, grabacion de Toby del 19 dic 14:05).
     val enMesesOAnos = porMes || porAnio
+    // Mientras Meses o Anos estan encima, la rejilla invisible no recibe fotos nuevas: asi no
+    // vuelve a agrupar ni a recomponer nada mientras no se ve. Al volver a Dias se pone al dia.
+    val rejillaMedia = androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(mediaState.value)
+    }
+    androidx.compose.runtime.LaunchedEffect(enMesesOAnos, mediaState.value) {
+        if (!enMesesOAnos) rejillaMedia.value = mediaState.value
+    }
     androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
     androidx.compose.foundation.layout.Box(
         modifier = androidx.compose.ui.Modifier
@@ -150,7 +160,7 @@ fun TimelineScreen(
     TimelineContent(
         paddingValues = paddingValues,
         isScrolling = isScrolling,
-        mediaState = mediaState,
+        mediaState = rejillaMedia,
         metadataState = metadataState,
         albums = albumsState.value.albums,
         albumsLoaded = !albumsState.value.isLoading,

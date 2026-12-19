@@ -188,7 +188,9 @@ class GalleryApp : Application(), SingletonSketch.Factory, ComponentOwner {
 
         memoryCache {
             MemoryCache.Builder(context)
-                .maxSizePercent(0.70)
+                // El 70% de la memoria disponible llenaba la memoria del telefono y el
+                // recolector de basura no daba abasto al pasar por Meses y Anos.
+                .maxSizePercent(0.30)
                 .build()
         }
 
@@ -282,6 +284,9 @@ class GalleryApp : Application(), SingletonSketch.Factory, ComponentOwner {
             AppLog.init(this@GalleryApp)
             CrashCapture.install()
         }
+        // Vigilante de fotogramas: anota cada bloqueo del hilo principal con su pila, para
+        // saber donde se traba en un telefono que no puedo encender desde aqui.
+        com.dot.gallery.diagnostico.Diagnostico.arrancar(this@GalleryApp)
         // Offline builds strip ACCESS_NETWORK_STATE: purge persisted network-constrained
         // WorkSpecs before WorkManager schedules them and arm the scheduler guard so no
         // new constrained spec can be enqueued (see NetworkConstraintGuard).

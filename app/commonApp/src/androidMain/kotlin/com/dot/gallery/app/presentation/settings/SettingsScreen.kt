@@ -81,6 +81,7 @@ fun SettingsScreen() {
                         SettingsRoute.CLOUD_ACCOUNTS -> Screen.CloudAccountsScreen()
                         SettingsRoute.SMART_FEATURES -> Screen.SettingsSmartFeaturesScreen()
                         SettingsRoute.LIMPIEZA -> Screen.SettingsLimpiezaScreen()
+                        SettingsRoute.DIAGNOSTICO -> Screen.SettingsDiagnosticoScreen()
                         SettingsRoute.HELP -> Screen.HelpScreen()
                         SettingsRoute.DEVELOPER -> Screen.DeveloperScreen()
                     }

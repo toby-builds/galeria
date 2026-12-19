@@ -113,6 +113,7 @@ import com.dot.gallery.app.presentation.settings.subsettings.SettingsMediaViewer
 import com.dot.gallery.feature.settings.ui.SettingsSelectionActionsContent
 import com.dot.gallery.feature.settings.ui.SettingsViewerActionsContent
 import com.dot.gallery.app.presentation.settings.subsettings.SlideshowSettingsScreen
+import com.dot.gallery.app.presentation.settings.subsettings.DiagnosticoPantalla
 import com.dot.gallery.app.presentation.settings.subsettings.LimpiezaPantalla
 import com.dot.gallery.app.presentation.settings.subsettings.SettingsTimelineAlbumsScreen
 import com.dot.gallery.app.presentation.settings.subsettings.EditBackupsViewerScreen
@@ -1480,6 +1481,9 @@ fun NavigationComp(
             }
             composable(Screen.SettingsLimpiezaScreen()) {
                 LimpiezaPantalla()
+            }
+            composable(Screen.SettingsDiagnosticoScreen()) {
+                DiagnosticoPantalla()
             }
             composable(Screen.SettingsMediaViewerScreen()) {
                 SettingsMediaViewerScreen()

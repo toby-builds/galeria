@@ -66,6 +66,8 @@ import com.dot.gallery.feature.settings.generated.resources.settings_root_footno
 import com.dot.gallery.feature.settings.generated.resources.settings_search
 import com.dot.gallery.feature.settings.generated.resources.settings_security
 import com.dot.gallery.feature.settings.generated.resources.settings_security_summary
+import com.dot.gallery.feature.settings.generated.resources.settings_diagnostico
+import com.dot.gallery.feature.settings.generated.resources.settings_diagnostico_summary
 import com.dot.gallery.feature.settings.generated.resources.settings_limpieza
 import com.dot.gallery.feature.settings.generated.resources.settings_limpieza_summary
 import com.dot.gallery.feature.settings.generated.resources.settings_timeline_albums
@@ -158,6 +160,13 @@ fun SettingsScreenContent(
             onClick = { actions.onNavigate(SettingsRoute.LIMPIEZA) },
             screenPosition = Position.Top
         )
+        val diagnosticoPref = rememberPreference(
+            icon = Icons.Outlined.BugReport,
+            title = stringResource(Res.string.settings_diagnostico),
+            summary = stringResource(Res.string.settings_diagnostico_summary),
+            onClick = { actions.onNavigate(SettingsRoute.DIAGNOSTICO) },
+            screenPosition = Position.Bottom
+        )
         val smartPref = rememberPreference(
             icon = Icons.Outlined.AutoAwesome,
             title = stringResource(Res.string.ai_category),
@@ -181,8 +190,8 @@ fun SettingsScreenContent(
         )
         return remember(
             appearancePref, timelineAlbumsPref, mediaViewerPref, gesturesPref, editorsPref,
-            securityPref, generalPref, backupPref, cloudPref, limpiezaPref, smartPref,
-            helpPref, developerPref,
+            securityPref, generalPref, backupPref, cloudPref, limpiezaPref, diagnosticoPref,
+            smartPref, helpPref, developerPref,
         ) {
             mutableStateListOf<SettingsEntity>(
                 appearancePref, timelineAlbumsPref,
@@ -190,7 +199,7 @@ fun SettingsScreenContent(
                 securityPref, generalPref, backupPref,
             ).apply {
                 if (cloudPref != null) add(cloudPref)
-                addAll(listOf(limpiezaPref, smartPref, helpPref, developerPref))
+                addAll(listOf(limpiezaPref, diagnosticoPref, smartPref, helpPref, developerPref))
             }
         }
     }

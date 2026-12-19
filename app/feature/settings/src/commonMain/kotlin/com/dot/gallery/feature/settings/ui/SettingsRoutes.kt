@@ -18,6 +18,7 @@ enum class SettingsRoute {
     CLOUD_ACCOUNTS,
     SMART_FEATURES,
     LIMPIEZA,
+    DIAGNOSTICO,
     HELP,
     DEVELOPER,
 }

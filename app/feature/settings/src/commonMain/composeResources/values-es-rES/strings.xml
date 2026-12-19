@@ -992,4 +992,6 @@
     </plurals>
     <string name="settings_limpieza">Limpieza</string>
     <string name="settings_limpieza_summary">Borra sola las fotos viejas de las carpetas que elijas, con papelera de 30 días</string>
+    <string name="settings_diagnostico">Diagnóstico</string>
+    <string name="settings_diagnostico_summary">Anota los bloqueos del teléfono para saber dónde se traba</string>
 </resources>

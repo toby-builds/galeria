@@ -989,4 +989,6 @@
     </plurals>
     <string name="settings_limpieza">Cleanup</string>
     <string name="settings_limpieza_summary">Clears old photos from the folders you pick, with a 30-day trash</string>
+    <string name="settings_diagnostico">Diagnostics</string>
+    <string name="settings_diagnostico_summary">Records stalls so we can see where it hangs</string>
 </resources>
