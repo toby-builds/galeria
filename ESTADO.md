@@ -168,6 +168,18 @@ Lo que NO esta hecho y no se va a presentar como hecho:
 - Captura del visor con una foto abierta: el flujo de Maestro no llegaba a abrirla; corregido en
   `6093368` (reabre la app y toca una foto).
 
+## 2026-12-19 09:10 — idioma y capturas al dia
+
+- La busqueda paso a espanol: 181 cadenas traducidas en `feature/classifier`
+  (`values-es-rES/strings.xml`), que era el unico modulo de pantallas visibles sin traducir.
+- El asistente de primera vez (93 cadenas) y el panel de informacion de la foto (66) tambien estan
+  en espanol.
+- Sigue SIN traducir el modulo de ajustes (972 cadenas), mas las pantallas menores de Ocultos (73)
+  y el selector de archivos (29). Con el telefono en espanol esas pantallas se ven en ingles.
+- Capturas del emulador (compilacion `94a01ae`): biblioteca con titulo grande y conmutador
+  Dias/Meses/Anos; colecciones con las seis secciones sobre fondo agrupado y tarjetas blancas;
+  busqueda en espanol; visor abierto en una foto (con su hoja de ayuda la primera vez).
+
 ## Siguiente modulo despues del diseno: Limpieza dentro de la galeria
 
 Decision de Toby (aprobada con pulgar arriba, comunicada el 2026-12-19 09:10): el motor de la app

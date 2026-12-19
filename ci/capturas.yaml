@@ -84,4 +84,12 @@ appId: com.dot.gallery
 - tapOn:
     point: "20%,25%"
 - waitForAnimationToEnd
+# El visor puede abrir una hoja de ayuda la primera vez: se cierra.
+- tapOn:
+    text: "Prohibido el paso"
+    optional: true
+- tapOn:
+    text: "Block swiping"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: 04-visor
