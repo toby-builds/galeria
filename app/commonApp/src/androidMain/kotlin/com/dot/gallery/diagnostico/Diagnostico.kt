@@ -2,17 +2,15 @@
  * Diagnostico de bloqueos.
  *
  * El emulador no reproduce el "no responde" del telefono de Toby, asi que la app se mide a si
- * misma: un vigilante de fotogramas anota cada vez que el hilo principal se queda mas de medio
- * segundo, con la pantalla que estaba abierta, la memoria y la pila del hilo principal en ese
- * momento. Con eso se sabe donde se traba en SU telefono, sin adivinar.
+ * misma: un hilo aparte vigila al hilo principal y, cuando lo encuentra trabajando mas de medio
+ * segundo, copia SU pila (no la del callback que lo llamo), junto con la pantalla abierta y la
+ * memoria. Asi se ve el trabajo culpable en SU telefono, sin adivinar.
  */
 package com.dot.gallery.diagnostico
 
 import android.content.Context
 import android.content.Intent
-import android.os.Handler
 import android.os.Looper
-import android.view.Choreographer
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -20,7 +18,7 @@ import java.util.Locale
 
 object Diagnostico {
 
-    private const val UMBRAL_MS = 500L
+    private const val UMBRAL_MS = 400L
     private const val MAXIMO_LINEAS = 400
 
     /** Pantalla que esta abierta ahora mismo; la ponen las pantallas al dibujarse. */
@@ -30,7 +28,6 @@ object Diagnostico {
     @Volatile
     private var corriendo = false
 
-    private var ultimoFotograma = 0L
     private val formato = SimpleDateFormat("dd/MM HH:mm:ss.SSS", Locale.US)
 
     private fun archivo(context: Context): File = File(context.filesDir, "diagnostico.txt")
@@ -47,27 +44,48 @@ object Diagnostico {
         if (corriendo) return
         corriendo = true
         val app = context.applicationContext
-        val handler = Handler(Looper.getMainLooper())
-        val bucle = object : Runnable {
-            override fun run() {
-                Choreographer.getInstance().postFrameCallback { ahora ->
-                    val anterior = ultimoFotograma
-                    ultimoFotograma = ahora
-                    if (anterior != 0L) {
-                        val tardanza = (ahora - anterior) / 1_000_000L
-                        if (tardanza >= UMBRAL_MS) anotar(app, tardanza)
+        // Un hilo aparte mira al hilo principal cada 120 ms. Si lo encuentra trabajando mas de
+        // medio segundo, copia SU pila: ahi sale el trabajo de verdad (Compose midiendo,
+        // decodificando una miniatura, ordenando la biblioteca), no el callback que lo llamo.
+        Thread({
+            val principal = Looper.getMainLooper().thread
+            var desde = 0L
+            var ultimoAviso = 0L
+            while (true) {
+                try {
+                    Thread.sleep(120)
+                    val ocupado = principal.state == Thread.State.RUNNABLE && !estaDormido(principal.stackTrace)
+                    if (!ocupado) {
+                        desde = 0L
+                        continue
                     }
-                    handler.post(this)
+                    if (desde == 0L) desde = System.currentTimeMillis()
+                    val tardanza = System.currentTimeMillis() - desde
+                    val ahora = System.currentTimeMillis()
+                    if (tardanza >= UMBRAL_MS && ahora - ultimoAviso > 1500) {
+                        ultimoAviso = ahora
+                        anotar(app, tardanza, principal.stackTrace)
+                    }
+                } catch (e: Throwable) {
+                    android.util.Log.w("GaleriaDiagnostico", "vigilante", e)
                 }
             }
-        }
-        handler.post(bucle)
+        }, "vigilante-principal").apply { isDaemon = true }.start()
     }
 
-    private fun anotar(context: Context, tardanza: Long) {
+    /** Dormido en la cola de mensajes: el hilo principal no esta trabajando. */
+    private fun estaDormido(pila: Array<StackTraceElement>): Boolean {
+        if (pila.isEmpty()) return true
+        val arriba = pila.take(3).joinToString(" ") { "${it.className}.${it.methodName}" }
+        return arriba.contains("MessageQueue.nativePollOnce") ||
+            arriba.contains("MessageQueue.next") ||
+            arriba.contains("Looper.loop")
+    }
+
+    private fun anotar(context: Context, tardanza: Long, traza: Array<StackTraceElement>) {
         try {
-            val pila = Looper.getMainLooper().thread.stackTrace
-                .take(18)
+            val pila = traza
+                .take(24)
                 .joinToString("\n    ") { "${it.className}.${it.methodName}(${it.fileName}:${it.lineNumber})" }
             val memoria = Runtime.getRuntime()
             val linea = buildString {

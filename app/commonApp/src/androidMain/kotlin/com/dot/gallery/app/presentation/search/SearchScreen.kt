@@ -82,6 +82,7 @@ fun SearchScreen(
     animatedContentScope: AnimatedContentScope,
     viewModel: SearchViewModel,
 ) {
+    com.dot.gallery.diagnostico.Diagnostico.pantalla = "Buscar"
     val eventHandler = LocalEventHandler.current
     val searchResults by viewModel.searchResultsState.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()

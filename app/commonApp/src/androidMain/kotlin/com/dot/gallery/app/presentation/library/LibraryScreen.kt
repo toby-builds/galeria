@@ -111,6 +111,7 @@ fun LibraryScreen(
     val snapshot by viewModel.state.collectAsStateWithLifecycle()
     val modelStatus by viewModel.modelStatus.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    com.dot.gallery.diagnostico.Diagnostico.pantalla = "Colecciones"
     val vaultGateMode by remember(context) { VaultPasswordManager.gateModeFlow(context) }
         .collectAsStateWithLifecycle(GateMode.DEVICE)
     val vaultCount by viewModel.vaultCount.collectAsStateWithLifecycle()
