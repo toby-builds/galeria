@@ -9,12 +9,16 @@ on:
       - "docs/**"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [Arm64-v8a, X86_64]
     steps:
       - uses: actions/checkout@v7
 
@@ -52,16 +56,74 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew --no-daemon --stacktrace :app:androidApp:assembleArm64-v8aNoMLRelease
+        run: ./gradlew --no-daemon --stacktrace :app:androidApp:assemble${{ matrix.abi }}NoMLRelease
 
       - name: Localizar APK
-        run: |
-          find app/androidApp/build/outputs -name "*.apk" | tee /tmp/apks.txt
+        run: find app/androidApp/build/outputs -name "*.apk" | tee /tmp/apks.txt
 
       - uses: actions/upload-artifact@v6
         with:
-          name: apk-galeria
+          name: apk-galeria-${{ matrix.abi }}
           path: |
             app/androidApp/build/outputs/**/*.apk
           if-no-files-found: error
+          retention-days: 14
+
+  capturas:
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: APK para el emulador
+        uses: actions/download-artifact@v6
+        with:
+          name: apk-galeria-X86_64
+          path: apk
+
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Instalar Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+
+      - name: Emulador, fotos de prueba y capturas
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -x
+            adb root || true
+            adb shell "setprop persist.sys.locale es-ES; setprop ctl.restart zygote" || true
+            sleep 20
+            mkdir -p fotos
+            for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+              curl -sL "https://picsum.photos/seed/galeria$i/1200/1600" -o fotos/f$i.jpg
+            done
+            adb shell mkdir -p /sdcard/Pictures
+            for f in fotos/*.jpg; do adb push "$f" /sdcard/Pictures/; done
+            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures
+            adb install -r "$(ls apk/*.apk | head -1)"
+            mkdir -p capturas
+            maestro test ci/capturas.yaml || true
+            ls -la capturas || true
+
+      - name: Guardar capturas
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: capturas
+          path: capturas/
+          if-no-files-found: warn
           retention-days: 14
