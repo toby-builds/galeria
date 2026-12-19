@@ -2,7 +2,7 @@
 
 App de fotos propia de Toby, tipo Apple Photos por dentro y por fuera, con buscador estilo Google Photos y un interruptor de sincronizacion hacia su servidor (R2). Nada se le entrega hasta que este completa, compilada y con las pantallas revisadas.
 
-Ultima actualizacion: 2026-12-19 10:48 (America/Caracas)
+Ultima actualizacion: 2026-12-19 11:17 (America/Caracas)
 
 ## Base
 
@@ -197,6 +197,20 @@ Lo que NO esta hecho y no se va a presentar como hecho:
 2. Recuerdos: carrusel de tarjetas dentro de Colecciones (la pantalla y la entrada ya existen).
 3. Meses y Anos: rejilla de tarjetas con portada y recuento, y el gesto de pellizcar.
 4. Tarjetas de album al estilo de la especificacion.
+
+## 2026-12-19 11:17 — arreglos de la grabacion de Toby y pellizco
+
+Orden del padre: Toby aprobo la APK ("ya la APK de Gallery la doy por aprobada") y quiere UNA sola APK completa con todo dentro, no mas versiones de prueba. La proxima compilacion se le manda encima de la que tiene (mismo paquete y llave).
+
+Aplicado en `257dec1`:
+- Asistente, paso 2: fuera el selector de nombre e icono y el aviso de reinicio; ahora una fila fija con el icono de la familia y "Galería" (`SetupLooksFeelContent.kt`).
+- Asistente, paso 3: solo WebDAV (`SetupScreen.kt`, `listOf(ProviderType.WEBDAV)`), y el subtitulo dice que es para copiar a su servidor por WebDAV.
+- Albumes: nombres de carpeta del telefono traducidos y limpios (Camara, Capturas, Grabaciones, Imagenes, Descargas, Videos, WhatsApp...) con `AlbumDisplayName` en `core/domain/util`, aplicado solo al mostrar; la identidad del album (id, ruta) no cambia.
+- Colecciones: el recuento ya no corta la etiqueta ("Papel..."); en tarjetas estrechas el numero se aparta (`ShortcutTileContent.kt`).
+- Buscar: la lista sube por encima del teclado (`imePadding`) y al desplazarla el teclado se cierra solo, asi que la fila de Tipos de contenido se ve.
+- Busqueda inteligente: el texto dice que descarga un modelo de IA una vez y ocupa espacio.
+- Pellizco de Apple Fotos: `PellizcarVista.kt` (solo consume con dos dedos, no toca el arrastre de un dedo). Dias -> Meses -> Anos al juntar los dedos, y de vuelta al separarlos; enganchado en `TimelineScreen.kt` y en `VistaMesesAnos`.
+- Comprobado antes: la rejilla de Meses y Anos se dibuja (capturas `01b-meses` y `01c-anios` de la corrida 50500878713): tarjeta de mes con nombre y capsula de recuento, y tarjeta de ano agrupada por ano.
 
 ## 2026-12-19 10:48 — APK de prueba entregado y cambio de flujo
 
