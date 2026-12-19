@@ -4,39 +4,42 @@ appId: com.dot.gallery
     permissions:
       all: allow
 - waitForAnimationToEnd
-# Asistente de primera vez: avanzar hasta la galeria.
-- tapOn:
-    text: "Let's go"
-    optional: true
-- waitForAnimationToEnd
-- tapOn:
-    text: "Allow"
-    optional: true
-- tapOn:
-    text: "While using the app"
-    optional: true
-- tapOn:
-    text: "Continue"
-    optional: true
-- tapOn:
-    text: "Next"
-    optional: true
-- tapOn:
-    text: "Skip"
-    optional: true
-- tapOn:
-    text: "Not now"
-    optional: true
-- tapOn:
-    text: "Done"
-    optional: true
-- tapOn:
-    text: "Get started"
-    optional: true
-- tapOn:
-    text: "Start"
-    optional: true
-- waitForAnimationToEnd
+# Asistente de primera vez: avanzar hasta el final. Se repite porque tiene
+# cinco pasos y cada uno usa un boton distinto.
+- repeat:
+    times: 10
+    commands:
+      - tapOn:
+          text: "Let's go"
+          optional: true
+      - tapOn:
+          text: "Continue"
+          optional: true
+      - tapOn:
+          text: "Next"
+          optional: true
+      - tapOn:
+          text: "Skip"
+          optional: true
+      - tapOn:
+          text: "Allow"
+          optional: true
+      - tapOn:
+          text: "While using the app"
+          optional: true
+      - tapOn:
+          text: "Not now"
+          optional: true
+      - tapOn:
+          text: "Done"
+          optional: true
+      - tapOn:
+          text: "Finish"
+          optional: true
+      - tapOn:
+          text: "Get started"
+          optional: true
+      - waitForAnimationToEnd
 - takeScreenshot: 01-biblioteca
 - tapOn:
     text: "Collections"
