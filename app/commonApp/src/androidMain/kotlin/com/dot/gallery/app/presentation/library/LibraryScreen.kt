@@ -66,6 +66,7 @@ import com.dot.gallery.feature.albums.ui.util.formatSizeShort
 import com.dot.gallery.feature.library.ui.LibraryState
 import com.dot.gallery.feature.library.ui.pendingShortcuts
 import com.dot.gallery.feature.library.ui.rememberLibrarySections
+import com.dot.gallery.generated.resources.library
 import com.dot.gallery.feature.library.ui.reservedShortcuts
 import com.dot.gallery.feature.vault.domain.model.GateMode
 import com.dot.gallery.feature.vault.utils.VaultPasswordManager
@@ -198,6 +199,9 @@ fun LibraryScreen(
                 actions = actions,
                 routes = routes,
                 layout = layout,
+                title = org.jetbrains.compose.resources.stringResource(
+                    com.dot.gallery.generated.resources.Res.string.library,
+                ),
                 mapContent = mapContent,
                 rememberedShortcuts = remembered,
                 onRememberedShortcutsChange = { remembered = it },

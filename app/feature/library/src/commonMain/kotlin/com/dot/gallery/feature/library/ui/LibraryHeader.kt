@@ -7,6 +7,8 @@ package com.dot.gallery.feature.library.ui
 
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -69,9 +71,21 @@ fun LibraryHeader(
     mapContent: (@Composable BoxScope.(latitude: Double, longitude: Double) -> Unit)? = null,
     rememberedShortcuts: Set<String>? = null,
     onRememberedShortcutsChange: (Set<String>) -> Unit = {},
+    title: String = "",
 ) {
+    // Titulo grande de la pantalla (especificacion 2.1): Colecciones, en 34 sp, antes de las tarjetas.
+    if (title.isNotEmpty()) {
+        androidx.compose.material3.Text(
+            text = title,
+            style = androidx.compose.material3.MaterialTheme.typography.displayLarge,
+            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+        )
+    }
     LibraryShortcuts(
-        modifier = modifier.fillMaxWidth(),
+        modifier = if (title.isEmpty()) modifier else Modifier,
         state = state,
         routes = routes,
         editMode = false,
