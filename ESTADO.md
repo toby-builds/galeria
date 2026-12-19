@@ -2,7 +2,7 @@
 
 App de fotos propia de Toby, tipo Apple Photos por dentro y por fuera, con buscador estilo Google Photos y un interruptor de sincronizacion hacia su servidor (R2). Nada se le entrega hasta que este completa, compilada y con las pantallas revisadas.
 
-Ultima actualizacion: 2026-12-19 13:46 (America/Caracas)
+Ultima actualizacion: 2026-12-19 16:50 (America/Caracas)
 
 ## Base
 
@@ -197,6 +197,15 @@ Lo que NO esta hecho y no se va a presentar como hecho:
 2. Recuerdos: carrusel de tarjetas dentro de Colecciones (la pantalla y la entrada ya existen).
 3. Meses y Anos: rejilla de tarjetas con portada y recuento, y el gesto de pellizcar.
 4. Tarjetas de album al estilo de la especificacion.
+
+## 2026-12-19 16:50 — diagnostico dentro de la app y pantallas nuevas vistas
+
+- Toby sigue viendo bloqueos en su telefono con 6.0.1 y 6.0.2, pero su biblioteca son ~280 fotos y el emulador no reproduce nada ni con 3000 y un nucleo. Dejo de suponer: la app se mide a si misma.
+- `Diagnostico.kt` + `DiagnosticoPantalla.kt` (Ajustes > Diagnostico): anota cada bloqueo del hilo principal con hora, pantalla, memoria y pila, y lo comparte como texto con un boton. Entregado en 6.0.3 (sha256 `4acdb72c526a05b261d5d22f094953ad888c2d7a80f782d02714301c76a8449e`).
+- Primer informe de Toby: bloqueos de 517 y 568 ms, memoria 36 MB de 512 MB (no es memoria ni volumen), pero la pila salia desde el callback de Choreographer: no senalaba al culpable.
+- Arreglo del diagnostico en `08be31b`: un hilo aparte mira al hilo principal cada 120 ms y copia SU pila cuando lleva mas de 400 ms trabajando; ademas etiqueta Colecciones y Buscar. Con eso la pila trae el trabajo real.
+- Tambien en 6.0.3: cache de miniaturas de Sketch del 70% al 30% de la memoria disponible, y la rejilla de Dias congelada (no recibe fotos) mientras Meses o Anos esta encima.
+- Pantallas nuevas verificadas con capturas: Ajustes > Limpieza (interruptor, aviso de permiso, intervalo 3/4/6/12/24 h, edad 7/30/60/90 dias, carpetas, papelera) y Ajustes > Diagnostico (texto, Compartir diagnostico, Vaciar, informe).
 
 ## 2026-12-19 13:46 — el bloqueo de Biblioteca > Meses: que se midio y que se arreglo
 
