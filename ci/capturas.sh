@@ -25,8 +25,13 @@ adb shell pm grant com.dot.gallery android.permission.ACCESS_MEDIA_LOCATION || t
 mkdir -p capturas
 maestro test ci/capturas.yaml || true
 
+# Segunda pasada con el sistema en modo oscuro.
+adb shell cmd uimode night yes || true
+sleep 5
+maestro test ci/capturas-oscuro.yaml || true
+
 # Maestro a veces deja las capturas fuera del directorio de trabajo: recogerlas.
-find / -name "0[0-9]-*.png" -newermt "-15 minutes" 2>/dev/null | while read -r f; do
+find / \( -name "0[0-9]-*.png" -o -name "n[0-9]-*.png" \) -newermt "-40 minutes" 2>/dev/null | while read -r f; do
   cp "$f" capturas/ 2>/dev/null || true
 done
 maestro hierarchy > capturas/jerarquia.txt 2>/dev/null || true

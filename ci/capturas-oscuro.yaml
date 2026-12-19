@@ -1,0 +1,75 @@
+appId: com.dot.gallery
+---
+# Mismas pantallas con el sistema en modo oscuro. La app ya quedo configurada
+# por la pasada de luz, asi que no hay asistente que recorrer.
+- launchApp
+- waitForAnimationToEnd
+- takeScreenshot: n1-biblioteca
+- tapOn:
+    text: "Meses"
+    optional: true
+- tapOn:
+    text: "Months"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: n1b-meses
+- tapOn:
+    text: "Años"
+    optional: true
+- tapOn:
+    text: "Years"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: n1c-anios
+- tapOn:
+    text: "Días"
+    optional: true
+- tapOn:
+    text: "Days"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Collections"
+    optional: true
+- tapOn:
+    text: "Colecciones"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: n2-colecciones
+- tapOn:
+    text: "Search"
+    optional: true
+- tapOn:
+    text: "Buscar"
+    optional: true
+- tapOn:
+    text: "Buscar"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: n3-buscar
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    point: "20%,25%"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Prohibido el paso"
+    optional: true
+- tapOn:
+    text: "Block swiping"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: n4-visor
+- back
+- waitForAnimationToEnd
+- tapOn:
+    point: "91%,7%"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Settings"
+    optional: true
+- tapOn:
+    text: "Ajustes"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: n5-ajustes
