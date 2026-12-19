@@ -2,7 +2,7 @@
 
 App de fotos propia de Toby, tipo Apple Photos por dentro y por fuera, con buscador estilo Google Photos y un interruptor de sincronizacion hacia su servidor (R2). Nada se le entrega hasta que este completa, compilada y con las pantallas revisadas.
 
-Ultima actualizacion: 2026-12-18 22:05 (America/Caracas)
+Ultima actualizacion: 2026-12-18 22:10 (America/Caracas)
 
 ## Base
 
@@ -30,6 +30,30 @@ Ultima actualizacion: 2026-12-18 22:05 (America/Caracas)
 
 - 2026-12-18 22:05 — especificacion de diseno de Gemini guardada en `docs/diseno-gemini.md` (tokens, seis pantallas, medidas, estados y adaptacion).
 - 2026-12-18 22:05 — primera pegada del diseno: paleta de la especificacion (`AppleScheme.kt`, semilla `apple` como opcion de fabrica), tipografia Inter con la escala de la tabla 0.2, nombre de la app (Galería) y etiquetas de la barra inferior (Biblioteca / Colecciones).
+
+
+## Donde va todo (para el que siga)
+
+- Corridas de compilacion: `https://api.github.com/repos/toby-builds/galeria/actions/runs` con el token de `/tmp/tok.txt` (se pierde al reiniciar el sandbox: si no esta, crear otro token clasico con `repo` + `workflow` en github.com/settings/tokens con el navegador, cuenta toby-builds).
+- Artefactos: `apk-galeria-Arm64-v8a` (telefono) y `apk-galeria-X86_64` (emulador), mas `capturas`.
+- Descargar un artefacto: `curl -L -H "Authorization: token $TOKEN" https://api.github.com/repos/toby-builds/galeria/actions/artifacts/<id>/zip -o apk.zip`.
+- Emulador: el trabajo `capturas` de `compilar.yml` arranca un Pixel 6 (API 34, x86_64), mete 12 fotos de picsum, instala el APK x86_64 y pasa `ci/capturas.yaml` con Maestro. Deja las imagenes en el artefacto `capturas`.
+- Servidor WebDAV sobre R2: `server/webdav/` (worker.js + wrangler.toml + LEEME.md). Falta desplegarlo: bucket `galeria`, secretos `DAV_USER` y `DAV_PASS`, y luego dar de alta la cuenta en la app (Ajustes > Nube > WebDAV).
+- Diseno: `docs/diseno-gemini.md`, la especificacion completa (tokens, seis pantallas). Es la fuente de verdad del diseno; no reinterpretar.
+
+## Lo que esta en vuelo ahora mismo
+
+- Corrida 50428413541 (commit `cfed04e`, base sin cambios): primera compilacion.
+- Corrida 50428937577 (commit `b5d78bb`): compilacion con paleta y tipografia nuevas.
+- Corrida 50428969097 (commit `141fbb8`): flujo con capturas.
+- Ninguna habia terminado a las 22:10; la compilacion tarda decenas de minutos por los codecs nativos.
+
+## Siguiente, en orden
+
+1. Mirar el resultado de las tres corridas. Si la de base falla, el problema es del entorno, no del diseno: revisar el paso "Compilar" y arreglarlo antes de tocar nada mas.
+2. Cuando haya APK y capturas: mirarlas y seguir con la barra inferior (60 dp, tres destinos, etiquetas caption2, fondo translucido) y la pantalla Colecciones, que es la que falta de verdad.
+3. Desplegar el WebDAV y probar subida y bajada real desde la app.
+4. Perro guardian (FCM). Reutilizar el proyecto de Firebase de Notas (`toby-builds/notas/app/google-services.json`): anadir la app `com.dot.gallery`, servicio que escuche, y envio desde el Worker. Probar con la app cerrada en el emulador, como `notas/.github/workflows/avisos.yml`.
 
 ## Pendiente, en orden
 

@@ -1,0 +1,11 @@
+name = "galeria-webdav"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "galeria"
+
+# Secretos (no van en el archivo):
+#   wrangler secret put DAV_USER
+#   wrangler secret put DAV_PASS
