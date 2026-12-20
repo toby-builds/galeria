@@ -148,8 +148,15 @@ done
 adbq logcat -d -v threadtime > capturas/logcat-recorrido.txt 2>/dev/null || true
 grep -E "GaleriaDiagnostico" capturas/logcat-recorrido.txt | tail -10 || true
 
-# Que la app vea las fotos se anota; si no las ve, se vera en las capturas.
-app_ve_las_fotos && echo "la app ve las fotos" || echo "AVISO: la app no ve fotos"
+# Si la app no ve ninguna foto, el montaje del emulador se cayo (pasa: "Transport endpoint
+# is not connected") y las capturas no valen. Se marca como fallo del emulador para que el
+# flujo lo reintente, no como fallo de la app.
+if app_ve_las_fotos; then
+  echo "la app ve las fotos"
+else
+  echo "AVISO: la app no ve fotos; se reintenta por fallo del emulador"
+  morir offline 76
+fi
 
 # Arranque en frio de verdad: cerrar la app, limpiar el registro y abrirla sin asistente.
 # Los numeros de GaleriaArranque de este tramo son los que se comparan entre versiones.
