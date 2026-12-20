@@ -1,0 +1,54 @@
+name: Galeria - capturas en la computadora
+
+# Dibuja las pantallas con las pruebas de captura de Compose Preview (layoutlib), sin
+# emulador: segundos por corrida. Sirve para revisar en cada vuelta; NO sustituye la
+# prueba en el emulador antes de entregar un APK a Toby (esa comprueba que la app abre
+# y funciona, no solo que se ve bien).
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "app/screenshots/**"
+      - "app/docs/showcase/**"
+      - "app/core/ui/**"
+      - "app/feature/**"
+      - "app/commonApp/src/androidMain/**"
+      - ".github/workflows/capturas-computadora.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  capturas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # Confirmar el nombre real de la variante y de la tarea, en vez de adivinarlo.
+      - name: Tareas de captura disponibles
+        run: |
+          ./gradlew :app:screenshots:tasks --all 2>&1 | grep -i "screenshot" | head -20 || true
+
+      - name: Dibujar las capturas
+        run: |
+          time ./gradlew :app:screenshots:updateDebugScreenshotTest --no-daemon --stacktrace
+
+      - name: Guardar las imagenes
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: capturas-computadora
+          path: |
+            app/screenshots/src/**/screenshotTest/reference/**
+            app/screenshots/build/reports/screenshotTest/**
+          if-no-files-found: warn
+          retention-days: 14
