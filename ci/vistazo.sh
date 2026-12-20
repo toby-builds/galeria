@@ -36,6 +36,7 @@ esperar_condicion "almacenamiento montado" almacenamiento_listo || morir timeout
 # Fotos de prueba del repo. No se espera a MediaStore: la app las indexa al abrir.
 adbq shell mkdir -p /sdcard/Pictures || true
 adbq push ci/fotos/. /sdcard/Pictures/ || true
+echo "ls Pictures: $(adbq shell ls /sdcard/Pictures 2>&1 | head -3 | tr '\n' ' ')"
 adbq shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/ || true
 adbq shell content call --uri content://media/ --method scan_volume --arg external_primary || true
 
@@ -53,8 +54,10 @@ sleep 5
 
 # El asistente de primera vez: sus botones estan abajo, centrados. Se toca ahi
 # hasta que la app deja de estar en el asistente.
-for i in $(seq 1 12); do
-  adbq shell input tap 540 2250 || true
+# El boton del asistente esta abajo pero por ENCIMA de la barra de navegacion:
+# a y=2250 se toca el gesto de atras y la app se va al escritorio.
+for i in $(seq 1 10); do
+  adbq shell input tap 540 2150 || true
   sleep 2
 done
 sleep 3
