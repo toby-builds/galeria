@@ -12,7 +12,11 @@
 #   reintenta: seria convertir un error real en falso verde.
 set -x
 
-TOPE=300     # tope de cada comando de adb / maestro
+TOPE=300     # tope de cada comando de adb
+# Maestro necesita mas: el recorrido completo (biblioteca, colecciones, ajustes, limpieza,
+# funciones inteligentes y escaneo) tarda unos 5 minutos y medio, y con el tope de 300 s
+# la corrida moria justo despues de la captura del escaneo. 600 s deja margen de sobra.
+TOPE_MAESTRO=600
 ESPERA=180   # tope de cada espera por condicion
 
 mkdir -p capturas
@@ -163,7 +167,7 @@ adbq kill-server || true
 adbq start-server || true
 esperar_condicion "servicios antes de Maestro" servicios_listos || morir timeout 75
 touch /tmp/marca-capturas
-timeout "$TOPE" maestro test ci/capturas.yaml; RC=$?
+timeout "$TOPE_MAESTRO" maestro test ci/capturas.yaml; RC=$?
 [ $RC -eq 124 ] && morir timeout 75
 [ $RC -ne 0 ] && echo "maestro devolvio $RC (se siguen recogiendo las capturas)"
 
@@ -171,7 +175,7 @@ timeout "$TOPE" maestro test ci/capturas.yaml; RC=$?
 if [ "$OSCURO" = "true" ]; then
   adbq shell cmd uimode night yes || true
   esperar_condicion "modo oscuro" modo_oscuro_listo || morir timeout 75
-  timeout "$TOPE" maestro test ci/capturas-oscuro.yaml; RC=$?
+  timeout "$TOPE_MAESTRO" maestro test ci/capturas-oscuro.yaml; RC=$?
   [ $RC -eq 124 ] && morir timeout 75
 fi
 
