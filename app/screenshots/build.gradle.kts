@@ -25,6 +25,12 @@ android {
     // Sin esto el plugin no crea la tarea de capturas.
     experimentalProperties["android.experimental.enableScreenshotTest"] = true
 
+    // El plugin de capturas exige los recursos de Android en las pruebas de unidad;
+    // sin esto falla con "Android resources are excluded from unit tests".
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
