@@ -119,8 +119,10 @@ appId: com.dot.gallery
     text: "Biblioteca"
     optional: true
 - waitForAnimationToEnd
+# Dentro de la celda grande de la primera fila; el 50% cae justo en la junta entre celdas
+# y el toque no abria nada.
 - tapOn:
-    point: "50%,35%"
+    point: "20%,30%"
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 04-visor
