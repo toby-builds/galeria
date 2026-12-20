@@ -57,33 +57,57 @@ object Diagnostico {
     }
 
     /** Se llama una vez al arrancar la app. */
+    /**
+     * Arranca la vigilancia SOLO mientras la app esta en primer plano.
+     *
+     * Antes el callback se volvia a registrar en cada fotograma y nunca paraba: eso mantiene
+     * el reloj de fotogramas pidiendo cuadros aunque la app este quieta, y en un telefono de
+     * gama media se nota en todo. Ahora se muestrea cada 250 ms (el umbral son 400 ms, asi que
+     * no se pierde ningun bloqueo que importe) y se para cuando la app pasa a segundo plano.
+     */
     fun arrancar(context: Context) {
         if (corriendo) return
         corriendo = true
         val app = context.applicationContext
-        // Se mide lo que de verdad se siente: el hueco entre cuadro y cuadro. Un callback de
-        // Choreographer corre en el hilo principal, asi que si ese hilo se atasca el hueco sale
-        // exacto y la pila se copia desde el propio hilo, sin obligarlo a detenerse.
-        android.os.Handler(android.os.Looper.getMainLooper()).post {
-            val coreo = android.view.Choreographer.getInstance()
-            var anterior = 0L
-            var ultimoAviso = 0L
-            val callback = object : android.view.Choreographer.FrameCallback {
-                override fun doFrame(frameTimeNanos: Long) {
-                    if (anterior != 0L) {
-                        val hueco = (frameTimeNanos - anterior) / 1_000_000
-                        val ahora = System.currentTimeMillis()
-                        if (hueco >= UMBRAL_MS && ahora - ultimoAviso > 1500) {
-                            ultimoAviso = ahora
-                            anotar(app, hueco, Thread.currentThread().stackTrace)
-                        }
-                    }
-                    anterior = frameTimeNanos
-                    coreo.postFrameCallback(this)
+        androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.addObserver(
+            object : androidx.lifecycle.DefaultLifecycleObserver {
+                override fun onStart(owner: androidx.lifecycle.LifecycleOwner) = empezar(app)
+                override fun onStop(owner: androidx.lifecycle.LifecycleOwner) = parar()
+            },
+        )
+    }
+
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private var anterior = 0L
+    private var ultimoAviso = 0L
+    private var activo = false
+    private val callback = object : android.view.Choreographer.FrameCallback {
+        override fun doFrame(frameTimeNanos: Long) {
+            if (!activo) return
+            if (anterior != 0L) {
+                val hueco = (frameTimeNanos - anterior) / 1_000_000
+                val ahora = System.currentTimeMillis()
+                if (hueco >= UMBRAL_MS && ahora - ultimoAviso > 1500) {
+                    ultimoAviso = ahora
+                    anotar(appGlobal!!, hueco, Thread.currentThread().stackTrace)
                 }
             }
-            coreo.postFrameCallback(callback)
+            anterior = frameTimeNanos
+            android.view.Choreographer.getInstance().postFrameCallbackDelayed(this, 250L)
         }
+    }
+
+    private var appGlobal: Context? = null
+
+    private fun empezar(app: Context) {
+        appGlobal = app
+        activo = true
+        anterior = 0L
+        main.post { android.view.Choreographer.getInstance().postFrameCallback(callback) }
+    }
+
+    private fun parar() {
+        activo = false
     }
 
     private fun anotar(context: Context, tardanza: Long, traza: Array<StackTraceElement>) {

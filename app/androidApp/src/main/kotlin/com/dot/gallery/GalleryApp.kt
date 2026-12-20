@@ -429,6 +429,7 @@ class GalleryApp : Application(), SingletonSketch.Factory, ComponentOwner {
                 },
                 cloudInitialization
             ).awaitAll()
+            com.dot.gallery.diagnostico.Arranque.marca("modelos de IA listos")
             if (!smartScanScheduler.resumeActiveRun()) {
                 smartScanScheduler.automaticIfNeeded(SmartScanFeature.ALL_MASK)
             }

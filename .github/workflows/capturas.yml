@@ -73,9 +73,11 @@ jobs:
           target: default
           arch: x86_64
           emulator-boot-timeout: 300
+          # Version fijada: las actualizaciones del emulador rompen el arranque.
+          emulator-build: 16970787
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -partition-size 6144
           script: bash ci/capturas.sh
 
       - name: Decidir si se reintenta

@@ -52,8 +52,9 @@ class SistemaThumbnailRenderer(
      * 80 MB y empujaba el heap al tope. Con 1/8 del heap maximo (entre 24 y 64 MB) alcanza para
      * varias pantallas y la memoria deja de crecer al desplazarse.
      */
-    /** Cuatro decodificaciones a la vez como maximo. */
-    private val puerta = kotlinx.coroutines.sync.Semaphore(4)
+    /** Ocho decodificaciones a la vez como maximo: con cuatro las celdas hacian cola. */
+    private val puerta = kotlinx.coroutines.sync.Semaphore(8)
+    private val pintadas = java.util.concurrent.atomic.AtomicInteger(0)
 
     private val cache = object : LruCache<String, Bitmap>(limiteCacheBytes()) {
         override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
@@ -61,7 +62,7 @@ class SistemaThumbnailRenderer(
 
     private fun limiteCacheBytes(): Int {
         val max = Runtime.getRuntime().maxMemory()
-        return (max / 8).coerceIn(24L * 1024 * 1024, 64L * 1024 * 1024).toInt()
+        return (max / 6).coerceIn(32L * 1024 * 1024, 96L * 1024 * 1024).toInt()
     }
 
     @Composable
@@ -112,7 +113,9 @@ class SistemaThumbnailRenderer(
                     if (bitmap != null) {
                         cache.put(clave, bitmap)
                         imagen = bitmap.asImageBitmap()
-                        com.dot.gallery.diagnostico.Arranque.marca("primera miniatura dibujada")
+                        val n = pintadas.incrementAndGet()
+                        if (n == 1) com.dot.gallery.diagnostico.Arranque.marca("primera miniatura dibujada")
+                        if (n == 20) com.dot.gallery.diagnostico.Arranque.marca("veinte miniaturas dibujadas")
                         return@LaunchedEffect
                     }
                 }
