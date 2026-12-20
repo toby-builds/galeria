@@ -47,5 +47,5 @@ dependencies {
     // Las escenas ya traen datos falsos (fotos, fechas, albumes) y el tema de la app.
     screenshotTestImplementation(project(":app:docs:showcase"))
     screenshotTestImplementation(libs.compose.ui.tooling.preview)
-    screenshotTestImplementation("com.android.tools.compose:compose-preview-renderer:0.0.1-alpha18")
+    screenshotTestImplementation("com.android.tools.compose:compose-preview-renderer:0.0.1-alpha16")
 }
