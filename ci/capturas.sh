@@ -69,12 +69,15 @@ fotos_listas() {
   echo "fotos en MediaStore: ${n:-0}"
   [ "${n:-0}" -ge 12 ]
 }
-archivos_en_pictures() {
-  local salida n
-  salida=$(adbq shell ls /sdcard/Pictures 2>&1)
-  n=$(echo "$salida" | grep -c "\.jpg")
-  echo "archivos en Pictures: ${n:-0} ($(echo "$salida" | head -3 | tr '\n' ' '))"
-  [ "${n:-0}" -ge 12 ]
+archivos_en_carpetas() {
+  local salida n total=0
+  for CARPETA in $CARPETAS_PRUEBA; do
+    salida=$(adbq shell ls "/sdcard/$CARPETA" 2>&1)
+    n=$(echo "$salida" | grep -c "\.jpg")
+    total=$((total + ${n:-0}))
+  done
+  echo "archivos en las carpetas de prueba: $total"
+  [ "$total" -ge 12 ]
 }
 app_ve_las_fotos() {
   local n
@@ -99,12 +102,34 @@ almacenamiento_listo() {
   adbq shell 'touch /sdcard/.prueba-escritura && rm -f /sdcard/.prueba-escritura && echo ok' 2>/dev/null | grep -q ok
 }
 esperar_condicion "almacenamiento montado" almacenamiento_listo || morir timeout 75
-adbq shell mkdir -p /sdcard/Pictures || true
+# Las fotos van repartidas en varias carpetas con nombres reales y largos, como en un
+# telefono de verdad: asi se ven los chips de "Que carpetas se limpian" con nombres que
+# no caben en una linea, que es justo donde se rompian.
+CARPETAS_PRUEBA="Pictures/WhatsApp Images Pictures/Camera Pictures/Screenshots Pictures/Telegram Pictures/Download Pictures/Instagram"
+for CARPETA in $CARPETAS_PRUEBA; do
+  adbq shell mkdir -p "/sdcard/$CARPETA" || true
+done
 PUSH_OK=no
 for intento in 1 2 3; do
-  SALIDA=$(adbq push ci/fotos/. /sdcard/Pictures/ 2>&1); revisar_offline "$SALIDA"
+  i=0
+  SALIDA=""
+  for CARPETA in $CARPETAS_PRUEBA; do
+    i=$((i + 1))
+    FOTO=$(ls ci/fotos/*.jpg 2>/dev/null | sed -n "${i}p")
+    [ -n "$FOTO" ] || FOTO=$(ls ci/fotos/*.jpg | head -1)
+    # Dos fotos por carpeta: 12 fotos en 6 carpetas.
+    SEGUNDA=$(ls ci/fotos/*.jpg | sed -n "$((i + 6))p")
+    SALIDA="$SALIDA$(adbq push "$FOTO" "/sdcard/$CARPETA/" 2>&1)"
+    if [ -n "$SEGUNDA" ]; then
+      SALIDA="$SALIDA$(adbq push "$SEGUNDA" "/sdcard/$CARPETA/" 2>&1)"
+    fi
+  done
+  revisar_offline "$SALIDA"
   case "$SALIDA" in
     *"Input/output error"*|*"No such file"*) sleep 3; continue ;;
+  esac
+  case "$SALIDA" in
+    *"error:"*|*"failed"*) sleep 3; continue ;;
   esac
   PUSH_OK=si; break
 done
@@ -118,7 +143,7 @@ adbq shell content call --uri content://media/ --method scan_volume --arg extern
 # al final, con lo que la app ve de verdad.
 # Avisos, nunca fallos: las capturas valen aunque el sistema tarde en indexar.
 esperar_condicion "12 fotos en MediaStore" fotos_listas || echo "AVISO: MediaStore no las vio"
-esperar_condicion "12 archivos en Pictures" archivos_en_pictures || echo "AVISO: ls no los ve"
+esperar_condicion "12 archivos en las carpetas" archivos_en_carpetas || echo "AVISO: ls no los ve"
 true
 
 # 3. Instalar la app.

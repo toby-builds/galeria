@@ -13,10 +13,13 @@ import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dot.gallery.core.LocalEventHandler
 import com.dot.gallery.core.navigateUp
@@ -299,42 +303,33 @@ private fun Tarjeta(contenido: @Composable () -> Unit) {
     ) { contenido() }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FilaChips(
     opciones: List<Pair<Int, String>>,
     seleccionado: Int,
     onElegir: (Int) -> Unit,
 ) {
-    Row(
+    // FlowRow y no filas fijas: si no caben, bajan a la linea siguiente en vez de
+    // encogerse y partir las etiquetas letra a letra.
+    FlowRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        opciones.take(3).forEach { (valor, etiqueta) ->
+        opciones.forEach { (valor, etiqueta) ->
             FilterChip(
                 selected = valor == seleccionado,
                 onClick = { onElegir(valor) },
-                label = { Text(etiqueta) },
+                label = { Text(etiqueta, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
             )
-        }
-    }
-    if (opciones.size > 3) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            opciones.drop(3).forEach { (valor, etiqueta) ->
-                FilterChip(
-                    selected = valor == seleccionado,
-                    onClick = { onElegir(valor) },
-                    label = { Text(etiqueta) },
-                )
-            }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ChipsCarpetas(
     opciones: List<String>,
@@ -352,15 +347,29 @@ private fun ChipsCarpetas(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        opciones.chunked(3).forEach { fila ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                fila.forEach { ruta ->
-                    FilterChip(
-                        selected = ruta in elegidas,
-                        onClick = { onAlternar(ruta) },
-                        label = { Text(nombreBonito(ruta)) },
-                    )
-                }
+        // Los nombres de carpeta pueden ser largos ("WhatsApp Images", "Capturas de
+        // pantalla"). Con filas fijas de tres, Compose encogia cada chip y partia el
+        // texto letra a letra. Con FlowRow bajan a la linea siguiente, y cada etiqueta
+        // se queda en una sola linea con puntos suspensivos si hiciera falta.
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            opciones.forEach { ruta ->
+                FilterChip(
+                    selected = ruta in elegidas,
+                    onClick = { onAlternar(ruta) },
+                    modifier = Modifier.widthIn(max = 220.dp),
+                    label = {
+                        Text(
+                            nombreBonito(ruta),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                )
             }
         }
     }

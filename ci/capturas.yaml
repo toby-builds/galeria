@@ -121,6 +121,42 @@ appId: com.dot.gallery
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 05-biblioteca-final
+# Ajustes -> Limpieza: los chips de carpetas con nombres largos ("WhatsApp Images",
+# "Capturas de pantalla", "Telegram") tienen que verse cada uno en una linea, sin
+# encogerse ni partir las palabras. Antes se cortaban en grupos de tres y se rompian.
+- tapOn:
+    point: "91%,7%"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Ajustes"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 06-ajustes
+- scrollUntilVisible:
+    element:
+      text: "Limpieza"
+    direction: DOWN
+    optional: true
+- tapOn:
+    text: "Limpieza"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 06a-limpieza
+- scrollUntilVisible:
+    element:
+      text: "Qué carpetas se limpian"
+    direction: DOWN
+    optional: true
+- takeScreenshot: 06b-limpieza-carpetas
+- pressKey: Back
+- waitForAnimationToEnd
+- pressKey: Back
+- waitForAnimationToEnd
+- tapOn:
+    text: "Biblioteca"
+    optional: true
+- waitForAnimationToEnd
 # Visor: una foto abierta desde la biblioteca.
 # Dentro de la celda grande de la primera fila; el 50% cae justo en la junta entre celdas
 # y el toque no abria nada.

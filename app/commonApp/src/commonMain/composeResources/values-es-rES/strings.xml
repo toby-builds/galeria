@@ -770,7 +770,7 @@
     <string name="tap_sides_to_navigate_prompt_title">¿Navegar por los archivos multimedia más rápido?</string>
     <string name="tap_sides_to_navigate_prompt_description">Toca a ambos lados de una foto o un vídeo para pasar al elemento anterior o al siguiente. En el centro se muestran u ocultan los controles del visor.</string>
     <string name="tap_sides_to_navigate_enable">Activar</string>
-    <string name="tap_sides_to_navigate_not_now">Prohibido el paso</string>
+    <string name="tap_sides_to_navigate_not_now">Ahora no</string>
     <string name="tap_sides_to_navigate_settings_hint">Puedes cambiarlo más adelante en Ajustes → Visor multimedia.</string>
     <string name="tap_sides_to_navigate_previous">Anterior</string>
     <string name="tap_sides_to_navigate_controls">Controles</string>
