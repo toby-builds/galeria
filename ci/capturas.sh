@@ -60,9 +60,16 @@ fotos_listas() {
   [ "${n:-0}" -ge 12 ]
 }
 archivos_en_pictures() {
+  local salida n
+  salida=$(adbq shell ls /sdcard/Pictures 2>&1)
+  n=$(echo "$salida" | grep -c "\.jpg")
+  echo "archivos en Pictures: ${n:-0} ($(echo "$salida" | head -3 | tr '\n' ' '))"
+  [ "${n:-0}" -ge 12 ]
+}
+app_ve_las_fotos() {
   local n
-  n=$(adbq shell ls /sdcard/Pictures 2>/dev/null | grep -c "\.jpg")
-  echo "archivos en Pictures: ${n:-0}"
+  n=$(adbq logcat -d -v brief 2>/dev/null | grep "GaleriaVista" | grep -o "fotos=[0-9]*" | tail -1 | cut -d= -f2)
+  echo "la app ve fotos: ${n:-0}"
   [ "${n:-0}" -ge 12 ]
 }
 modo_oscuro_listo() {
@@ -93,16 +100,18 @@ for intento in 1 2 3; do
 done
 echo "fotos empujadas: $PUSH_OK"
 [ "$PUSH_OK" = "si" ] || morir timeout 75
-# El broadcast solo no indexa en Android 14: hay que pedir el escaneo a MediaProvider.
+# El broadcast solo no indexa en Android 14 y "cmd media_scanner" ya no existe en el
+# emulador: se pide el escaneo del volumen a MediaProvider por su API de content.
 adbq shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/ || true
-adbq shell cmd media_scanner scan /sdcard/Pictures || true
+adbq shell content call --uri content://media/ --method scan_volume --arg external_primary || true
+# No se muere por esto: si MediaStore tarda, la app las indexa al abrir. Se comprueba
+# al final, con lo que la app ve de verdad.
 if esperar_condicion "12 fotos en MediaStore" fotos_listas; then
   echo "MediaStore indexo las fotos"
 elif esperar_condicion "12 archivos en Pictures" archivos_en_pictures; then
-  # Los archivos estan; si MediaStore no las vio, la app las indexa al abrir.
-  echo "AVISO: MediaStore no las vio; siguen los archivos y la app las indexara"
+  echo "AVISO: MediaStore aun no las vio; los archivos estan y la app las indexara"
 else
-  morir timeout 75
+  echo "AVISO: no se ven ni los archivos; se sigue y se comprueba al final"
 fi
 
 # 3. Instalar la app.
@@ -141,6 +150,13 @@ done
 # Registro del recorrido: los bloqueos con su pila (GaleriaDiagnostico) y las vistas.
 adbq logcat -d -v threadtime > capturas/logcat-recorrido.txt 2>/dev/null || true
 grep -E "GaleriaDiagnostico" capturas/logcat-recorrido.txt | tail -10 || true
+
+# La app tiene que ver las fotos de verdad: si no, las capturas no valen.
+if app_ve_las_fotos; then
+  echo "la app ve las fotos"
+else
+  morir sin-fotos 78
+fi
 
 # Arranque en frio de verdad: cerrar la app, limpiar el registro y abrirla sin asistente.
 # Los numeros de GaleriaArranque de este tramo son los que se comparan entre versiones.
