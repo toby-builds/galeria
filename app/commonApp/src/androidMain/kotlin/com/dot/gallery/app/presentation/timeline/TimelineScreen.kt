@@ -110,9 +110,12 @@ fun TimelineScreen(
     // Lo unico que va arriba es el aviso de la primera pasada de miniaturas.
     val progresoMiniaturas by com.dot.gallery.core.image.ThumbnailStore.progreso
         .collectAsStateWithLifecycle(initialValue = null)
-    val aboveGridContent: @Composable (() -> Unit)? = progresoMiniaturas?.let { progreso ->
-        {
-            BannerMiniaturas(hechas = progreso.hechas, total = progreso.total)
+    val progresoActual = progresoMiniaturas
+    val aboveGridContent: @Composable (() -> Unit)? = if (progresoActual == null) {
+        null
+    } else {
+        @Composable {
+            BannerMiniaturas(hechas = progresoActual.hechas, total = progresoActual.total)
         }
     }
 

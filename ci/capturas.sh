@@ -169,7 +169,7 @@ esperar_condicion "servicios antes de Maestro" servicios_listos || morir timeout
 touch /tmp/marca-capturas
 timeout "$TOPE_MAESTRO" maestro test ci/capturas.yaml; RC=$?
 [ $RC -eq 124 ] && morir timeout 75
-[ $RC -ne 0 ] && echo "maestro devolvio $RC (se siguen recogiendo las capturas)"
+[ $RC -ne 0 ] && morir maestro 77
 
 # 5. Modo oscuro: solo si se pide a mano.
 if [ "$OSCURO" = "true" ]; then
@@ -177,6 +177,7 @@ if [ "$OSCURO" = "true" ]; then
   esperar_condicion "modo oscuro" modo_oscuro_listo || morir timeout 75
   timeout "$TOPE_MAESTRO" maestro test ci/capturas-oscuro.yaml; RC=$?
   [ $RC -eq 124 ] && morir timeout 75
+  [ $RC -ne 0 ] && morir maestro 77
 fi
 
 # 6. Recoger SOLO las capturas de esta corrida (antes se barría todo el disco y

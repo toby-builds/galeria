@@ -54,7 +54,7 @@ mkdir -p anr
 adb kill-server || true
 adb start-server || true
 sleep 2
-maestro test ci/anr.yaml || true
+maestro test ci/anr.yaml || { echo "maestro fallo: la corrida es roja"; exit 77; }
 sleep 5
 
 adb logcat -d -v threadtime > anr/logcat.txt || true
