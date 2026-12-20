@@ -6,7 +6,11 @@
  */
 package com.dot.gallery.app.presentation.main
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dot.gallery.core.LocalMediaSelector
 import com.dot.gallery.core.presentation.components.OptionItem
@@ -55,15 +60,19 @@ fun GaleriaBarraSuperior(
     val selector = LocalMediaSelector.current
     val seleccionActiva by selector.isSelectionActive.collectAsStateWithLifecycle()
     // El titulo se encoge en cuanto la rejilla se mueve, con la misma curva suave que el resto.
+    // El titulo se encoge de verdad, no a saltos: antes cambiaba de estilo de golpe al pasar
+    // de la mitad y se veia raro (y parpadeaba al empezar y parar el desplazamiento).
     val encogido by animateFloatAsState(
         targetValue = if (isScrolling) 1f else 0f,
+        animationSpec = tween(durationMillis = 200),
         label = "tituloEncogido",
     )
-    val estilo = if (encogido > 0.5f) {
-        MaterialTheme.typography.titleMedium
-    } else {
-        MaterialTheme.typography.displayLarge
-    }
+    val tamanoTitulo = (34f + (17f - 34f) * encogido).sp
+    val altoTitulo = (42f + (24f - 42f) * encogido).sp
+    val estilo = MaterialTheme.typography.displayLarge.copy(
+        fontSize = tamanoTitulo,
+        lineHeight = altoTitulo,
+    )
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -88,7 +97,9 @@ fun GaleriaBarraSuperior(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // Con el titulo grande no cabe nada mas en la fila; al encogerse aparece el filtro.
-                if (encogido > 0.5f) filtro?.invoke()
+                AnimatedVisibility(visible = encogido > 0.5f, enter = fadeIn(), exit = fadeOut()) {
+                    filtro?.invoke()
+                }
                 CapsulaAccion(
                     texto = stringResource(
                         if (seleccionActiva) Res.string.cancel else Res.string.select,
