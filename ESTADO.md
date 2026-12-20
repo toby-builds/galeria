@@ -497,3 +497,38 @@ Commit con todo: c381e41.
   no habia llegado nunca al repositorio (el `.gitignore` ignora los directorios con punto) y el
   plugin exige `testOptions.unitTests.isIncludeAndroidResources`. Ahora configura, pero la tarea
   no descubre las vistas previas ("no tests discovered"): falta averiguar el porque.
+
+## 2026-12-20 11:30 — 6.0.10 publicada (funciones inteligentes: aviso, espera, Wi-Fi y chips)
+
+- Compilacion `2d17729a` en verde (versionCode 60014, 32 minutos). El primer intento
+  (`7421fe58`) fallo en el modulo de ajustes por dos imports que faltaban
+  (`option_models_wifi_title` / `_summary`): puesto y recompilado.
+- APK arm64: `https://galeria-webdav.cesarronier.workers.dev/apk/galeria-6.0.10-arm64.apk`,
+  211.091.014 bytes, sha256 `e8818d9e1d1972ac1f6baab52a60425532c756808032343183027bf4c2c7f9d9`,
+  version 6.0.0 (600144), misma llave de firma. sha256 comprobado bajando del Worker.
+- **Regla de almacenamiento nueva (aprobada por Toby):** cada build sube el instalador UNA sola
+  vez, al bucket que le toca (`galeria/apk`), y al publicar se borra la anterior en el mismo paso.
+  Prohibido el mismo APK en dos buckets. Los reversos guardados a proposito llevan nombre que lo
+  dice y no se borran solos. Ya no se sube copia a `boveda-respaldo`.
+  Estado del bucket tras publicar: `apk/galeria-6.0.10-arm64.apk` (211.091.014) y
+  `apk/galeria-6.0.9-arm64.apk` (211.205.182, reverso). Total 422 MB.
+- Contenido: interruptor "Descargar modelos solo con Wi-Fi" (encendido de fabrica, constraint
+  `requiresUnmeteredNetwork` en la descarga de modelos); aviso en la barra al terminar el escaneo
+  (solo con la app cerrada, id 13); la tarjeta del escaneo dice "En espera" con el motivo
+  (cargador, bateria baja, o el sistema aun no lo arranco) en vez de "Escaneando"; y los chips de
+  carpeta se distinguen cuando el nombre corto se repite ("Camara (DCIM)" / "Camara (Pictures)",
+  "WhatsApp (interno)" / "WhatsApp (SD)"), con una linea "Elegidas: ..." debajo.
+- Mediciones (peor hueco en Biblioteca Dias, una cifra por corrida, mediana de dos):
+  60014 -> 549 y 416 (mediana 482,5). 6.0.9 -> 449 y 499 (mediana 474). **Las dos por encima del
+  criterio de 400 ms**; la diferencia de 8,5 ms es ruido y en esta tanda no se toco la biblioteca.
+  Arranque: 2033 y 2216 ms contra 2066 y 2399 de la 6.0.9.
+- Revision con los ojos (corrida 50641154606, en verde): 01-biblioteca, 06a/06b/06c de Limpieza
+  (chips ya distinguidos, selector en espanol), 07 funciones inteligentes, 07a busqueda
+  inteligente, 07b el interruptor de Wi-Fi con acentos, 07c datos del escaneo. **El texto
+  "En espera" no salio en ninguna imagen**: en el emulador no hubo escaneo activo esperando. El
+  aviso en la barra tampoco se pudo ver.
+- Flujo de capturas: el recorrido nuevo hace que Maestro tarde 5,5 minutos y moria con el tope de
+  300 s; ahora el tope de Maestro es 600 s. El emulador perdio el almacenamiento en tres corridas
+  seguidas ("MediaStore no las vio", "la app ve fotos: 0"); la cuarta salio en verde. Ojo: el
+  recorrido parte "Pictures/WhatsApp Images" en dos carpetas por el espacio, asi que el emulador
+  nunca tuvo esa carpeta.
