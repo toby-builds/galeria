@@ -86,7 +86,7 @@ esperar_condicion "idioma es-ES" locale_listo || morir timeout 75
 #    /sdcard tarda en montarse despues del reinicio de zygote: sin esto el push falla con
 #    "stat failed ... Input/output error" y la prueba se va en espera.
 almacenamiento_listo() {
-  adbq shell 'test -d /sdcard/ && echo ok' 2>/dev/null | grep -q ok
+  adbq shell 'touch /sdcard/.prueba-escritura && rm -f /sdcard/.prueba-escritura && echo ok' 2>/dev/null | grep -q ok
 }
 esperar_condicion "almacenamiento montado" almacenamiento_listo || morir timeout 75
 adbq shell mkdir -p /sdcard/Pictures || true

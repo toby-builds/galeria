@@ -25,8 +25,10 @@ servicios_listos() {
   adbq shell service check input 2>/dev/null | grep -q "found" || return 1
   adbq shell pm path android 2>/dev/null | grep -q "package:" || return 1
 }
-almacenamiento_listo() { adbq shell 'test -d /sdcard/ && echo ok' 2>/dev/null | grep -q ok; }
-vista_lista() { adbq shell dumpsys activity activities 2>/dev/null | grep -q "com.dot.gallery"; }
+almacenamiento_listo() {
+  adbq shell 'touch /sdcard/.prueba-escritura && rm -f /sdcard/.prueba-escritura && echo ok' 2>/dev/null | grep -q ok
+}
+vista_lista() { adbq shell pidof com.dot.gallery 2>/dev/null | grep -q "[0-9]"; }
 
 adbq root || true
 adbq shell "setprop persist.sys.locale es-ES; setprop persist.sys.language es; setprop persist.sys.country ES; setprop ctl.restart zygote" || true
