@@ -135,7 +135,7 @@ fun TimelineScreen(
         kotlinx.coroutines.delay(3000)
         com.dot.gallery.core.image.ThumbnailStore.preparar(
             context = context,
-            claves = medios.map { it.getUri().toString() },
+            claves = medios.map { it.uri.toString() },
         )
     }
 
