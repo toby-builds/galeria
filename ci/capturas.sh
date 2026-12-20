@@ -23,6 +23,9 @@ adb shell pm grant com.dot.gallery android.permission.READ_MEDIA_VIDEO || true
 adb shell pm grant com.dot.gallery android.permission.ACCESS_MEDIA_LOCATION || true
 
 mkdir -p capturas
+adb kill-server || true
+adb start-server || true
+sleep 2
 maestro test ci/capturas.yaml || true
 
 # Segunda pasada con el sistema en modo oscuro.
@@ -36,3 +39,7 @@ find / \( -name "0[0-9]*.png" -o -name "n[0-9]*.png" \) -newermt "-40 minutes" 2
 done
 maestro hierarchy > capturas/jerarquia.txt 2>/dev/null || true
 ls -la capturas
+
+# crashpad_handler deja el trabajo colgado esperando: se mata al terminar.
+pkill -f crashpad_handler || true
+adb kill-server || true

@@ -44,11 +44,22 @@ jobs:
           api-level: 34
           target: default
           arch: x86_64
+          emulator-boot-timeout: 300
           profile: pixel_6
           disable-animations: true
           cores: 1
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash ci/anr.sh
+
+      - name: Matar los procesos que cuelgan
+        if: always()
+        run: |
+          # crashpad_handler es el que deja el trabajo esperando para siempre
+          pkill -f crashpad_handler || true
+          pkill -f qemu-system || true
+          adb kill-server || true
+          sleep 2
+          ps -eo pid,etime,cmd | grep -E 'crashpad|emulator|qemu' | grep -v grep || true
 
       - name: Guardar logcat y rastros
         if: always()

@@ -51,6 +51,9 @@ adb shell pm grant com.dot.gallery android.permission.POST_NOTIFICATIONS || true
 
 adb logcat -c || true
 mkdir -p anr
+adb kill-server || true
+adb start-server || true
+sleep 2
 maestro test ci/anr.yaml || true
 sleep 5
 
@@ -61,3 +64,7 @@ adb shell dumpsys activity processes > anr/procesos.txt 2>/dev/null || true
 adb shell "cat /proc/meminfo" > anr/meminfo.txt 2>/dev/null || true
 grep -n "ANR in\|not responding\|Slow\|Skipped" anr/logcat.txt | head -50 || true
 ls -la anr
+
+# crashpad_handler deja el trabajo colgado esperando: se mata al terminar.
+pkill -f crashpad_handler || true
+adb kill-server || true
