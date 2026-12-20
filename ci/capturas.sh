@@ -138,10 +138,21 @@ find "$PWD" "$HOME/.maestro" -name "*.png" -newer /tmp/marca-capturas 2>/dev/nul
   cp "$f" capturas/ 2>/dev/null || true
 done
 
-# Registro del sistema: los numeros de arranque (GaleriaArranque), los bloqueos con su pila
-# (GaleriaDiagnostico) y las vistas (GaleriaVista) viajan con el artefacto.
-adbq logcat -d -v threadtime > capturas/logcat.txt 2>/dev/null || true
-grep -E "GaleriaArranque|GaleriaDiagnostico" capturas/logcat.txt | tail -20 || true
+# Registro del recorrido: los bloqueos con su pila (GaleriaDiagnostico) y las vistas.
+adbq logcat -d -v threadtime > capturas/logcat-recorrido.txt 2>/dev/null || true
+grep -E "GaleriaDiagnostico" capturas/logcat-recorrido.txt | tail -10 || true
+
+# Arranque en frio de verdad: cerrar la app, limpiar el registro y abrirla sin asistente.
+# Los numeros de GaleriaArranque de este tramo son los que se comparan entre versiones.
+adbq shell am force-stop com.dot.gallery || true
+sleep 1
+adbq logcat -c || true
+adbq shell am start -W -n com.dot.gallery/.Launcher_ReFra > capturas/arranque.txt 2>&1 || true
+sleep 10
+adbq logcat -d -v threadtime > capturas/logcat-arranque.txt 2>/dev/null || true
+grep -E "GaleriaArranque" capturas/logcat-arranque.txt | tail -10 || true
+cat capturas/arranque.txt | tail -5
+cp capturas/logcat-arranque.txt capturas/logcat.txt 2>/dev/null || true
 ls -la capturas
 
 # crashpad_handler deja el trabajo colgado esperando: se mata al terminar.
