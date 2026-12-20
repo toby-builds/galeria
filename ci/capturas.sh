@@ -70,8 +70,23 @@ esperar_condicion "servicios de Android" servicios_listos || morir timeout 75
 esperar_condicion "idioma es-ES" locale_listo || morir timeout 75
 
 # 2. Fotos de prueba: del repo, no de internet.
-adbq shell mkdir -p /sdcard/Pictures
-SALIDA=$(adbq push ci/fotos/. /sdcard/Pictures/ 2>&1); revisar_offline "$SALIDA"
+#    /sdcard tarda en montarse despues del reinicio de zygote: sin esto el push falla con
+#    "stat failed ... Input/output error" y la prueba se va en espera.
+almacenamiento_listo() {
+  adbq shell 'test -d /sdcard/ && echo ok' 2>/dev/null | grep -q ok
+}
+esperar_condicion "almacenamiento montado" almacenamiento_listo || morir timeout 75
+adbq shell mkdir -p /sdcard/Pictures || true
+PUSH_OK=no
+for intento in 1 2 3; do
+  SALIDA=$(adbq push ci/fotos/. /sdcard/Pictures/ 2>&1); revisar_offline "$SALIDA"
+  case "$SALIDA" in
+    *"Input/output error"*|*"No such file"*) sleep 3; continue ;;
+  esac
+  PUSH_OK=si; break
+done
+echo "fotos empujadas: $PUSH_OK"
+[ "$PUSH_OK" = "si" ] || morir timeout 75
 adbq shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures || true
 esperar_condicion "12 fotos en MediaStore" fotos_listas || morir timeout 75
 

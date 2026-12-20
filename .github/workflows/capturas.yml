@@ -91,7 +91,7 @@ jobs:
           fi
 
       - name: Emulador, fotos y capturas (intento 2)
-        if: steps.reintento.outputs.reintentar == 'true'
+        if: always() && steps.reintento.outputs.reintentar == 'true'
         uses: reactivecircus/android-emulator-runner@v2
         env:
           OSCURO: ${{ inputs.oscuro }}
