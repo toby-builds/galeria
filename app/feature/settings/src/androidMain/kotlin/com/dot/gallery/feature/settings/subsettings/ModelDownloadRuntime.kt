@@ -13,8 +13,8 @@ import com.dot.gallery.core.ml.ModelGroup
  */
 interface ModelDownloadRuntime {
 
-    /** Enqueues a model-download work item for [group]. */
-    suspend fun enqueueModelDownload(group: ModelGroup)
+    /** Enqueues a model-download work item for [group]; [wifiOnly] waits for an unmetered network. */
+    suspend fun enqueueModelDownload(group: ModelGroup, wifiOnly: Boolean = true)
 
     /** Cancels any queued/in-flight download for [group]. */
     fun cancelModelDownload(group: ModelGroup)

@@ -5,6 +5,8 @@
 
 package com.dot.gallery.core.workers
 
+import android.content.Context
+
 import com.dot.gallery.core.work.WorkComponentHolder
 import com.dot.gallery.core.work.GalleryWorker
 import com.dot.gallery.core.work.GalleryWorkerAdapter
@@ -40,6 +42,8 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 import com.dot.gallery.core.presentation.util.add
 import com.dot.gallery.core.presentation.util.remove
+import com.dot.gallery.guardian.AvisoGaleria
+import com.dot.gallery.guardian.AppAbierta
 import com.dot.gallery.core.smart.SmartScanProcessorRegistry
 import com.dot.gallery.core.ml.ModelManager
 import me.tatarka.inject.annotations.Inject
@@ -51,6 +55,7 @@ class SmartScanWorker @Inject constructor(
     private val dao: SmartScanDao,
     private val processors: SmartScanProcessorRegistry,
     private val modelManager: ModelManager,
+    private val appContext: Context,
 ) : GalleryWorker {
     private lateinit var runId: String
     private lateinit var owner: String
@@ -205,7 +210,25 @@ class SmartScanWorker @Inject constructor(
             }
         }
         publishAggregate()
+        avisarSiTermino(status)
         return resultFor(status)
+    }
+
+    /** Aviso en la barra cuando el escaneo termina, para no tener que abrir la app a mirar. */
+    private suspend fun avisarSiTermino(status: SmartScanStatus) {
+        if (status != SmartScanStatus.SUCCEEDED && status != SmartScanStatus.PARTIAL) return
+        if (AppAbierta.estaAbierta) return
+        val run = runCatching { dao.getRun(runId) }.getOrNull() ?: return
+        val hechas = if (run.processedMedia > 0) run.processedMedia else run.totalMedia
+        val texto = when {
+            hechas <= 0 -> "El escaneo terminó."
+            status == SmartScanStatus.PARTIAL ->
+                "$hechas fotos revisadas. Algunas no se pudieron; abre la app para verlo."
+            else -> "$hechas fotos listas para buscar por lo que hay en ellas."
+        }
+        runCatching {
+            AvisoGaleria.avisar(appContext, "Búsqueda inteligente lista", texto, id = 13)
+        }
     }
 
     private suspend fun runProcessorWithHeartbeat(

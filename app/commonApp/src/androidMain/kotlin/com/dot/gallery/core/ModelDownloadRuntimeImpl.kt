@@ -18,8 +18,8 @@ class ModelDownloadRuntimeImpl @Inject constructor(
     private val scheduler: BackgroundTaskScheduler,
 ) : ModelDownloadRuntime {
 
-    override suspend fun enqueueModelDownload(group: ModelGroup) {
-        scheduler.downloadModels(group)
+    override suspend fun enqueueModelDownload(group: ModelGroup, wifiOnly: Boolean) {
+        scheduler.downloadModels(group, wifiOnly)
     }
 
     override fun cancelModelDownload(group: ModelGroup) {

@@ -452,6 +452,19 @@ object Settings {
             context.activeDataStore.edit { it[SCAN_ONLY_WHILE_CHARGING] = enabled }
         }
 
+        private val MODELS_WIFI_ONLY = booleanPreferencesKey("smart_features_models_wifi_only")
+
+        /**
+         * Whether model downloads wait for Wi-Fi. Default on: a search model is 150-320 MB and
+         * downloading it on a metered plan is the kind of surprise nobody forgives.
+         */
+        fun modelsWifiOnly(context: Context): Flow<Boolean> =
+            context.activeDataStore.data.map { it[MODELS_WIFI_ONLY] ?: true }
+
+        suspend fun setModelsWifiOnly(context: Context, enabled: Boolean) {
+            context.activeDataStore.edit { it[MODELS_WIFI_ONLY] = enabled }
+        }
+
         private val REMOVED_MODEL_GROUPS = stringSetPreferencesKey("smart_features_removed_model_groups")
 
         /**

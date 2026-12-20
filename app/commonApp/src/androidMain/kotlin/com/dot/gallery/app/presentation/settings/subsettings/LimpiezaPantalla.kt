@@ -257,14 +257,27 @@ fun LimpiezaPantalla() {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    val todasLasCarpetas = remember(disponibles, carpetas) {
+                        (disponibles + carpetas.toList()).distinct().sorted()
+                    }
+                    val etiquetas = remember(todasLasCarpetas) { etiquetasDeCarpetas(todasLasCarpetas) }
                     ChipsCarpetas(
-                        opciones = (disponibles + carpetas.toList()).distinct().sorted(),
+                        opciones = todasLasCarpetas,
+                        etiquetas = etiquetas,
                         elegidas = carpetas,
                         onAlternar = { ruta ->
                             carpetas = if (ruta in carpetas) carpetas - ruta else carpetas + ruta
                             LimpiezaPrefs.carpetas(contexto, carpetas)
                         },
                     )
+                    if (carpetas.isNotEmpty()) {
+                        Text(
+                            "Elegidas: " + carpetas.sorted().joinToString(", ") { it.trimEnd('/') },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
                     OutlinedButton(
                         onClick = { selector.launch(null) },
                         modifier = Modifier.padding(top = 10.dp),
@@ -418,6 +431,7 @@ private fun FilaChips(
 @Composable
 private fun ChipsCarpetas(
     opciones: List<String>,
+    etiquetas: Map<String, String>,
     elegidas: Set<String>,
     onAlternar: (String) -> Unit,
 ) {
@@ -448,7 +462,7 @@ private fun ChipsCarpetas(
                     modifier = Modifier.widthIn(max = 220.dp),
                     label = {
                         Text(
-                            nombreBonito(ruta),
+                            etiquetas[ruta] ?: nombreBonito(ruta),
                             maxLines = 1,
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis,
@@ -458,7 +472,7 @@ private fun ChipsCarpetas(
                         {
                             Icon(
                                 Icons.Filled.Close,
-                                contentDescription = "Quitar ${nombreBonito(ruta)}",
+                                contentDescription = "Quitar ${etiquetas[ruta] ?: nombreBonito(ruta)}",
                                 modifier = Modifier.size(18.dp),
                             )
                         }
@@ -511,6 +525,48 @@ private fun fraseUltimaCorrida(ultima: Long, cuenta: Int, motivo: String, edadDi
             "Corrió el $cuando y movió $cuenta ${if (cuenta == 1) "elemento" else "elementos"} a la papelera."
         }
     }
+}
+
+/**
+ * Nombre visible de cada carpeta. Si dos rutas distintas acaban en el mismo nombre corto
+ * ("DCIM/" y "DCIM/Camera/" son las dos "Cámara"), se les añade de donde salen para que el
+ * usuario pueda distinguirlas: "Cámara (interno)" y "Cámara (DCIM)". Si el nombre no se
+ * repite, se queda corto como siempre.
+ */
+private fun etiquetasDeCarpetas(rutas: List<String>): Map<String, String> {
+    val cortos = rutas.associateWith { nombreBonito(it) }
+    val repetidos = cortos.values.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+    val resultado = mutableMapOf<String, String>()
+    for (ruta in rutas) {
+        val corto = cortos.getValue(ruta)
+        if (corto !in repetidos) {
+            resultado[ruta] = corto
+            continue
+        }
+        val (volumen, resto) = volumenYResto(ruta)
+        val padre = resto.split('/').filter { it.isNotBlank() }.dropLast(1).joinToString("/")
+        var etiqueta = "$corto (${padre.ifBlank { volumen }})"
+        if (resultado.values.any { it == etiqueta }) {
+            etiqueta = "$corto (${padre.ifBlank { "raíz" }}, $volumen)"
+        }
+        resultado[ruta] = etiqueta
+    }
+    return resultado
+}
+
+/** En que almacenamiento vive la ruta ("interno" o "SD") y el camino que queda dentro de el. */
+private fun volumenYResto(ruta: String): Pair<String, String> {
+    val limpia = ruta.trimEnd('/')
+    for (prefijo in listOf("/storage/emulated/0", "/storage/self/primary", "/sdcard")) {
+        if (limpia == prefijo) return "interno" to ""
+        if (limpia.startsWith("$prefijo/")) return "interno" to limpia.removePrefix("$prefijo/")
+    }
+    if (limpia.startsWith("/storage/")) {
+        val resto = limpia.removePrefix("/storage/")
+        val dentro = if (resto.contains('/')) resto.substringAfter('/') else ""
+        return "SD" to dentro
+    }
+    return "interno" to limpia.trim('/')
 }
 
 /** Las carpetas que tienen fotos o vídeos en este telefono, con su nombre corto. */

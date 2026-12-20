@@ -105,7 +105,9 @@ esperar_condicion "almacenamiento montado" almacenamiento_listo || morir timeout
 # Las fotos van repartidas en varias carpetas con nombres reales y largos, como en un
 # telefono de verdad: asi se ven los chips de "Que carpetas se limpian" con nombres que
 # no caben en una linea, que es justo donde se rompian.
-CARPETAS_PRUEBA="Pictures/WhatsApp Images Pictures/Camera Pictures/Screenshots Pictures/Telegram Pictures/Download Pictures/Instagram"
+# DCIM/Camera y Pictures/Camera acaban las dos en "Camara": es justo el caso de los chips
+# repetidos que reporto Toby, y asi la captura ensena como se distinguen ahora.
+CARPETAS_PRUEBA="Pictures/WhatsApp Images Pictures/Camera Pictures/Screenshots Pictures/Telegram Pictures/Download Pictures/Instagram DCIM/Camera"
 for CARPETA in $CARPETAS_PRUEBA; do
   adbq shell mkdir -p "/sdcard/$CARPETA" || true
 done

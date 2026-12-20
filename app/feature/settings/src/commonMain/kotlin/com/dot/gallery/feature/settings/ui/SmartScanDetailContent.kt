@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Autorenew
+import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -107,6 +108,10 @@ import com.dot.gallery.feature.settings.generated.resources.smart_scan_row_peopl
 import com.dot.gallery.feature.settings.generated.resources.smart_scan_row_text
 import com.dot.gallery.feature.settings.generated.resources.smart_scan_row_text_summary
 import com.dot.gallery.feature.settings.generated.resources.smart_scan_scanning_title
+import com.dot.gallery.feature.settings.generated.resources.smart_scan_waiting_deferred
+import com.dot.gallery.feature.settings.generated.resources.smart_scan_waiting_battery
+import com.dot.gallery.feature.settings.generated.resources.smart_scan_waiting_charger
+import com.dot.gallery.feature.settings.generated.resources.smart_scan_waiting_title
 import com.dot.gallery.feature.settings.generated.resources.smart_scan_stage_running
 import com.dot.gallery.feature.settings.generated.resources.smart_scan_stages_header
 import com.dot.gallery.feature.settings.generated.resources.smart_scan_stat_done
@@ -166,7 +171,7 @@ fun SmartScanDetailContent(
         topContent = {
             val active = state.activeScan
             if (active != null) {
-                ScanProgressCard(active, state.activePhases, actions)
+                ScanProgressCard(active, state.activePhases, actions, state.waitingFor)
             } else {
                 LatestScanCard(state.latestScan, actions)
             }
@@ -395,6 +400,7 @@ private fun ScanProgressCard(
     run: SmartScanRunEntity,
     phases: List<SmartScanPhaseEntity>,
     actions: SmartScanDetailActions,
+    waitingFor: SmartScanWaitReason? = null,
 ) {
     val current = phases.firstOrNull { it.status == SmartScanStatus.RUNNING }
         ?: phases.firstOrNull { it.status == SmartScanStatus.QUEUED }
@@ -410,10 +416,27 @@ private fun ScanProgressCard(
     val total = run.totalMedia.takeIf { it > 0 } ?: current?.totalMedia ?: 0
     val processed = if (run.totalMedia > 0) run.processedMedia else current?.processedMedia ?: 0
 
+    // Si no hay ninguna etapa trabajando, no digas "Escaneando": di por qué espera.
+    val esperando = waitingFor != null
+    val titulo = if (esperando) {
+        stringResource(Res.string.smart_scan_waiting_title)
+    } else {
+        stringResource(Res.string.smart_scan_scanning_title, stageNumber, phases.size)
+    }
+    val cuerpo = if (esperando) {
+        stringResource(
+            when (waitingFor) {
+                SmartScanWaitReason.CHARGER -> Res.string.smart_scan_waiting_charger
+                SmartScanWaitReason.BATTERY -> Res.string.smart_scan_waiting_battery
+                else -> Res.string.smart_scan_waiting_deferred
+            }
+        )
+    } else body
+
     SummaryCard(
-        icon = Icons.Outlined.Autorenew,
-        title = stringResource(Res.string.smart_scan_scanning_title, stageNumber, phases.size),
-        body = body,
+        icon = if (esperando) Icons.Outlined.PauseCircle else Icons.Outlined.Autorenew,
+        title = titulo,
+        body = cuerpo,
         modifier = Modifier.padding(bottom = 20.dp),
     ) {
         ScanStats(

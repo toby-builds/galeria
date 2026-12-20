@@ -362,6 +362,8 @@
     <string name="preview_components">%1$s componentes (%2$s)</string>
     <string name="preview_wifi_note">Mejor con wifi · usa el almacenamiento interno</string>
     <string name="preview_options">Opciones</string>
+    <string name="option_models_wifi_title">Descargar modelos solo con Wi-Fi</string>
+    <string name="option_models_wifi_summary">La búsqueda inteligente pesa entre 150 y 320 MB. Con esto encendido, la descarga espera a estar en Wi-Fi y no gasta datos móviles.</string>
     <string name="option_charging_title">Escanear solo con el cargador</string>
     <string name="option_charging_summary">Los escaneos de fondo de Personas y de la búsqueda esperan a estar enchufado</string>
     <string name="option_hidden_title">Saltar álbumes ocultos</string>
@@ -786,6 +788,10 @@
     <string name="smart_scan_refresh_all">Refrescar todo</string>
     <string name="smart_scan_retry_failed">Reintentar los que fallaron</string>
     <string name="smart_scan_cancel_scan">Cancelar el escaneo</string>
+    <string name="smart_scan_waiting_title">En espera</string>
+    <string name="smart_scan_waiting_charger">Esperando el cargador. Enchufa el teléfono o apaga «Escanear solo con el cargador» para que siga.</string>
+    <string name="smart_scan_waiting_battery">Esperando a que la batería no esté baja.</string>
+    <string name="smart_scan_waiting_deferred">El sistema todavía no ha dejado arrancar el trabajo. Puedes lanzarlo a mano con los botones de abajo.</string>
     <string name="smart_scan_scanning_title">Escaneando · etapa %1$d de %2$d</string>
     <string name="smart_scan_stages_header">Etapas</string>
     <string name="smart_scan_stage_running">En marcha · %1$d%</string>

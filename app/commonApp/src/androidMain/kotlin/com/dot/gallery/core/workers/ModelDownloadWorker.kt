@@ -375,7 +375,7 @@ class ModelDownloadWorkerAdapter : GalleryWorkerAdapter(ModelDownloadWorker.WORK
 /**
  * Extension function to start a model download for a single feature [group].
  */
-suspend fun BackgroundTaskScheduler.downloadModels(group: ModelGroup) {
+suspend fun BackgroundTaskScheduler.downloadModels(group: ModelGroup, wifiOnly: Boolean = true) {
     // REPLACE (not KEEP): a finished task with the same name lingers after a completed
     // download or a cancel. With KEEP that stale record blocks re-enqueue, so tapping
     // Download again after deleting the models did nothing. REPLACE cancels
@@ -390,6 +390,8 @@ suspend fun BackgroundTaskScheduler.downloadModels(group: ModelGroup) {
             inputJson = workDataJson(ModelDownloadWorker.KEY_GROUP to group.name),
             constraints = Constraints(
                 requiresNetwork = true,
+                // Un modelo pesa 150-320 MB: si el ajuste esta encendido, espera a Wi-Fi.
+                requiresUnmeteredNetwork = wifiOnly,
                 isHeavyTask = true,
                 backoffPolicy = BackoffPolicy.EXPONENTIAL,
                 backoffDelayMs = 30_000,

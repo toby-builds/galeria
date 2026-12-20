@@ -108,6 +108,18 @@ class SmartFeaturesViewModel @Inject constructor(
         viewModelScope.launch { Settings.SmartFeatures.setScanOnlyWhileCharging(context, enabled) }
     }
 
+    /** "Download models only on Wi-Fi": the model is 150-320 MB. */
+    val modelsWifiOnly: StateFlow<Boolean> =
+        Settings.SmartFeatures.modelsWifiOnly(context).stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = true
+        )
+
+    fun setModelsWifiOnly(enabled: Boolean) {
+        viewModelScope.launch { Settings.SmartFeatures.setModelsWifiOnly(context, enabled) }
+    }
+
     fun installedSize(group: ModelGroup): Long = modelManager.getInstalledSize(group)
 
     suspend fun getFileInfos(group: ModelGroup): List<ModelFileInfo> = modelManager.getFileInfos(group)
@@ -203,7 +215,7 @@ class SmartFeaturesViewModel @Inject constructor(
                 // group stays installed even if the download ultimately fails.
                 modelManager.setRemoved(group, false)
             }
-            modelDownloadRuntime.enqueueModelDownload(group)
+            modelDownloadRuntime.enqueueModelDownload(group, modelsWifiOnly.value)
         }
     }
 

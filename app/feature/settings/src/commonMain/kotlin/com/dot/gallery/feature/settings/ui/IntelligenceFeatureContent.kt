@@ -308,6 +308,18 @@ fun IntelligenceFeatureContent(
                         )
                     )
                 }
+                item(key = "option_models_wifi") {
+                    SettingsItem(
+                        item = SettingsEntity.SwitchPreference(
+                            icon = Icons.Outlined.Wifi,
+                            title = stringResource(Res.string.option_models_wifi_title),
+                            summary = stringResource(Res.string.option_models_wifi_summary),
+                            isChecked = state.modelsWifiOnly,
+                            onCheck = actions.onModelsWifiOnlyChange,
+                            screenPosition = Position.Middle,
+                        )
+                    )
+                }
                 item(key = "option_hidden") {
                     SettingsItem(
                         item = SettingsEntity.SwitchPreference(

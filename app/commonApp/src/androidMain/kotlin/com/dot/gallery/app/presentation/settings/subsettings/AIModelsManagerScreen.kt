@@ -78,6 +78,7 @@ internal fun rememberAiModelsManagerState(viewModel: SmartFeaturesViewModel): Ai
     val activeSearchModel by viewModel.activeSearchModel.collectAsStateWithLifecycle()
     val activeFaceModel by viewModel.activeFaceModel.collectAsStateWithLifecycle()
     val scanOnlyWhileCharging by viewModel.scanOnlyWhileCharging.collectAsStateWithLifecycle()
+    val modelsWifiOnly by viewModel.modelsWifiOnly.collectAsStateWithLifecycle()
     val includeIgnoredAlbums by viewModel.includeIgnoredAlbums.collectAsStateWithLifecycle()
     val searchModelStatus by viewModel.activeSearchModelStatus().collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -106,6 +107,7 @@ internal fun rememberAiModelsManagerState(viewModel: SmartFeaturesViewModel): Ai
         activeFaceModel = activeFaceModel,
         groups = groups,
         scanOnlyWhileCharging = scanOnlyWhileCharging,
+        modelsWifiOnly = modelsWifiOnly,
         skipHiddenAlbums = !includeIgnoredAlbums,
         // Categories classify stored image_embeddings — remote inference produces
         // them too, so a configured server satisfies the readiness gate.
@@ -120,6 +122,7 @@ internal fun aiModelsManagerActions(viewModel: SmartFeaturesViewModel) = AiModel
     onSelectSearchModel = viewModel::selectSearchModel,
     onSelectFaceModel = viewModel::selectFaceModel,
     onScanOnlyWhileChargingChange = viewModel::setScanOnlyWhileCharging,
+    onModelsWifiOnlyChange = viewModel::setModelsWifiOnly,
     onSkipHiddenAlbumsChange = { skip -> viewModel.setIncludeIgnoredAlbums(!skip) },
     onScanForPeople = viewModel::refreshPersons,
     loadFileInfos = viewModel::getFileInfos,

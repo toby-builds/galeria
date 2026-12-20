@@ -22,6 +22,8 @@ data class AiModelsManagerState(
     val groups: List<AiModelGroupUi> = ModelGroup.entries.map { AiModelGroupUi(group = it) },
     /** "Scan only while charging": background heavy scans wait for the charger. */
     val scanOnlyWhileCharging: Boolean = true,
+    /** "Download models only on Wi-Fi": the download waits for an unmetered network. */
+    val modelsWifiOnly: Boolean = true,
     /** "Skip hidden albums" — the inverse of the include-ignored-albums setting. */
     val skipHiddenAlbums: Boolean = true,
     /**
