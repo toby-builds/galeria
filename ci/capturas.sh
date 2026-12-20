@@ -1,45 +1,114 @@
 #!/usr/bin/env bash
 # Prepara el emulador, mete fotos de prueba, instala la app y saca capturas.
+#
+# Reglas de esta version (medidas, no supuestas):
+# - Nada de esperas fijas: cada espera mira una condicion real del sistema.
+# - Las fotos de prueba viven en ci/fotos, no se bajan de internet.
+# - Maestro corre UNA vez; el modo oscuro solo si OSCURO=true.
+# - Cada comando de adb y de Maestro va con tope de shell (300 s): un maestro
+#   colgado se corta ahi, no al tope del trabajo.
+# - Si el intento muere por tiempo o por "device offline", se deja el motivo en
+#   capturas/motivo.txt y el flujo decide el reintento. Un fallo de la app NO se
+#   reintenta: seria convertir un error real en falso verde.
 set -x
 
-adb root || true
-adb shell "setprop persist.sys.locale es-ES; setprop persist.sys.language es; setprop persist.sys.country ES; setprop ctl.restart zygote" || true
-sleep 25
-
-mkdir -p fotos
-for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  curl -sL "https://picsum.photos/seed/galeria${i}/1200/1600" -o "fotos/f${i}.jpg"
-done
-adb shell mkdir -p /sdcard/Pictures
-adb push fotos/. /sdcard/Pictures/
-adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures
-
-APK=$(find apk -name "*.apk" | head -1)
-echo "APK: $APK"
-adb install -r "$APK"
-
-adb shell pm grant com.dot.gallery android.permission.READ_MEDIA_IMAGES || true
-adb shell pm grant com.dot.gallery android.permission.READ_MEDIA_VIDEO || true
-adb shell pm grant com.dot.gallery android.permission.ACCESS_MEDIA_LOCATION || true
+TOPE=300     # tope de cada comando de adb / maestro
+ESPERA=180   # tope de cada espera por condicion
 
 mkdir -p capturas
-adb kill-server || true
-adb start-server || true
-sleep 2
-maestro test ci/capturas.yaml || true
+: > capturas/motivo.txt
 
-# Segunda pasada con el sistema en modo oscuro.
-adb shell cmd uimode night yes || true
-sleep 5
-maestro test ci/capturas-oscuro.yaml || true
+adbq() { timeout "$TOPE" adb "$@"; }
 
-# Maestro a veces deja las capturas fuera del directorio de trabajo: recogerlas.
-find / \( -name "0[0-9]*.png" -o -name "n[0-9]*.png" \) -newermt "-40 minutes" 2>/dev/null | while read -r f; do
+morir() {  # morir <motivo> <codigo>
+  echo "$1" > capturas/motivo.txt
+  echo "MOTIVO: $1"
+  exit "$2"
+}
+
+# Cualquier respuesta de adb que hable de "device offline" es reintentable.
+revisar_offline() {
+  case "$1" in
+    *"device offline"*|*"device not found"*|*"error: device"*) morir offline 76 ;;
+  esac
+}
+
+# esperar_condicion <descripcion> <comando...>
+esperar_condicion() {
+  local desc="$1"; shift
+  local limite=$((SECONDS + ESPERA))
+  while [ $SECONDS -lt $limite ]; do
+    if "$@" >/dev/null 2>&1; then echo "listo: $desc"; return 0; fi
+    sleep 2
+  done
+  echo "NO LLEGO: $desc"
+  return 1
+}
+
+servicios_listos() {
+  adbq shell service check input 2>/dev/null | grep -q "found" || return 1
+  adbq shell pm path android 2>/dev/null | grep -q "package:" || return 1
+  return 0
+}
+locale_listo() {
+  adbq shell getprop persist.sys.locale 2>/dev/null | grep -qi "es-ES"
+}
+fotos_listas() {
+  local n
+  n=$(adbq shell content query --uri content://media/external/images/media --projection _id 2>/dev/null | grep -c "_id")
+  echo "fotos en MediaStore: ${n:-0}"
+  [ "${n:-0}" -ge 12 ]
+}
+modo_oscuro_listo() {
+  adbq shell cmd uimode night 2>/dev/null | grep -qi "yes"
+}
+
+# 1. Idioma del emulador. El cambio reinicia zygote: se espera a que vuelva.
+SALIDA=$(adbq root 2>&1); revisar_offline "$SALIDA"
+SALIDA=$(adbq shell "setprop persist.sys.locale es-ES; setprop persist.sys.language es; setprop persist.sys.country ES; setprop ctl.restart zygote" 2>&1); revisar_offline "$SALIDA"
+esperar_condicion "servicios de Android" servicios_listos || morir timeout 75
+esperar_condicion "idioma es-ES" locale_listo || morir timeout 75
+
+# 2. Fotos de prueba: del repo, no de internet.
+adbq shell mkdir -p /sdcard/Pictures
+SALIDA=$(adbq push ci/fotos/. /sdcard/Pictures/ 2>&1); revisar_offline "$SALIDA"
+adbq shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures || true
+esperar_condicion "12 fotos en MediaStore" fotos_listas || morir timeout 75
+
+# 3. Instalar la app.
+APK=$(find apk -name "*.apk" | head -1)
+echo "APK: $APK"
+SALIDA=$(adbq install -r "$APK" 2>&1); revisar_offline "$SALIDA"
+echo "$SALIDA" | tail -2
+adbq shell pm grant com.dot.gallery android.permission.READ_MEDIA_IMAGES || true
+adbq shell pm grant com.dot.gallery android.permission.READ_MEDIA_VIDEO || true
+adbq shell pm grant com.dot.gallery android.permission.ACCESS_MEDIA_LOCATION || true
+
+# 4. Maestro, una sola vez. Se esperan los servicios de verdad, no solo el
+#    arranque: es lo que producia "Can't find service: input".
+adbq kill-server || true
+adbq start-server || true
+esperar_condicion "servicios antes de Maestro" servicios_listos || morir timeout 75
+touch /tmp/marca-capturas
+timeout "$TOPE" maestro test ci/capturas.yaml; RC=$?
+[ $RC -eq 124 ] && morir timeout 75
+[ $RC -ne 0 ] && echo "maestro devolvio $RC (se siguen recogiendo las capturas)"
+
+# 5. Modo oscuro: solo si se pide a mano.
+if [ "$OSCURO" = "true" ]; then
+  adbq shell cmd uimode night yes || true
+  esperar_condicion "modo oscuro" modo_oscuro_listo || morir timeout 75
+  timeout "$TOPE" maestro test ci/capturas-oscuro.yaml; RC=$?
+  [ $RC -eq 124 ] && morir timeout 75
+fi
+
+# 6. Recoger SOLO las capturas de esta corrida (antes se barría todo el disco y
+#    se colaban imagenes de otros trabajos).
+find "$PWD" "$HOME/.maestro" -name "*.png" -newer /tmp/marca-capturas 2>/dev/null | while read -r f; do
   cp "$f" capturas/ 2>/dev/null || true
 done
-maestro hierarchy > capturas/jerarquia.txt 2>/dev/null || true
 ls -la capturas
 
 # crashpad_handler deja el trabajo colgado esperando: se mata al terminar.
 pkill -f crashpad_handler || true
-adb kill-server || true
+adbq kill-server || true

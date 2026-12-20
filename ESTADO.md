@@ -418,3 +418,28 @@ Commit con todo: c381e41.
   principales en `screenshotTest`, `./gradlew validateDebugScreenshotTest`.
 - El instrumento viejo del diagnostico media mal (tiempo acumulado). Los numeros de 26 y 31
   bloqueos de las corridas viejas no son comparables con los de ahora.
+
+## 2026-12-19 21:20 — 6.0.6 entregada y el flujo de capturas optimizado
+
+- Compilacion `ce57dde` con cache de Gradle caliente: arm64 **16 min 55 s** (frio 29 min 20 s),
+  x86_64 **12 min 14 s** (frio 23 min 39 s).
+- APK arm64 publicada: `https://galeria-webdav.cesarronier.workers.dev/apk/galeria-6.0.6-arm64.apk`,
+  211 173 526 bytes, sha256 `6063f801a7c1a45017fe18b30fb2a79078e9671cfbc03ed86ef804ca2f195bef`,
+  version 6.0.0 (600094), firma `ded42ea7...366a` (la de siempre). Copia en
+  `boveda-respaldo/galeria/apk/galeria-6.0.6-arm64.apk`. sha256 comprobado bajando del Worker.
+- Medicion (corrida anr 50562924778, emulador, 3000 fotos, un nucleo, instrumento nuevo):
+  **2 huecos anotados y los dos al arrancar** ("inicio"): 1233 y 1916 ms. En "Biblioteca Dias"
+  **ninguno por encima de 400 ms**. Agrupar Meses 32 ms y Anos 1 ms. Referencia mala: telefono
+  con 6.0.5, de 2017 a 13 038 ms.
+- Capturas de la misma compilacion revisadas: Biblioteca (Dias), Meses, Colecciones, Buscar y
+  Ajustes en espanol.
+- Visto en las capturas y pendiente: el carrusel de Colecciones se titula "Recuerdos" pero
+  muestra el album "Pictures"; el nombre de album "Pictures" no esta traducido; el arranque
+  conserva un hueco de 1,9 s y el diagnostico solo deja el numero en el logcat, no la pila.
+- Flujo de capturas optimizado (`ci/capturas.sh` y `.github/workflows/capturas.yml`):
+  fotos de prueba en `ci/fotos` (ya no se bajan de internet), sin esperas fijas (se espera por
+  condicion real: servicios de Android, idioma, 12 fotos en MediaStore, modo oscuro), Maestro
+  una sola vez (el modo oscuro es el input `oscuro`), tope de shell de 300 s en cada comando de
+  adb y de Maestro, adb reiniciado antes de lanzar el emulador, tope del trabajo de 60 a 30
+  minutos y reintento automatico solo si el intento murio por tiempo o por "device offline".
+  Antes: 13 min 30 s el trabajo completo (01:05:30 a 01:19:00). Sin cache del AVD.

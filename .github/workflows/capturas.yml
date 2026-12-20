@@ -1,7 +1,20 @@
 name: Galeria - capturas
 
 # Solo capturas: baja el APK x86_64 de una corrida anterior y lo abre en el
-# emulador. No compila nada, asi que tarda minutos y no gasta runners de build.
+# emulador. No compila nada. Se corre a mano (workflow_dispatch).
+#
+# Reglas de esta version (medidas, no supuestas):
+# - Cada comando de adb y de Maestro lleva tope de shell (300 s): un maestro
+#   colgado se corta ahi y no al tope del trabajo.
+# - Antes de Maestro se esperan los servicios de verdad ("adb shell service
+#   check input" y "adb shell pm path android"), no solo sys.boot_completed:
+#   ese era el origen de "Can't find service: input" en una de cada tres corridas.
+# - adb se reinicia ANTES de lanzar el emulador, no solo al final.
+# - Tope del trabajo: 30 minutos.
+# - Reintento automatico SOLO si el intento murio por tiempo o por
+#   "device offline"; nunca por un fallo de la app (seria un falso verde).
+# - Maestro corre una vez. El modo oscuro es opcional (input "oscuro").
+# - Sin cache del AVD: ahorra segundos y a veces rompe el arranque.
 
 on:
   workflow_dispatch:
@@ -9,7 +22,11 @@ on:
       run_id:
         description: "Corrida de la que se baja el APK x86_64"
         required: true
-        default: "50434128579"
+        default: "50561637754"
+      oscuro:
+        description: "Sacar tambien las capturas en modo oscuro"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,7 +35,7 @@ permissions:
 jobs:
   capturas:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
@@ -41,8 +58,43 @@ jobs:
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> $GITHUB_PATH
 
-      - name: Emulador, fotos de prueba y capturas
+      - name: Reiniciar adb antes del emulador
+        run: |
+          timeout 120 adb kill-server || true
+          timeout 120 adb start-server || true
+
+      - name: Emulador, fotos y capturas (intento 1)
+        id: intento1
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          OSCURO: ${{ inputs.oscuro }}
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          emulator-boot-timeout: 300
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash ci/capturas.sh
+
+      - name: Decidir si se reintenta
+        id: reintento
+        if: always() && steps.intento1.outcome == 'failure'
+        run: |
+          motivo=$(head -1 capturas/motivo.txt 2>/dev/null)
+          echo "motivo: $motivo"
+          if [ "$motivo" = "timeout" ] || [ "$motivo" = "offline" ]; then
+            echo "reintentar=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "reintentar=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Emulador, fotos y capturas (intento 2)
+        if: steps.reintento.outputs.reintentar == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          OSCURO: ${{ inputs.oscuro }}
         with:
           api-level: 34
           target: default
