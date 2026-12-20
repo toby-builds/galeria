@@ -114,11 +114,14 @@ appId: com.dot.gallery
 - takeScreenshot: 03-buscar
 - pressKey: Back
 - waitForAnimationToEnd
-# Visor: una foto abierta desde la biblioteca.
+# Biblioteca otra vez, antes del visor: el visor va al final del recorrido porque
+# "atras" dentro del visor deja a Maestro esperando y tumba la corrida entera.
 - tapOn:
     text: "Biblioteca"
     optional: true
 - waitForAnimationToEnd
+- takeScreenshot: 05-biblioteca-final
+# Visor: una foto abierta desde la biblioteca.
 # Dentro de la celda grande de la primera fila; el 50% cae justo en la junta entre celdas
 # y el toque no abria nada.
 - tapOn:
@@ -126,11 +129,3 @@ appId: com.dot.gallery
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 04-visor
-- pressKey: Back
-- waitForAnimationToEnd
-# Ajustes.
-- tapOn:
-    text: "Biblioteca"
-    optional: true
-- waitForAnimationToEnd
-- takeScreenshot: 05-biblioteca-final

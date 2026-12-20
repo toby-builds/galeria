@@ -20,7 +20,17 @@ mkdir -p capturas
 
 adbq() { timeout "$TOPE" adb "$@"; }
 
+# Las capturas ya tomadas se recogen aunque el intento muera despues: antes, un
+# timeout de Maestro en el ultimo paso tiraba todas las imagenes del recorrido.
+recoger_capturas() {
+  [ -f /tmp/marca-capturas ] || return 0
+  find "$PWD" "$HOME/.maestro" -name "*.png" -newer /tmp/marca-capturas 2>/dev/null | while read -r f; do
+    cp "$f" capturas/ 2>/dev/null || true
+  done
+}
+
 morir() {  # morir <motivo> <codigo>
+  recoger_capturas
   echo "$1" > capturas/motivo.txt
   echo "MOTIVO: $1"
   exit "$2"
@@ -140,9 +150,7 @@ fi
 
 # 6. Recoger SOLO las capturas de esta corrida (antes se barría todo el disco y
 #    se colaban imagenes de otros trabajos).
-find "$PWD" "$HOME/.maestro" -name "*.png" -newer /tmp/marca-capturas 2>/dev/null | while read -r f; do
-  cp "$f" capturas/ 2>/dev/null || true
-done
+recoger_capturas
 
 # Registro del recorrido: los bloqueos con su pila (GaleriaDiagnostico) y las vistas.
 adbq logcat -d -v threadtime > capturas/logcat-recorrido.txt 2>/dev/null || true
