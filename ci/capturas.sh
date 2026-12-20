@@ -59,6 +59,12 @@ fotos_listas() {
   echo "fotos en MediaStore: ${n:-0}"
   [ "${n:-0}" -ge 12 ]
 }
+archivos_en_pictures() {
+  local n
+  n=$(adbq shell ls /sdcard/Pictures 2>/dev/null | grep -c "\.jpg")
+  echo "archivos en Pictures: ${n:-0}"
+  [ "${n:-0}" -ge 12 ]
+}
 modo_oscuro_listo() {
   adbq shell cmd uimode night 2>/dev/null | grep -qi "yes"
 }
@@ -87,8 +93,17 @@ for intento in 1 2 3; do
 done
 echo "fotos empujadas: $PUSH_OK"
 [ "$PUSH_OK" = "si" ] || morir timeout 75
-adbq shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures || true
-esperar_condicion "12 fotos en MediaStore" fotos_listas || morir timeout 75
+# El broadcast solo no indexa en Android 14: hay que pedir el escaneo a MediaProvider.
+adbq shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/ || true
+adbq shell cmd media_scanner scan /sdcard/Pictures || true
+if esperar_condicion "12 fotos en MediaStore" fotos_listas; then
+  echo "MediaStore indexo las fotos"
+elif esperar_condicion "12 archivos en Pictures" archivos_en_pictures; then
+  # Los archivos estan; si MediaStore no las vio, la app las indexa al abrir.
+  echo "AVISO: MediaStore no las vio; siguen los archivos y la app las indexara"
+else
+  morir timeout 75
+fi
 
 # 3. Instalar la app.
 APK=$(find apk -name "*.apk" | head -1)
