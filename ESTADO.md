@@ -368,3 +368,53 @@ Espanol: 2 955 cadenas traducidas. 0 sin traducir en los recursos de todas las p
 El archivo `values-es-rES/help_strings.xml` del modulo de ayuda se renombro a `strings.xml`.
 
 Commit con todo: c381e41.
+
+## Traspaso 19 dic 8:51 PM
+
+### Que esta corriendo ahora
+- Corrida `ce57dde` (Galeria - compilar APK): es la primera con cache de Gradle encendido.
+  Se esperan los minutos de cada job apk (frio: arm64 29 min 20 s, x86_64 23 min 39 s).
+- Falta el numero que decide la entrega: los huecos entre cuadros de la version nueva,
+  medidos con `anr.yml` sobre el APK x86_64 de `ce57dde`.
+
+### Que numero falta y como se saca
+1. Bajar el run_id de la corrida de `ce57dde` (API de GitHub, repo `toby-builds/galeria`).
+2. `POST /repos/toby-builds/galeria/actions/workflows/anr.yml/dispatches` con
+   `{"ref":"main","inputs":{"run_id":"<run_id>"}}`.
+3. Bajar el artefacto `anr` de esa corrida y contar las lineas `bloqueo de N ms en <pantalla>`
+   del `logcat.txt`. El instrumento nuevo mide el hueco real entre cuadros (Choreographer).
+4. Criterio de entrega: en "Biblioteca Dias" el peor hueco por debajo de 500 ms y casi ninguno
+   por encima de 400. Referencia de lo malo: el telefono de Toby con la 6.0.5 dio bloqueos de
+   2 017, 3 643, 5 150, 6 801, 8 332, 9 935, 11 537 y 13 038 ms.
+
+### Donde esta cada cosa
+- Repo: `toby-builds/galeria`. Token de push en `/tmp/tok.txt` (caja workspace).
+- Flujos: `.github/workflows/compilar.yml` (solo compila y sube APK), `capturas.yml` y `anr.yml`
+  (a mano, `workflow_dispatch`, con tope de arranque del emulador de 300 s y limpieza de
+  `crashpad_handler`). Scripts: `ci/capturas.sh`, `ci/anr.sh`, flujos Maestro `ci/*.yaml`.
+- Publicacion: Worker `https://galeria-webdav.cesarronier.workers.dev/apk/<nombre>`, token de
+  Cloudflare en `/tmp/cf/tok_8_6`, cuenta `74d3a8c8ff9357aca6c0fd816b735b23`, con
+  `npx --yes wrangler@3 r2 object put galeria/apk/<nombre> --file <ruta>` y copia en `boveda-respaldo`.
+- Firma esperada del APK: SHA-256 `ded42ea79503d6662518a61ad80146d537541599ddfe2e314b10439a8c76366a`
+  (`java -jar /tmp/bt/android-14/lib/apksigner.jar verify --print-certs <apk>`).
+- APK arm64 de `c381e41` ya descargado y sin publicar: 211 173 526 bytes,
+  sha256 `4b7789f55ae3a578b8497bf8de3efd985a84c8a953c029d001b461f9543b46ad`.
+
+### Verificado
+- El lag NO es el telefono: en el emulador el cuadro tardaba 2 086 ms y 1 800 se iban en
+  `SwapBuffers` (GPU) dibujando el desenfoque. En el telefono de Toby, mismas pilas:
+  `RenderEffect.createBlendModeEffect`, `HardwareRenderer.nSyncAndDrawFrame`, `Canvas.<init>`.
+- Desenfoque apagado por defecto (`SettingsKeys.allowBlur = false`), `LocalBlurEnabled` corta el
+  efecto de raiz, sin `hazeSource` en las rejillas, cache de miniaturas en bytes, Glide al 15 %.
+- Espanol: 0 cadenas sin traducir en los recursos de todas las pantallas (2 955 nuevas).
+  Revisado en capturas: Ajustes y Limpieza se ven enteros en espanol.
+- La rejilla SI esta virtualizada (`LazyVerticalGrid` con claves en `MediaGrid.kt`).
+
+### NO verificado
+- Que el arreglo del lag funcione en el telefono de Toby. Falta el numero del punto 2.
+- Que la 6.0.6 abra sin cerrarse en un telefono real (solo emulador).
+- Compose Preview Screenshot Testing (capturas sin emulador): no empezado, va en su propia
+  compilacion. Plan: plugin `com.android.compose.screenshot`, previews de las pantallas
+  principales en `screenshotTest`, `./gradlew validateDebugScreenshotTest`.
+- El instrumento viejo del diagnostico media mal (tiempo acumulado). Los numeros de 26 y 31
+  bloqueos de las corridas viejas no son comparables con los de ahora.
