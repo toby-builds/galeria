@@ -44,49 +44,29 @@ object Diagnostico {
         if (corriendo) return
         corriendo = true
         val app = context.applicationContext
-        // Un hilo aparte mira al hilo principal cada 120 ms. Si lo encuentra trabajando mas de
-        // medio segundo, copia SU pila: ahi sale el trabajo de verdad (Compose midiendo,
-        // decodificando una miniatura, ordenando la biblioteca), no el callback que lo llamo.
-        Thread({
-            val principal = Looper.getMainLooper().thread
-            var desde = 0L
+        // Se mide lo que de verdad se siente: el hueco entre cuadro y cuadro. Un callback de
+        // Choreographer corre en el hilo principal, asi que si ese hilo se atasca el hueco sale
+        // exacto y la pila se copia desde el propio hilo, sin obligarlo a detenerse.
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            val coreo = android.view.Choreographer.getInstance()
+            var anterior = 0L
             var ultimoAviso = 0L
-            while (true) {
-                try {
-                    Thread.sleep(120)
-                    // Mirar el estado del hilo no cuesta nada; copiar su pila SI: lo obliga a
-                    // detenerse en un punto seguro y hacerlo ocho veces por segundo mete tirones
-                    // propios. Por eso la pila solo se copia cuando ya lleva medio segundo
-                    // ocupado y toca anotar. Un hilo esperando en la cola esta en WAITING, asi
-                    // que RUNNABLE basta como senal de que hay trabajo encima.
-                    if (principal.state != Thread.State.RUNNABLE) {
-                        desde = 0L
-                        continue
-                    }
-                    if (desde == 0L) desde = System.currentTimeMillis()
-                    val tardanza = System.currentTimeMillis() - desde
-                    val ahora = System.currentTimeMillis()
-                    if (tardanza >= UMBRAL_MS && ahora - ultimoAviso > 1500) {
-                        val pila = principal.stackTrace
-                        if (!estaDormido(pila)) {
+            val callback = object : android.view.Choreographer.FrameCallback {
+                override fun doFrame(frameTimeNanos: Long) {
+                    if (anterior != 0L) {
+                        val hueco = (frameTimeNanos - anterior) / 1_000_000
+                        val ahora = System.currentTimeMillis()
+                        if (hueco >= UMBRAL_MS && ahora - ultimoAviso > 1500) {
                             ultimoAviso = ahora
-                            anotar(app, tardanza, pila)
+                            anotar(app, hueco, Thread.currentThread().stackTrace)
                         }
                     }
-                } catch (e: Throwable) {
-                    android.util.Log.w("GaleriaDiagnostico", "vigilante", e)
+                    anterior = frameTimeNanos
+                    coreo.postFrameCallback(this)
                 }
             }
-        }, "vigilante-principal").apply { isDaemon = true }.start()
-    }
-
-    /** Dormido en la cola de mensajes: el hilo principal no esta trabajando. */
-    private fun estaDormido(pila: Array<StackTraceElement>): Boolean {
-        if (pila.isEmpty()) return true
-        val arriba = pila.take(3).joinToString(" ") { "${it.className}.${it.methodName}" }
-        return arriba.contains("MessageQueue.nativePollOnce") ||
-            arriba.contains("MessageQueue.next") ||
-            arriba.contains("Looper.loop")
+            coreo.postFrameCallback(callback)
+        }
     }
 
     private fun anotar(context: Context, tardanza: Long, traza: Array<StackTraceElement>) {

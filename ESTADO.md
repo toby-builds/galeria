@@ -344,3 +344,27 @@ Colecciones, Meses y Anos, Recuerdos y buscador.
 - Capturas de esta compilacion revisadas: Biblioteca (Dias), Meses y Anios cargan sin huecos y sin cierres.
 - Pendiente: medicion de bloqueos de hilo principal (corrida anr 50551198200) contra la linea base
   de la version anterior: 26 bloqueos, 17 363 ms, peor 2022 ms.
+
+### 19:13 - Lag: causa encontrada y espanol completo
+Causa del lag, medida y no supuesta: el desenfoque de fondo (Haze) de las barras y la
+captura de la rejilla en cada cuadro. En el emulador el propio sistema lo dice:
+`Davey! duration=2086ms` con 1,8 s dentro de `SwapBuffers` (GPU dibujando el efecto).
+En el telefono de Toby salen `RenderEffect.createBlendModeEffect`, `HardwareRenderer.nSyncAndDrawFrame`,
+`Canvas.<init>` y `RecordingCanvas.recycle` en cada cuadro. Venia encendido de fabrica
+(`SettingsKeys.allowBlur` por defecto true en Android 12+).
+
+Medicion 6.0.5 en el emulador (misma prueba): 31 bloqueos, 29 031 ms, peor 2 126 ms.
+Linea base 6.0.4: 26 bloqueos, 17 363 ms, peor 2 022 ms.
+
+Cambios (commit afd7036):
+- `allowBlur` por defecto false; `LocalBlurEnabled` corta el efecto de raiz cuando esta apagado.
+- Fuera `hazeSource` de las rejillas (Dias y mosaico, en TimelineMediaContent y MediaScreen).
+- Cache de miniaturas medida en bytes (1/8 del heap, 24-64 MB) y maximo 4 decodificaciones a la vez.
+- Cache de Glide del 30 % al 15 %.
+- El vigilante del diagnostico ya no copia la pila del hilo principal cada 120 ms.
+
+Espanol: 2 955 cadenas traducidas. 0 sin traducir en los recursos de todas las pantallas
+(editor 918, ayuda 1 561, carpeta privada 157, visor 180, duplicados y ajustes 139).
+El archivo `values-es-rES/help_strings.xml` del modulo de ayuda se renombro a `strings.xml`.
+
+Commit con todo: c381e41.
