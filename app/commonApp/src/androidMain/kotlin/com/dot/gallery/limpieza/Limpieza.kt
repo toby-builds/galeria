@@ -44,6 +44,7 @@ object LimpiezaPrefs {
     private const val ULTIMA_CUENTA = "ultima_cuenta"
     private const val ULTIMOS_BYTES = "ultimos_bytes"
     private const val ULTIMO_MOTIVO = "ultimo_motivo"
+    private const val INCLUIR_VIDEOS = "incluir_videos"
 
     fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -66,6 +67,14 @@ object LimpiezaPrefs {
 
     fun edad(context: Context, dias: Int) {
         prefs(context).edit().putInt(EDAD, dias.coerceIn(1, 3650)).apply()
+    }
+
+    /** Incluir videos en la limpieza. Apagado por defecto: borrar grabaciones sin querer
+     *  es peor que no limpiarlas. */
+    fun incluirVideos(context: Context): Boolean = prefs(context).getBoolean(INCLUIR_VIDEOS, false)
+
+    fun incluirVideos(context: Context, valor: Boolean) {
+        prefs(context).edit().putBoolean(INCLUIR_VIDEOS, valor).apply()
     }
 
     fun carpetas(context: Context): Set<String> =
@@ -104,6 +113,7 @@ data class EnPapelera(
     val fechaBorrado: Long,
     val bytes: Long,
     val archivo: File,
+    val esVideo: Boolean = false,
 )
 
 /**
@@ -114,8 +124,30 @@ object PapeleraLimpieza {
 
     private const val DIAS = 30
 
-    private fun carpeta(context: Context): File =
-        File(context.filesDir, "limpieza/papelera").apply { mkdirs() }
+    /**
+     * La papelera vive fuera de la app siempre que se pueda: en una carpeta oculta del
+     * almacenamiento compartido (Pictures/.galeria-papelera). Asi lo que se mueve ahi NO se
+     * pierde si se desinstala la app. Si el telefono no dio el permiso de "acceso a todos los
+     * archivos", se cae a la carpeta privada de la app y la pantalla lo dice.
+     */
+    fun carpeta(context: Context): File {
+        val externa = try {
+            if (Build.VERSION.SDK_INT >= 30 && android.os.Environment.isExternalStorageManager()) {
+                File(
+                    android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES),
+                    ".galeria-papelera",
+                )
+            } else null
+        } catch (e: Throwable) {
+            null
+        }
+        val elegida = externa?.takeIf { it.exists() || it.mkdirs() }
+        return (elegida ?: File(context.filesDir, "limpieza/papelera")).apply { mkdirs() }
+    }
+
+    /** Si la papelera esta fuera de la app (sobrevive a desinstalarla). */
+    fun fueraDeLaApp(context: Context): Boolean =
+        runCatching { carpeta(context).absolutePath.contains(".galeria-papelera") }.getOrDefault(false)
 
     private fun indice(context: Context): File = File(carpeta(context), "indice.txt")
 
@@ -136,6 +168,8 @@ object PapeleraLimpieza {
                 fechaBorrado = partes[5].toLongOrNull() ?: 0L,
                 bytes = partes[6].toLongOrNull() ?: 0L,
                 archivo = archivo,
+                // Las entradas viejas del indice no traen el campo: son fotos.
+                esVideo = partes.getOrNull(8)?.toBoolean() ?: false,
             )
         }.sortedByDescending { it.fechaBorrado }
     }
@@ -152,6 +186,7 @@ object PapeleraLimpieza {
         fechaOriginal: Long,
         bytes: Long,
         uri: Uri,
+        esVideo: Boolean = false,
     ): EnPapelera? {
         return try {
             val destino = File(carpeta(context), "${System.currentTimeMillis()}_${id}_$nombre")
@@ -167,6 +202,7 @@ object PapeleraLimpieza {
                 fechaBorrado = System.currentTimeMillis(),
                 bytes = if (bytes > 0) bytes else destino.length(),
                 archivo = destino,
+                esVideo = esVideo,
             )
             indice(context).appendText(
                 listOf(
@@ -178,6 +214,7 @@ object PapeleraLimpieza {
                     entrada.fechaBorrado.toString(),
                     entrada.bytes.toString(),
                     destino.name,
+                    entrada.esVideo.toString(),
                 ).joinToString("\t") + "\n"
             )
             entrada
@@ -198,9 +235,12 @@ object PapeleraLimpieza {
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 }
             }
-            val uri = context.contentResolver.insert(
-                MediaStore.Images.Media.EXTERNAL_CONTENT_URI, valores
-            ) ?: return false
+            val coleccion = if (entrada.esVideo) {
+                MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+            } else {
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+            }
+            val uri = context.contentResolver.insert(coleccion, valores) ?: return false
             context.contentResolver.openOutputStream(uri)?.use { salida ->
                 entrada.archivo.inputStream().use { it.copyTo(salida) }
             }
@@ -267,7 +307,7 @@ object MotorLimpieza {
             AvisoGaleria.avisar(
                 context,
                 "Limpieza hecha",
-                "${resultado.cuenta} fotos a la papelera (${megas(resultado.bytes)}). " +
+                "${resultado.cuenta} elementos a la papelera (${megas(resultado.bytes)}). " +
                     "Tienes 30 dias para recuperarlas.",
                 id = 11,
             )
@@ -298,85 +338,98 @@ object MotorLimpieza {
         )
         var cuenta = 0
         var bytes = 0L
+
+        // Fotos siempre; videos solo si el interruptor "Incluir videos" esta encendido.
+        val colecciones = buildList {
+            add(MediaStore.Images.Media.EXTERNAL_CONTENT_URI to false)
+            if (LimpiezaPrefs.incluirVideos(context)) {
+                add(MediaStore.Video.Media.EXTERNAL_CONTENT_URI to true)
+            }
+        }
+
         try {
-            val columnas = arrayListOf(
-                MediaStore.MediaColumns._ID,
-                MediaStore.MediaColumns.DISPLAY_NAME,
-                MediaStore.MediaColumns.RELATIVE_PATH,
-                MediaStore.MediaColumns.MIME_TYPE,
-                MediaStore.MediaColumns.DATE_ADDED,
-                MediaStore.MediaColumns.SIZE,
-            )
-            val seleccion = StringBuilder()
-            val argumentos = mutableListOf<String>()
-            seleccion.append(
-                MediaStore.MediaColumns.RELATIVE_PATH + " IN (" +
-                    carpetas.joinToString(",") { "?" } + ")"
-            )
-            argumentos.addAll(carpetas)
-            if (Build.VERSION.SDK_INT >= 29) {
-                seleccion.append(" AND " + MediaStore.MediaColumns.IS_PENDING + " = 0")
-            }
-            if (Build.VERSION.SDK_INT >= 30) {
-                seleccion.append(" AND " + MediaStore.MediaColumns.IS_TRASHED + " = 0")
-                seleccion.append(" AND " + MediaStore.MediaColumns.IS_FAVORITE + " = 0")
-            }
-            seleccion.append(" AND " + MediaStore.MediaColumns.DATE_ADDED + " < ?")
-            argumentos.add(limite.toString())
-
-            val candidatos = mutableListOf<Array<String>>()
-            context.contentResolver.query(
-                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                columnas.toTypedArray(),
-                seleccion.toString(),
-                argumentos.toTypedArray(),
-                MediaStore.MediaColumns.DATE_ADDED + " ASC",
-            )?.use { cursor ->
-                val iId = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
-                val iNombre = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
-                val iRuta = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.RELATIVE_PATH)
-                val iMime = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.MIME_TYPE)
-                val iFecha = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_ADDED)
-                val iTam = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE)
-                while (cursor.moveToNext() && candidatos.size < MAXIMO_POR_CORRIDA) {
-                    candidatos.add(
-                        arrayOf(
-                            cursor.getLong(iId).toString(),
-                            cursor.getString(iNombre) ?: "foto",
-                            cursor.getString(iRuta) ?: "",
-                            cursor.getString(iMime) ?: "image/jpeg",
-                            cursor.getLong(iFecha).toString(),
-                            cursor.getLong(iTam).toString(),
-                        )
-                    )
-                }
-            }
-
-            candidatos.forEach { fila ->
-                val id = fila[0].toLong()
-                val uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
-                val entrada = PapeleraLimpieza.guardar(
-                    context = context,
-                    id = id,
-                    nombre = fila[1],
-                    rutaOriginal = fila[2],
-                    mime = fila[3],
-                    fechaOriginal = fila[4].toLong(),
-                    bytes = fila[5].toLong(),
-                    uri = uri,
+            for ((coleccion, esVideo) in colecciones) {
+                if (cuenta >= MAXIMO_POR_CORRIDA) break
+                val columnas = arrayListOf(
+                    MediaStore.MediaColumns._ID,
+                    MediaStore.MediaColumns.DISPLAY_NAME,
+                    MediaStore.MediaColumns.RELATIVE_PATH,
+                    MediaStore.MediaColumns.MIME_TYPE,
+                    MediaStore.MediaColumns.DATE_ADDED,
+                    MediaStore.MediaColumns.SIZE,
                 )
-                if (entrada == null) return@forEach
-                val borradas = try {
-                    context.contentResolver.delete(uri, null, null)
-                } catch (e: Throwable) {
-                    android.util.Log.w("Limpieza", "no se pudo borrar la original", e)
-                    0
+                val seleccion = StringBuilder()
+                val argumentos = mutableListOf<String>()
+                seleccion.append(
+                    MediaStore.MediaColumns.RELATIVE_PATH + " IN (" +
+                        carpetas.joinToString(",") { "?" } + ")"
+                )
+                argumentos.addAll(carpetas)
+                if (Build.VERSION.SDK_INT >= 29) {
+                    seleccion.append(" AND " + MediaStore.MediaColumns.IS_PENDING + " = 0")
                 }
-                if (borradas > 0) {
-                    cuenta++
-                    bytes += entrada.bytes
-                } else {
-                    PapeleraLimpieza.borrarDefinitivo(context, entrada)
+                if (Build.VERSION.SDK_INT >= 30) {
+                    seleccion.append(" AND " + MediaStore.MediaColumns.IS_TRASHED + " = 0")
+                    seleccion.append(" AND " + MediaStore.MediaColumns.IS_FAVORITE + " = 0")
+                }
+                seleccion.append(" AND " + MediaStore.MediaColumns.DATE_ADDED + " < ?")
+                argumentos.add(limite.toString())
+
+                val candidatos = mutableListOf<Array<String>>()
+                context.contentResolver.query(
+                    coleccion,
+                    columnas.toTypedArray(),
+                    seleccion.toString(),
+                    argumentos.toTypedArray(),
+                    MediaStore.MediaColumns.DATE_ADDED + " ASC",
+                )?.use { cursor ->
+                    val iId = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
+                    val iNombre = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
+                    val iRuta = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.RELATIVE_PATH)
+                    val iMime = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.MIME_TYPE)
+                    val iFecha = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_ADDED)
+                    val iTam = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE)
+                    while (cursor.moveToNext() && candidatos.size + cuenta < MAXIMO_POR_CORRIDA) {
+                        candidatos.add(
+                            arrayOf(
+                                cursor.getLong(iId).toString(),
+                                cursor.getString(iNombre) ?: if (esVideo) "video" else "foto",
+                                cursor.getString(iRuta) ?: "",
+                                cursor.getString(iMime) ?: if (esVideo) "video/mp4" else "image/jpeg",
+                                cursor.getLong(iFecha).toString(),
+                                cursor.getLong(iTam).toString(),
+                            )
+                        )
+                    }
+                }
+
+                candidatos.forEach { fila ->
+                    val id = fila[0].toLong()
+                    val uri = ContentUris.withAppendedId(coleccion, id)
+                    val entrada = PapeleraLimpieza.guardar(
+                        context = context,
+                        id = id,
+                        nombre = fila[1],
+                        rutaOriginal = fila[2],
+                        mime = fila[3],
+                        fechaOriginal = fila[4].toLong(),
+                        bytes = fila[5].toLong(),
+                        uri = uri,
+                        esVideo = esVideo,
+                    )
+                    if (entrada == null) return@forEach
+                    val borradas = try {
+                        context.contentResolver.delete(uri, null, null)
+                    } catch (e: Throwable) {
+                        android.util.Log.w("Limpieza", "no se pudo borrar el original", e)
+                        0
+                    }
+                    if (borradas > 0) {
+                        cuenta++
+                        bytes += entrada.bytes
+                    } else {
+                        PapeleraLimpieza.borrarDefinitivo(context, entrada)
+                    }
                 }
             }
         } catch (e: Throwable) {

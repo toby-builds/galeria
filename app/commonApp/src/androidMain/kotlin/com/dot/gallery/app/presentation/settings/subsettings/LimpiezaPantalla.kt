@@ -8,8 +8,11 @@ package com.dot.gallery.app.presentation.settings.subsettings
 
 import android.content.Context
 import android.content.Intent
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,17 +22,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -68,6 +74,8 @@ fun LimpiezaPantalla() {
     val scope = rememberCoroutineScope()
 
     var activa by remember { mutableStateOf(LimpiezaPrefs.activa(contexto)) }
+    var incluirVideos by remember { mutableStateOf(LimpiezaPrefs.incluirVideos(contexto)) }
+    var avisoCarpeta by remember { mutableStateOf<String?>(null) }
     var intervalo by remember { mutableStateOf(LimpiezaPrefs.intervaloHoras(contexto)) }
     var edad by remember { mutableStateOf(LimpiezaPrefs.edadDias(contexto)) }
     var carpetas by remember { mutableStateOf(LimpiezaPrefs.carpetas(contexto)) }
@@ -78,6 +86,24 @@ fun LimpiezaPantalla() {
     var ultimoMotivo by remember { mutableStateOf(LimpiezaPrefs.ultimoMotivo(contexto)) }
     var permiso by remember { mutableStateOf(MotorLimpieza.puedeModificar(contexto)) }
     var corriendo by remember { mutableStateOf(false) }
+
+    // Explorador de carpetas del sistema: lo que se elige se guarda como ruta relativa,
+    // que es lo que usa el motor ("DCIM/Camera/").
+    val selector = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val elegida = rutaDeCarpetaElegida(uri)
+        when {
+            elegida == null -> avisoCarpeta = "No pude leer esa carpeta. Prueba con otra."
+            elegida.second == false -> avisoCarpeta =
+                "Esa carpeta está en la tarjeta SD. La limpieza solo mira el almacenamiento del teléfono, así que no la puedo usar."
+            else -> {
+                val ruta = elegida.first
+                carpetas = carpetas + ruta
+                LimpiezaPrefs.carpetas(contexto, carpetas)
+                avisoCarpeta = null
+            }
+        }
+    }
 
     fun refrescar() {
         papelera = PapeleraLimpieza.listar(contexto)
@@ -132,6 +158,33 @@ fun LimpiezaPantalla() {
                             },
                         )
                     }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Incluir vídeos", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "Además de las fotos, mueve a la papelera las grabaciones y los vídeos viejos de las carpetas elegidas. Apagado por defecto.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(
+                            checked = incluirVideos,
+                            onCheckedChange = { valor ->
+                                incluirVideos = valor
+                                LimpiezaPrefs.incluirVideos(contexto, valor)
+                            },
+                        )
+                    }
+                    Text(
+                        if (activa) "Limpieza automática: encendida" else "Limpieza automática: apagada",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
                 }
             }
 
@@ -205,24 +258,56 @@ fun LimpiezaPantalla() {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     ChipsCarpetas(
-                        opciones = disponibles,
+                        opciones = (disponibles + carpetas.toList()).distinct().sorted(),
                         elegidas = carpetas,
                         onAlternar = { ruta ->
                             carpetas = if (ruta in carpetas) carpetas - ruta else carpetas + ruta
                             LimpiezaPrefs.carpetas(contexto, carpetas)
                         },
                     )
+                    OutlinedButton(
+                        onClick = { selector.launch(null) },
+                        modifier = Modifier.padding(top = 10.dp),
+                    ) { Text("Elegir otra carpeta…") }
+                    avisoCarpeta?.let { aviso ->
+                        Text(
+                            aviso,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
+                    }
                 }
             }
 
             item {
                 Tarjeta {
                     Text("Papelera de la limpieza", style = MaterialTheme.typography.titleMedium)
+                    val fotosEnPapelera = papelera.count { !it.esVideo }
+                    val videosEnPapelera = papelera.count { it.esVideo }
+                    val cuentaTexto = buildString {
+                        append("$fotosEnPapelera ")
+                        append(if (fotosEnPapelera == 1) "foto" else "fotos")
+                        if (videosEnPapelera > 0) {
+                            append(" y $videosEnPapelera ")
+                            append(if (videosEnPapelera == 1) "vídeo" else "vídeos")
+                        }
+                    }
                     Text(
-                        "${papelera.size} fotos · ${MotorLimpieza.megas(papelera.sumOf { it.bytes })} · " +
+                        "$cuentaTexto · ${MotorLimpieza.megas(papelera.sumOf { it.bytes })} · " +
                             "se borran solas a los 30 días",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        if (PapeleraLimpieza.fueraDeLaApp(contexto)) {
+                            "Está en la carpeta .galeria-papelera del teléfono, fuera de la app: no se pierde si desinstalas Galería."
+                        } else {
+                            "Está dentro de la app: si desinstalas Galería antes de los 30 días, se pierde. Dale a Galería el permiso de acceso a todos los archivos y pasará a guardarse fuera de la app."
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
                     )
                     if (papelera.isNotEmpty()) {
                         TextButton(
@@ -260,7 +345,7 @@ fun LimpiezaPantalla() {
                 Tarjeta {
                     Text("Última corrida", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "${MotorLimpieza.fecha(ultima)} · $ultimaCuenta fotos · $ultimoMotivo",
+                        fraseUltimaCorrida(ultima, ultimaCuenta, ultimoMotivo, LimpiezaPrefs.edadDias(contexto)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -369,31 +454,91 @@ private fun ChipsCarpetas(
                             overflow = TextOverflow.Ellipsis,
                         )
                     },
+                    trailingIcon = if (ruta in elegidas) {
+                        {
+                            Icon(
+                                Icons.Filled.Close,
+                                contentDescription = "Quitar ${nombreBonito(ruta)}",
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    } else null,
                 )
             }
         }
     }
 }
 
-/** Las carpetas que tienen fotos en este telefono, con su nombre corto. */
-private fun carpetasDelTelefono(contexto: Context): List<String> {
-    val rutas = linkedSetOf<String>()
-    try {
-        contexto.contentResolver.query(
-            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-            arrayOf(MediaStore.MediaColumns.RELATIVE_PATH),
-            null,
-            null,
-            null,
-        )?.use { cursor ->
-            val indice = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.RELATIVE_PATH)
-            while (cursor.moveToNext()) {
-                val ruta = cursor.getString(indice)
-                if (!ruta.isNullOrBlank()) rutas.add(ruta)
+/**
+ * Traduce la carpeta que el usuario elige en el explorador a la ruta relativa que usa el
+ * motor. Devuelve null si no se puede leer, y el segundo valor dice si esta en el
+ * almacenamiento del telefono (true) o en una tarjeta SD (false).
+ */
+private fun rutaDeCarpetaElegida(uri: android.net.Uri): Pair<String, Boolean>? = runCatching {
+    val documento = DocumentsContract.getTreeDocumentId(uri)
+    val volumen = documento.substringBefore(':', "")
+    val ruta = documento.substringAfter(':', "").trim('/')
+    if (ruta.isEmpty()) return@runCatching null
+    // "primary" es la memoria del telefono; cualquier otra cosa es una SD o una unidad USB.
+    val enElTelefono = volumen.isEmpty() || volumen.equals("primary", ignoreCase = true)
+    ("$ruta/" to enElTelefono)
+}.getOrNull()
+
+/** La ultima corrida explicada en una frase, en vez de enseñar el codigo interno. */
+private fun fraseUltimaCorrida(ultima: Long, cuenta: Int, motivo: String, edadDias: Int): String {
+    if (ultima <= 0L) {
+        return if (motivo.isBlank()) {
+            "Todavía no ha corrido."
+        } else {
+            when (motivo) {
+                "apagada" -> "No ha corrido: la limpieza automática está apagada. Enciéndela arriba."
+                "sin carpetas" -> "No ha corrido: no hay ninguna carpeta elegida."
+                "falta permiso" -> "No ha corrido: falta el permiso para modificar fotos."
+                else -> "Todavía no ha corrido."
             }
         }
-    } catch (e: Throwable) {
-        android.util.Log.w("Limpieza", "no se pudieron leer las carpetas", e)
+    }
+    val cuando = MotorLimpieza.fecha(ultima)
+    return when (motivo) {
+        "apagada" -> "No corrió el $cuando: la limpieza automática está apagada. Enciéndela arriba."
+        "sin carpetas" -> "No corrió el $cuando: no había ninguna carpeta elegida."
+        "falta permiso" -> "No corrió el $cuando: faltaba el permiso para modificar fotos."
+        "nada que limpiar" -> "Corrió el $cuando y no movió nada: no había nada con más de $edadDias días."
+        "error" -> "Corrió el $cuando y no se pudo completar. Vuelve a intentarlo."
+        else -> if (cuenta == 0) {
+            "Corrió el $cuando y no movió nada."
+        } else {
+            "Corrió el $cuando y movió $cuenta ${if (cuenta == 1) "elemento" else "elementos"} a la papelera."
+        }
+    }
+}
+
+/** Las carpetas que tienen fotos o vídeos en este telefono, con su nombre corto. */
+private fun carpetasDelTelefono(contexto: Context): List<String> {
+    val rutas = linkedSetOf<String>()
+    // Fotos y videos: si solo se miraran las fotos, una carpeta que solo tiene
+    // grabaciones de pantalla no aparecería nunca en la lista.
+    listOf(
+        MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+        MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+    ).forEach { coleccion ->
+        try {
+            contexto.contentResolver.query(
+                coleccion,
+                arrayOf(MediaStore.MediaColumns.RELATIVE_PATH),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                val indice = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.RELATIVE_PATH)
+                while (cursor.moveToNext()) {
+                    val ruta = cursor.getString(indice)
+                    if (!ruta.isNullOrBlank()) rutas.add(ruta)
+                }
+            }
+        } catch (e: Throwable) {
+            android.util.Log.w("Limpieza", "no se pudieron leer las carpetas", e)
+        }
     }
     return rutas.sorted()
 }

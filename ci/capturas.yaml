@@ -149,6 +149,14 @@ appId: com.dot.gallery
     direction: DOWN
     optional: true
 - takeScreenshot: 06b-limpieza-carpetas
+# El selector de carpetas del sistema, abierto desde "Elegir otra carpeta…".
+- tapOn:
+    text: "Elegir otra carpeta…"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 06c-selector
+- pressKey: Back
+- waitForAnimationToEnd
 - pressKey: Back
 - waitForAnimationToEnd
 - pressKey: Back
