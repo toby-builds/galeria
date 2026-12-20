@@ -1,0 +1,70 @@
+name: Galeria - vistazo con capturas de adb
+
+# Camino corto para mirar la app: instala el APK, la abre y saca capturas con adb.
+# Sin Maestro y sin esperar a MediaStore. Para la revision rapida de cada vuelta.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Corrida de la que se baja el APK x86_64"
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  vistazo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: APK para el emulador
+        uses: actions/download-artifact@v6
+        with:
+          name: apk-galeria-X86_64
+          path: apk
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Reiniciar adb antes del emulador
+        run: |
+          timeout 120 adb kill-server || true
+          timeout 120 adb start-server || true
+
+      - name: Emulador, instalacion y capturas
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          emulator-boot-timeout: 300
+          emulator-build: 16970787
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -partition-size 6144
+          script: bash ci/vistazo.sh
+
+      - name: Matar los procesos que cuelgan
+        if: always()
+        run: |
+          pkill -f crashpad_handler || true
+          pkill -f qemu-system || true
+          adb kill-server || true
+
+      - name: Guardar capturas
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: vistazo
+          path: capturas/
+          if-no-files-found: warn
+          retention-days: 14
