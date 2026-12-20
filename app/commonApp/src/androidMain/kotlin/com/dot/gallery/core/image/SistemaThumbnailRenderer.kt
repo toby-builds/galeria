@@ -30,6 +30,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import com.dot.gallery.core.presentation.components.MediaImageRenderer
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class SistemaThumbnailRenderer(
     private val context: Context,
@@ -49,6 +51,8 @@ class SistemaThumbnailRenderer(
         return (max / 8).coerceIn(24L * 1024 * 1024, 96L * 1024 * 1024).toInt()
     }
 
+    private fun obtenerClaveCache(clave: String, lado: Int): String = "$clave#$lado"
+
     @Composable
     override fun RenderImage(
         modifier: Modifier,
@@ -63,15 +67,17 @@ class SistemaThumbnailRenderer(
             return
         }
         var ladoPx by remember(clave) { mutableStateOf(0) }
-        var imagen by remember(clave) { mutableStateOf(cache.get(clave)?.asImageBitmap()) }
-        var sinMiniatura by remember(clave) { mutableStateOf(false) }
+        val lado = if (ladoPx > LADO_VISOR) ThumbnailStore.TAMANO_VISOR else ThumbnailStore.TAMANO_REJILLA
+        val cacheKey = remember(clave, lado) { obtenerClaveCache(clave, lado) }
+
+        var imagen by remember(cacheKey) { mutableStateOf(cache.get(cacheKey)?.asImageBitmap()) }
+        var sinMiniatura by remember(cacheKey) { mutableStateOf(false) }
 
         // Un solo nodo de layout: el tamaño de la celda se aprende al medirla, sin subcomposicion
         // por celda (el BoxWithConstraints de antes costaba una composicion entera por miniatura).
         Box(
             modifier = modifier.onSizeChanged { ladoPx = maxOf(it.width, it.height) },
         ) {
-            val lado = if (ladoPx > LADO_VISOR) ThumbnailStore.TAMANO_VISOR else ThumbnailStore.TAMANO_REJILLA
             val actual = imagen
             when {
                 sinMiniatura -> RespaldoPropio.RenderImage(
@@ -92,17 +98,20 @@ class SistemaThumbnailRenderer(
                 )
             }
             if (!sinMiniatura && actual == null && ladoPx > 0) {
-                LaunchedEffect(clave, lado) {
-                    // Un solo reintento corto: antes eran cuatro esperas encadenadas por celda y
-                    // con cientos de celdas eso saturaba al proveedor y dejaba la rejilla a medias.
-                    var bitmap = ThumbnailStore.leer(context, clave, lado)
-                    if (bitmap == null) bitmap = ThumbnailStore.generar(context, clave, lado)
-                    if (bitmap == null) {
-                        kotlinx.coroutines.delay(400)
-                        bitmap = ThumbnailStore.generar(context, clave, lado)
+                LaunchedEffect(cacheKey) {
+                    val bitmap = withContext(Dispatchers.IO) {
+                        // Un solo reintento corto: antes eran cuatro esperas encadenadas por celda y
+                        // con cientos de celdas eso saturaba al proveedor y dejaba la rejilla a medias.
+                        var b = ThumbnailStore.leer(context, clave, lado)
+                        if (b == null) b = ThumbnailStore.generar(context, clave, lado)
+                        if (b == null) {
+                            kotlinx.coroutines.delay(400)
+                            b = ThumbnailStore.generar(context, clave, lado)
+                        }
+                        b
                     }
                     if (bitmap != null) {
-                        cache.put(clave, bitmap)
+                        cache.put(cacheKey, bitmap)
                         imagen = bitmap.asImageBitmap()
                     } else {
                         sinMiniatura = true
