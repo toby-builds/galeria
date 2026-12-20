@@ -532,3 +532,32 @@ Commit con todo: c381e41.
   seguidas ("MediaStore no las vio", "la app ve fotos: 0"); la cuarta salio en verde. Ojo: el
   recorrido parte "Pictures/WhatsApp Images" en dos carpetas por el espacio, asi que el emulador
   nunca tuvo esa carpeta.
+
+## 2026-12-20 18:35 — orden nueva de Toby: miniaturas propias y la IA de noche
+
+Toby mando un video (18:12) en el que entra a Colecciones, vuelve a Dias y la app se traba hasta
+el "Galeria no responde", y compara con Ente, que con 600 fotos va fluida. Su orden: partir de lo
+que hace Ente, no perder nada de la IA y mandar la indexacion a la madrugada.
+
+Rama `arreglo-miniaturas-noche` (no se toca `main`):
+
+- `core/image/ThumbnailStore.kt` (nuevo): la miniatura se genera UNA vez y queda en el almacen
+  privado de la app (`filesDir/miniaturas/<lado>/<sha1>.jpg`), en dos tamaños: 320 px para la
+  rejilla y 1280 px para la vista previa del visor. Leer y generar van en `Dispatchers.IO`, cuatro
+  a la vez. `preparar()` recorre lo que falta y publica el progreso; lo ya generado no se repite.
+- `SistemaThumbnailRenderer`: lee del almacen, un solo reintento (antes cuatro esperas encadenadas
+  por celda) y sin `BoxWithConstraints` por celda: un solo nodo de layout con `onSizeChanged`.
+- `SmartScanWorker`: la indexacion automatica no arranca con la app abierta (`AppAbierta`) ni
+  fuera de la ventana nocturna; devuelve `Retry` y la proxima noche sigue donde quedo, porque las
+  etapas ya hechas quedan guardadas en la base.
+- `Settings.SmartFeatures.nightWindow` / `setNightWindow` (core/ui): ventana en horas, 2 a 5 por
+  defecto, ajustable.
+- Ajustes > Busqueda inteligente: tarjeta "Ventana nocturna" con las dos horas (cada toque suma
+  una hora) y el texto de que nunca corre con la app abierta.
+- Biblioteca: aviso "Preparando miniaturas N de M" encima de la rejilla mientras corre la primera
+  pasada (arranca 3 s despues de dibujar).
+- `ci/anr.yaml`: se agrego el gesto del video (Colecciones y vuelta a Dias, cuatro veces) para
+  medir el hueco de esa vuelta con el mismo instrumento.
+
+Pendiente en esta rama: la pestana sigue reconstruyendose al volver (el NavHost descompone la
+pantalla); lo que cambia es que ahora vuelve del disco en vez de pedirle todo al sistema. Medir.

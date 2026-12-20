@@ -452,6 +452,28 @@ object Settings {
             context.activeDataStore.edit { it[SCAN_ONLY_WHILE_CHARGING] = enabled }
         }
 
+        private val NIGHT_WINDOW_START = intPreferencesKey("smart_features_night_start")
+        private val NIGHT_WINDOW_END = intPreferencesKey("smart_features_night_end")
+
+        /**
+         * Ventana nocturna del escaneo automatico, en horas del dia (0-23). Por defecto de 2 a 5
+         * de la madrugada: la indexacion se hace con el telefono quieto, no en horario de uso
+         * (orden de Toby, 20 dic 2026).
+         */
+        fun nightWindow(context: Context): Flow<Pair<Int, Int>> =
+            context.activeDataStore.data.map { prefs ->
+                val desde = (prefs[NIGHT_WINDOW_START] ?: 2).coerceIn(0, 23)
+                val hasta = (prefs[NIGHT_WINDOW_END] ?: 5).coerceIn(0, 23)
+                desde to hasta
+            }
+
+        suspend fun setNightWindow(context: Context, startHour: Int, endHour: Int) {
+            context.activeDataStore.edit {
+                it[NIGHT_WINDOW_START] = startHour.coerceIn(0, 23)
+                it[NIGHT_WINDOW_END] = endHour.coerceIn(0, 23)
+            }
+        }
+
         private val MODELS_WIFI_ONLY = booleanPreferencesKey("smart_features_models_wifi_only")
 
         /**

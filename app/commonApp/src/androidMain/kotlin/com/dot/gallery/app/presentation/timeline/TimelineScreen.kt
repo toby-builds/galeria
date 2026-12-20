@@ -20,6 +20,8 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -105,7 +107,14 @@ fun TimelineScreen(
 
     // La especificacion de diseno (docs/diseno-gemini.md, 1.1) no pone tarjetas encima de
     // la rejilla: la biblioteca empieza en el primer dia. Los recuerdos viven en Colecciones.
-    val aboveGridContent: @Composable (() -> Unit)? = null
+    // Lo unico que va arriba es el aviso de la primera pasada de miniaturas.
+    val progresoMiniaturas by com.dot.gallery.core.image.ThumbnailStore.progreso
+        .collectAsStateWithLifecycle(initialValue = null)
+    val aboveGridContent: @Composable (() -> Unit)? = progresoMiniaturas?.let { progreso ->
+        {
+            BannerMiniaturas(hechas = progreso.hechas, total = progreso.total)
+        }
+    }
 
     val refreshScope = rememberCoroutineScope()
     // Vista de la biblioteca: dias, meses o anos (docs/medidas-apple-fotos.md, 5).
@@ -113,6 +122,19 @@ fun TimelineScreen(
     var porAnio by com.dot.gallery.core.Settings.Misc.rememberTimelineGroupByYear()
     val lastCellIndex = rememberGridSize()
     val lastMosaicCellIndex = rememberMosaicGridSize()
+
+    // Primera pasada de miniaturas: se generan una vez y quedan en el almacen de la app, asi la
+    // rejilla no le pide nada al sistema cada vez que se entra. Arranca unos segundos despues de
+    // que la biblioteca se dibuja, para no competir con el primer dibujo.
+    androidx.compose.runtime.LaunchedEffect(mediaState.value.media.size) {
+        val medios = mediaState.value.media
+        if (medios.isEmpty()) return@LaunchedEffect
+        kotlinx.coroutines.delay(3000)
+        com.dot.gallery.core.image.ThumbnailStore.preparar(
+            context = context,
+            claves = medios.map { it.getUri().toString() },
+        )
+    }
 
     androidx.compose.runtime.LaunchedEffect(mediaState.value.media.size) {
         val n = mediaState.value.media.size
@@ -278,5 +300,39 @@ fun TimelineScreen(
         }
         }
     }
+    }
+}
+
+/**
+ * Aviso de la primera pasada de miniaturas, encima de la rejilla: cuantas van y cuantas faltan.
+ * Sin esto, la primera vez la rejilla se ve gris y parece que la app no hace nada.
+ */
+@Composable
+private fun BannerMiniaturas(hechas: Int, total: Int) {
+    val fraccion = if (total > 0) (hechas.toFloat() / total).coerceIn(0f, 1f) else 0f
+    androidx.compose.foundation.layout.Column(
+        modifier = androidx.compose.ui.Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+    ) {
+        androidx.compose.material3.Text(
+            text = "Preparando miniaturas $hechas de $total",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        androidx.compose.foundation.layout.Box(
+            modifier = androidx.compose.ui.Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp)
+                .height(3.dp)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        ) {
+            androidx.compose.foundation.layout.Box(
+                modifier = androidx.compose.ui.Modifier
+                    .fillMaxWidth(fraccion)
+                    .height(3.dp)
+                    .background(MaterialTheme.colorScheme.primary),
+            )
+        }
     }
 }

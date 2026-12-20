@@ -65,3 +65,17 @@ appId: com.dot.gallery
           optional: true
 - waitForAnimationToEnd
 - takeScreenshot: despues-de-toques-rapidos
+# El gesto del video de Toby (20 dic 18:12): entrar a Colecciones y volver a Dias, cuatro veces.
+- repeat:
+    times: 4
+    commands:
+      - tapOn:
+          text: "Colecciones"
+          optional: true
+      - waitForAnimationToEnd
+      - takeScreenshot: ciclo-colecciones
+      - tapOn:
+          text: "Biblioteca"
+          optional: true
+      - waitForAnimationToEnd
+      - takeScreenshot: ciclo-vuelta-dias

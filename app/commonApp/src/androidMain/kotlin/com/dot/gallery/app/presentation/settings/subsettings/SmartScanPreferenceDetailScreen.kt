@@ -5,10 +5,24 @@
 
 package com.dot.gallery.app.presentation.settings.subsettings
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.dot.gallery.core.Settings
+import kotlinx.coroutines.launch
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dot.gallery.core.ml.ModelGroup
 import com.dot.gallery.core.ml.ModelStatus
@@ -48,7 +62,20 @@ fun SmartScanPreferenceDetailScreen(
         motivoDeEspera(activeScan, activePhases, soloConCargador, context)
     }
 
+    val scope = rememberCoroutineScope()
+    val ventana by remember { Settings.SmartFeatures.nightWindow(context) }
+        .collectAsStateWithLifecycle(initialValue = 2 to 5)
+
     SmartScanDetailContent(
+        extraTopContent = {
+            TarjetaVentanaNocturna(
+                desde = ventana.first,
+                hasta = ventana.second,
+                onCambiar = { nuevoDesde, nuevoHasta ->
+                    scope.launch { Settings.SmartFeatures.setNightWindow(context, nuevoDesde, nuevoHasta) }
+                },
+            )
+        },
         state = SmartScanDetailState(
             activeScan = activeScan,
             activePhases = activePhases,
@@ -113,4 +140,79 @@ private fun estadoDeBateria(context: android.content.Context): Bateria {
     val escala = intent.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1)
     val porcentaje = if (nivel >= 0 && escala > 0) nivel * 100 / escala else 100
     return Bateria(enchufado = enchufado, baja = porcentaje <= 15)
+}
+
+/**
+ * La ventana nocturna: a que hora corre la indexacion de la IA. Toby pidio verla en Ajustes para
+ * saber cuando trabaja; se ajusta tocando la hora (suma una hora cada toque).
+ */
+@Composable
+private fun TarjetaVentanaNocturna(
+    desde: Int,
+    hasta: Int,
+    onCambiar: (Int, Int) -> Unit,
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Ventana nocturna",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = "La busqueda inteligente trabaja de noche, con el telefono quieto y " +
+                    "cargando, y nunca con la app abierta. Si una noche no termina, sigue la " +
+                    "siguiente donde quedo.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            Row(modifier = Modifier.padding(top = 12.dp)) {
+                HoraChip(
+                    etiqueta = "Empieza",
+                    hora = desde,
+                    onTocar = { onCambiar((desde + 1) % 24, hasta) },
+                )
+                HoraChip(
+                    etiqueta = "Termina",
+                    hora = hasta,
+                    onTocar = { onCambiar(desde, (hasta + 1) % 24) },
+                    modifier = Modifier.padding(start = 12.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HoraChip(
+    etiqueta: String,
+    hora: Int,
+    onTocar: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.clickable { onTocar() },
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.primaryContainer,
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
+            Text(
+                text = etiqueta,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Text(
+                text = String.format("%02d:00", hora),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+    }
 }

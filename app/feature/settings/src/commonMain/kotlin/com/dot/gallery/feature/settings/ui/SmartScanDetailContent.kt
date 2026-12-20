@@ -146,6 +146,8 @@ fun SmartScanDetailContent(
     state: SmartScanDetailState,
     actions: SmartScanDetailActions = SmartScanDetailActions(),
     listState: LazyListState = rememberLazyListState(),
+    /** Contenido extra de la app (por ejemplo la ventana nocturna), arriba de todo. */
+    extraTopContent: (@Composable () -> Unit)? = null,
 ) {
     val running = state.activeScan != null
     val refreshHeader = stringResource(Res.string.smart_scan_actions_header)
@@ -169,6 +171,7 @@ fun SmartScanDetailContent(
         title = stringResource(Res.string.smart_scan_manager_title),
         listState = listState,
         topContent = {
+            extraTopContent?.invoke()
             val active = state.activeScan
             if (active != null) {
                 ScanProgressCard(active, state.activePhases, actions, state.waitingFor)

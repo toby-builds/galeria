@@ -44,6 +44,8 @@ import com.dot.gallery.core.presentation.util.add
 import com.dot.gallery.core.presentation.util.remove
 import com.dot.gallery.guardian.AvisoGaleria
 import com.dot.gallery.guardian.AppAbierta
+import com.dot.gallery.core.Settings
+import kotlinx.coroutines.flow.first
 import com.dot.gallery.core.smart.SmartScanProcessorRegistry
 import com.dot.gallery.core.ml.ModelManager
 import me.tatarka.inject.annotations.Inject
@@ -72,6 +74,20 @@ class SmartScanWorker @Inject constructor(
         val initial = dao.getRun(runId)
             ?: return@withLogScope WorkerResult.Failure("run_not_found")
         userVisible = initial.userVisible
+
+        // Indexacion de la IA: solo de noche, con el telefono quieto y nunca con la app abierta
+        // (orden de Toby, 20 dic 2026). Si no es la hora, el trabajo se reprograma y la proxima
+        // noche sigue donde quedo: las etapas ya hechas quedan guardadas.
+        if (!initial.userVisible) {
+            if (AppAbierta.estaAbierta) {
+                return@withLogScope WorkerResult.Retry(reason = "app abierta")
+            }
+            val ventana = runCatching { Settings.SmartFeatures.nightWindow(appContext).first() }
+                .getOrNull() ?: (2 to 5)
+            if (!enVentanaNocturna(ventana.first, ventana.second)) {
+                return@withLogScope WorkerResult.Retry(reason = "fuera de la ventana nocturna")
+            }
+        }
         val now = System.currentTimeMillis()
         dao.recoverExpiredFeatureLeases(now)
         dao.recoverExpiredPhaseLeases(now)
@@ -402,4 +418,22 @@ class SmartScanWorker @Inject constructor(
 class SmartScanWorkerAdapter : GalleryWorkerAdapter(SmartScanWorker.WORKER_NAME) {
     override suspend fun run(input: WorkInput, env: WorkerEnvironment): WorkerResult =
         WorkComponentHolder.component.smartScanWorker.doWork(input, env)
+}
+
+/**
+ * True cuando la hora actual cae dentro de la ventana nocturna configurada. Acepta ventanas que
+ * cruzan la medianoche (por ejemplo de 23 a 4); si las dos horas son iguales, la ventana es todo
+ * el dia y no se bloquea nada.
+ */
+internal fun enVentanaNocturna(
+    desde: Int,
+    hasta: Int,
+    ahora: java.util.Calendar = java.util.Calendar.getInstance(),
+): Boolean {
+    val hora = ahora.get(java.util.Calendar.HOUR_OF_DAY)
+    return when {
+        desde == hasta -> true
+        desde < hasta -> hora in desde until hasta
+        else -> hora >= desde || hora < hasta
+    }
 }
