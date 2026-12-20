@@ -118,6 +118,8 @@ import com.dot.gallery.feature.settings.generated.resources.option_charging_summ
 import com.dot.gallery.feature.settings.generated.resources.option_charging_title
 import com.dot.gallery.feature.settings.generated.resources.option_hidden_summary
 import com.dot.gallery.feature.settings.generated.resources.option_hidden_title
+import com.dot.gallery.feature.settings.generated.resources.option_models_wifi_summary
+import com.dot.gallery.feature.settings.generated.resources.option_models_wifi_title
 import com.dot.gallery.feature.settings.generated.resources.preview_components
 import com.dot.gallery.feature.settings.generated.resources.preview_engine
 import com.dot.gallery.feature.settings.generated.resources.preview_engine_desc
