@@ -95,22 +95,28 @@ class SistemaThumbnailRenderer(
             val pedido = ladoPx.coerceIn(96, ladoMaximoMiniatura)
             LaunchedEffect(clave, pedido) {
                 if (imagen != null) return@LaunchedEffect
-                // Decodificar SIEMPRE fuera del hilo que dibuja, y como mucho cuatro a la vez:
-                // pedir cientos de miniaturas de golpe satura al proveedor del sistema y todas
-                // llegan juntas al hilo que dibuja.
-                val bitmap = withContext(Dispatchers.IO) {
-                    puerta.withPermit {
-                        runCatching {
-                            context.contentResolver.loadThumbnail(Uri.parse(clave), Size(pedido, pedido), null)
-                        }.getOrNull()
+                // Reintentos con espera creciente. MediaProvider genera la miniatura la primera
+                // vez que se la piden y a veces tarda o falla; antes, un solo fallo dejaba la
+                // celda en gris para siempre. Cuatro intentos cubren unos tres segundos.
+                for (espera in longArrayOf(0L, 250L, 800L, 2000L)) {
+                    if (espera > 0L) kotlinx.coroutines.delay(espera)
+                    // Decodificar SIEMPRE fuera del hilo que dibuja, y como mucho cuatro a la vez:
+                    // pedir cientos de miniaturas de golpe satura al proveedor del sistema.
+                    val bitmap = withContext(Dispatchers.IO) {
+                        puerta.withPermit {
+                            runCatching {
+                                context.contentResolver.loadThumbnail(Uri.parse(clave), Size(pedido, pedido), null)
+                            }.getOrNull()
+                        }
+                    }
+                    if (bitmap != null) {
+                        cache.put(clave, bitmap)
+                        imagen = bitmap.asImageBitmap()
+                        com.dot.gallery.diagnostico.Arranque.marca("primera miniatura dibujada")
+                        return@LaunchedEffect
                     }
                 }
-                if (bitmap != null) {
-                    cache.put(clave, bitmap)
-                    imagen = bitmap.asImageBitmap()
-                } else {
-                    sinMiniatura = true
-                }
+                sinMiniatura = true
             }
             val actual = imagen
             if (actual != null) {

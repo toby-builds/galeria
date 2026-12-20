@@ -114,6 +114,11 @@ fun TimelineScreen(
     val lastCellIndex = rememberGridSize()
     val lastMosaicCellIndex = rememberMosaicGridSize()
 
+    androidx.compose.runtime.LaunchedEffect(mediaState.value.media.size) {
+        val n = mediaState.value.media.size
+        if (n > 0) com.dot.gallery.diagnostico.Arranque.marca("biblioteca con $n fotos")
+    }
+
     androidx.compose.runtime.LaunchedEffect(porMes, porAnio) {
         com.dot.gallery.diagnostico.Diagnostico.pantalla =
             if (porAnio) "Biblioteca Anos" else if (porMes) "Biblioteca Meses" else "Biblioteca Dias"

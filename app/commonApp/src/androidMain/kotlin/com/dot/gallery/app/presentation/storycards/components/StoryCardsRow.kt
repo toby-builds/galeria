@@ -326,7 +326,7 @@ private fun StoryCardItem(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
-                text = card.title,
+                text = com.dot.gallery.domain.util.AlbumDisplayName.of(card.title),
                 modifier = Modifier.testTag(storyCardTitleTag(card.id)),
                 style = MaterialTheme.typography.titleMedium,
                 color = Color.White,

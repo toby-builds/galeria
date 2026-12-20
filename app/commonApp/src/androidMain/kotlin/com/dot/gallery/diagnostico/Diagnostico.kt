@@ -16,6 +16,23 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/**
+ * Cronometro de arranque. A diferencia de StartupTracer (que solo escribe en las compilaciones
+ * de prueba), este escribe SIEMPRE en el logcat con la etiqueta GaleriaArranque, para poder
+ * medir en el telefono de Toby y en el emulador con el mismo numero.
+ */
+object Arranque {
+
+    private val t0 = android.os.SystemClock.elapsedRealtime()
+    private var primeraMiniatura = false
+
+    fun marca(nombre: String) {
+        if (nombre.startsWith("primera miniatura") && primeraMiniatura) return
+        if (nombre.startsWith("primera miniatura")) primeraMiniatura = true
+        android.util.Log.i("GaleriaArranque", "$nombre a ${android.os.SystemClock.elapsedRealtime() - t0} ms")
+    }
+}
+
 object Diagnostico {
 
     private const val UMBRAL_MS = 400L
@@ -89,7 +106,10 @@ object Diagnostico {
             val previo = if (f.exists()) f.readText() else ""
             val lineas = (previo + linea).lines()
             f.writeText(lineas.takeLast(MAXIMO_LINEAS).joinToString("\n"))
-            android.util.Log.w("GaleriaDiagnostico", "bloqueo de $tardanza ms en $pantalla")
+            // La pila va tambien al logcat (recortada): asi el informe del telefono se puede
+            // leer sin abrir la app, y el registro del emulador dice quien se traba.
+            val pista = pila.replace("\n", " <- ").take(420)
+            android.util.Log.w("GaleriaDiagnostico", "bloqueo de $tardanza ms en $pantalla | $pista")
         } catch (e: Throwable) {
             android.util.Log.w("GaleriaDiagnostico", "no se pudo anotar", e)
         }

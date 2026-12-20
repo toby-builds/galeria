@@ -107,6 +107,11 @@ fi
 find "$PWD" "$HOME/.maestro" -name "*.png" -newer /tmp/marca-capturas 2>/dev/null | while read -r f; do
   cp "$f" capturas/ 2>/dev/null || true
 done
+
+# Registro del sistema: los numeros de arranque (GaleriaArranque), los bloqueos con su pila
+# (GaleriaDiagnostico) y las vistas (GaleriaVista) viajan con el artefacto.
+adbq logcat -d -v threadtime > capturas/logcat.txt 2>/dev/null || true
+grep -E "GaleriaArranque|GaleriaDiagnostico" capturas/logcat.txt | tail -20 || true
 ls -la capturas
 
 # crashpad_handler deja el trabajo colgado esperando: se mata al terminar.

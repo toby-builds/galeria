@@ -241,6 +241,7 @@ class GalleryApp : Application(), SingletonSketch.Factory, ComponentOwner {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
+        com.dot.gallery.diagnostico.Arranque.marca("proceso")
         // Module-side print*/logEvent helpers route through these sinks — install
         // before anything logs or traces.
         AppLogger.sink = AppLog::log

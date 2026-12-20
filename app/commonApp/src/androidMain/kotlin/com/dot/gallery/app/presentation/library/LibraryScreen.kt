@@ -21,6 +21,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -207,18 +209,42 @@ fun LibraryScreen(
         }
         val header: @Composable (Modifier) -> Unit = { modifier ->
             Column {
+                // La seccion solo se dibuja cuando hay tarjetas de verdad: antes, mientras
+                // cargaban, quedaba un carrusel de esqueleto que no terminaba nunca y se veia
+                // como una seccion que no carga nada.
                 if (recuerdos?.isNotEmpty() == true) {
-                    Text(
-                        text = org.jetbrains.compose.resources.stringResource(
-                            com.dot.gallery.generated.resources.Res.string.recuerdos,
-                        ),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = org.jetbrains.compose.resources.stringResource(
+                                com.dot.gallery.generated.resources.Res.string.recuerdos,
+                            ),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
+                        // "Ver todo" abre la lista de recuerdos por fecha. Antes no habia
+                        // ninguna forma de entrar a esa pantalla desde aqui.
+                        TextButton(onClick = { actions.onNavigate(Screen.MemoriesScreen()) }) {
+                            Text(
+                                text = "Ver todo",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
                     StoryCardsRow(
                         cards = recuerdos,
-                        onCardClick = { tarjeta -> recuerdosVm.prepareViewer(tarjeta.id) },
+                        // La tarjeta abre el visor del recuerdo. Antes solo preparaba el visor
+                        // y no navegaba a ningun lado: el toque no hacia nada.
+                        onCardClick = { tarjeta ->
+                            recuerdosVm.prepareViewer(tarjeta.id)
+                            actions.onNavigate(Screen.StoryViewerScreen.cardId(tarjeta.id))
+                        },
                         modifier = Modifier.padding(bottom = 12.dp),
                     )
                 }
