@@ -443,3 +443,25 @@ Commit con todo: c381e41.
   adb y de Maestro, adb reiniciado antes de lanzar el emulador, tope del trabajo de 60 a 30
   minutos y reintento automatico solo si el intento murio por tiempo o por "device offline".
   Antes: 13 min 30 s el trabajo completo (01:05:30 a 01:19:00). Sin cache del AVD.
+
+## 2026-12-19 23:59 — 6.0.7 publicada (tanda de seis arreglos)
+
+- Compilacion `e6ddd4c` en verde: arm64 19 min 59 s, x86_64 21 min 48 s.
+- APK: `https://galeria-webdav.cesarronier.workers.dev/apk/galeria-6.0.7-arm64.apk`,
+  211 157 142 bytes, sha256 `2bf43a2cde692c4ecd7697ecea3e2c80134ff2030c412244793b51a74979c3e8`,
+  version 6.0.0 (600094), firma `ded42ea7...366a`. Copia en `boveda-respaldo/galeria/apk/`.
+  sha256 comprobado bajando del Worker.
+- Trae: Recuerdos abre (tarjeta al visor + "Ver todo" a la lista), reintentos de miniatura,
+  carrusel sin esqueleto infinito, titulo grande animado, vigilante de fotogramas sin mantener
+  el reloj vivo, y miniaturas de 8 a la vez con cache mas grande.
+- Arranque en frio medido con marcas propias (12 fotos): `am start -W` 899 ms, biblioteca con
+  12 fotos 958 ms, primera miniatura 1055 ms, modelos de IA listos 1209 ms.
+- Huecos con 3000 fotos y un nucleo, dos corridas: Biblioteca Dias 416 ms en las dos (16 ms por
+  encima del criterio de 400), una sola vez y 228 ms antes de la primera foto: es la primera
+  composicion, no el tope de miniaturas. Arranque: 400 a 2449 ms, dentro de la ventana de
+  "modelos de IA listos a 1606-2230 ms".
+- Capturas: 7 min 15 s (antes 13 min 30 s), pero el guion se corto al salir de la app con
+  "atras" tras Meses/Años; solo Biblioteca quedo revisada con los ojos (12 miniaturas, sin
+  celdas grises, todo en espanol). Corregido el guion: se vuelve a Dias tocando el chip.
+- El almacenamiento del emulador se comprueba escribiendo (`touch`), no con `test -d`: el
+  montaje puede existir y estar muerto ("Transport endpoint is not connected").

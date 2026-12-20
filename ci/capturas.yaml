@@ -52,7 +52,9 @@ appId: com.dot.gallery
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 01b-mes-abierto
-- pressKey: Back
+- tapOn:
+    text: "Días"
+    optional: true
 - waitForAnimationToEnd
 # Anos: la tarjeta del ano tiene que abrir ese ano.
 - tapOn:
@@ -65,8 +67,6 @@ appId: com.dot.gallery
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 01c-anio-abierto
-- pressKey: Back
-- waitForAnimationToEnd
 - tapOn:
     text: "Días"
     optional: true
