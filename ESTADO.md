@@ -465,3 +465,35 @@ Commit con todo: c381e41.
   celdas grises, todo en espanol). Corregido el guion: se vuelve a Dias tocando el chip.
 - El almacenamiento del emulador se comprueba escribiendo (`touch`), no con `test -d`: el
   montaje puede existir y estar muerto ("Transport endpoint is not connected").
+
+## 2026-12-20 04:25 — 6.0.8 publicada (todo en espanol, revisada pantalla por pantalla)
+
+- Compilacion `7b4b789` en verde (versionCode 60011). APK:
+  `https://galeria-webdav.cesarronier.workers.dev/apk/galeria-6.0.8-arm64.apk`,
+  211 156 042 bytes, sha256 `2f069a5d1e2f0a42bb6db68c39476e88492cf20dc79e333eb38eb8c493ae6716`,
+  version 6.0.0 (600114), misma llave de firma que la 6.0.7. Copia en `boveda-respaldo/galeria/apk/`
+  (subida por la API S3 de R2 con firma SigV4; el token con X-Auth-Email/X-Auth-Key no sirve para R2).
+  sha256 comprobado bajando del Worker.
+- Textos: se tradujeron 159 cadenas del espanol que seguian en ingles (Recuerdos y toda la
+  seccion de nube: copia, enlaces compartidos, personas, avanzado). Ya no queda ninguna cadena
+  del espanol igual al ingles salvo "Error", que se escribe igual. **Pendiente: la seccion Ayuda
+  (563 cadenas largas, modulo `feature/help`) sigue en ingles.**
+- Revision con los ojos sobre el APK publicado (corrida de capturas con 12 fotos): Biblioteca
+  Dias, Meses, Anios, Colecciones (carrusel de Recuerdos + albumes), Recuerdos (ya en espanol),
+  Papelera, Duplicados, Buscar y Visor (abre la foto, con su aviso de primera vez en espanol).
+  No quedaron vistos: un mes abierto (el toque del recorrido no llega) y el visor con el aviso
+  cerrado.
+- Numeros del banco de 3000 fotos y un nucleo (peor hueco en Biblioteca Dias, una corrida cada uno):
+  6.0.7 -> 416, 416, 449, 516 (mediana 432,5). 6.0.8 -> 433, 599, 416 y una sin ningun bloqueo
+  (mediana 424,5). **El criterio de 400 ms sigue sin cumplirse en las dos.** El vigilante muestrea
+  cada 250 ms y solo anota lo que pasa de 400, asi que 416 y 449 son el mismo numero: la
+  comparacion util es la mediana, no la corrida suelta. El hueco esta en la primera composicion
+  cuando la biblioteca pasa de 250 a 3000 fotos, compitiendo con la carga de los modelos de IA.
+- Flujo de capturas: ahora recoge las imagenes aunque el intento muera al final (antes un tiempo
+  agotado en el ultimo paso tiraba todo el recorrido), el visor va al final (el "atras" dentro
+  del visor deja a Maestro esperando) y si la app no ve ninguna foto se reintenta como fallo del
+  emulador. El emulador fallo 4 de 6 corridas esta noche (almacenamiento o dispositivo caidos).
+- Capturas dibujadas en la computadora (`app/screenshots`, `capturas-computadora.yml`): el flujo
+  no habia llegado nunca al repositorio (el `.gitignore` ignora los directorios con punto) y el
+  plugin exige `testOptions.unitTests.isIncludeAndroidResources`. Ahora configura, pero la tarea
+  no descubre las vistas previas ("no tests discovered"): falta averiguar el porque.
