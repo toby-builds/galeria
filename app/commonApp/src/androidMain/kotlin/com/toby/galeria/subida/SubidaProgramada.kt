@@ -124,6 +124,7 @@ class ServicioSubida : Service() {
             } catch (e: Throwable) {
                 MotorSubida.Resumen(0, 0, e.message ?: "Error al subir")
             }
+            SubidaPrefs.ultimoMotivo(this@ServicioSubida, resumen.motivo.orEmpty())
             android.util.Log.i(
                 "GaleriaSubida",
                 "pasada automatica: subidas=${resumen.subidas} fallos=${resumen.fallos} motivo=${resumen.motivo}",

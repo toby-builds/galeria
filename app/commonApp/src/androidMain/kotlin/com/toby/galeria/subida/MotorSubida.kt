@@ -69,9 +69,18 @@ object MotorSubida {
         context: Context,
         todo: Boolean = false,
         limite: Int = 300,
+        manual: Boolean = false,
     ): Resumen = withContext(Dispatchers.IO) {
         if (!SubidaPrefs.activa(context)) {
             return@withContext Resumen(0, 0, "La subida está apagada")
+        }
+        // La pasada automática no gasta datos móviles: espera wifi. Los botones de
+        // la pantalla son otra cosa: si Toby los toca, sube con lo que haya.
+        if (!manual && SubidaPrefs.soloWifi(context) && MotorDescarga.enDatosMoviles(context)) {
+            return@withContext Resumen(
+                0, 0,
+                "Esperando wifi: estás con datos móviles y no subo solo",
+            )
         }
         val destino = destinoElegido(context)
             ?: return@withContext Resumen(0, 0, "No hay ningún destino elegido")

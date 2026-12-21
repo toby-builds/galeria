@@ -747,6 +747,15 @@ fun SubidaPantalla() {
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(top = 4.dp),
                     )
+                    val notaAutomatica = SubidaPrefs.ultimoMotivo(contexto)
+                    if (notaAutomatica.isNotBlank()) {
+                        Text(
+                            "La subida automática dice: $notaAutomatica",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
+                    }
                     if (trabajando) {
                         LinearProgressIndicator(
                             modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
@@ -763,7 +772,7 @@ fun SubidaPantalla() {
                                 trabajando = true
                                 aviso = null
                                 scope.launch {
-                                    val resumen = MotorSubida.correr(contexto, todo = false)
+                                    val resumen = MotorSubida.correr(contexto, todo = false, manual = true)
                                     trabajando = false
                                     aviso = when {
                                         resumen.motivo != null -> resumen.motivo
@@ -780,7 +789,7 @@ fun SubidaPantalla() {
                                 trabajando = true
                                 aviso = null
                                 scope.launch {
-                                    val resumen = MotorSubida.correr(contexto, todo = true)
+                                    val resumen = MotorSubida.correr(contexto, todo = true, manual = true)
                                     trabajando = false
                                     aviso = when {
                                         resumen.motivo != null -> resumen.motivo
@@ -828,7 +837,7 @@ fun SubidaPantalla() {
                                     trabajando = true
                                     aviso = null
                                     scope.launch {
-                                        val resumen = MotorSubida.correr(contexto, todo = true)
+                                        val resumen = MotorSubida.correr(contexto, todo = true, manual = true)
                                         trabajando = false
                                         aviso = resumen.motivo
                                             ?: "${resumen.subidas} subidas, ${resumen.fallos} con fallo."

@@ -140,6 +140,25 @@ object SubidaPrefs {
     }
 
 
+    // --- Datos móviles -------------------------------------------------------
+
+    /**
+     * true = la pasada automática no sube con datos móviles; espera wifi.
+     * La subida a mano (los botones de la pantalla) siempre sube.
+     */
+    fun soloWifi(context: Context): Boolean = prefs(context).getBoolean("solo_wifi", true)
+
+    fun soloWifi(context: Context, valor: Boolean) {
+        prefs(context).edit().putBoolean("solo_wifi", valor).apply()
+    }
+
+    /** Lo que dijo la última pasada automática, para enseñarlo en la pantalla. */
+    fun ultimoMotivo(context: Context): String = prefs(context).getString("ultimo_motivo", "") ?: ""
+
+    fun ultimoMotivo(context: Context, valor: String) {
+        prefs(context).edit().putString("ultimo_motivo", valor).apply()
+    }
+
     // --- Nube añadida por Toby (pCloud, Nextcloud, otra) ---------------------
 
     fun nubeProveedor(context: Context): String =
