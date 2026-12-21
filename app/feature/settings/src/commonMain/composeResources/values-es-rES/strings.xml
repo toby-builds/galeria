@@ -1004,4 +1004,6 @@
         <item quantity="one">%1$d álbum</item>
         <item quantity="other">%1$d álbumes</item>
     </plurals>
+    <string name="settings_subida">Subir</string>
+    <string name="settings_subida_summary">Copia tus fotos a tu destino propio. Apagado por defecto: nada sale del teléfono hasta que lo enciendas</string>
 </resources>

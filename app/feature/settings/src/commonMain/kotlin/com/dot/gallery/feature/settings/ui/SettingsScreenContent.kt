@@ -16,6 +16,7 @@ import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.CleaningServices
+import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Fullscreen
@@ -158,6 +159,13 @@ fun SettingsScreenContent(
             title = stringResource(Res.string.settings_limpieza),
             summary = stringResource(Res.string.settings_limpieza_summary),
             onClick = { actions.onNavigate(SettingsRoute.LIMPIEZA) },
+            screenPosition = Position.Middle
+        )
+        val subidaPref = rememberPreference(
+            icon = Icons.Outlined.CloudUpload,
+            title = stringResource(Res.string.settings_subida),
+            summary = stringResource(Res.string.settings_subida_summary),
+            onClick = { actions.onNavigate(SettingsRoute.SUBIDA) },
             screenPosition = Position.Top
         )
         val diagnosticoPref = rememberPreference(
@@ -199,7 +207,7 @@ fun SettingsScreenContent(
                 securityPref, generalPref, backupPref,
             ).apply {
                 if (cloudPref != null) add(cloudPref)
-                addAll(listOf(limpiezaPref, diagnosticoPref, smartPref, helpPref, developerPref))
+                addAll(listOf(subidaPref, limpiezaPref, diagnosticoPref, smartPref, helpPref, developerPref))
             }
         }
     }
