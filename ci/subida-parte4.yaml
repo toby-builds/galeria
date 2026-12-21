@@ -51,3 +51,14 @@ appId: com.dot.gallery
     timeout: 30000
     optional: true
 - takeScreenshot: 41-carpeta-creada
+# Volver a la carpeta de siempre para no dejar la prueba apuntando a otra.
+- tapOn:
+    text: "Carpeta en R2.*"
+    optional: true
+- eraseText
+- inputText: "galeria"
+- hideKeyboard
+- tapOn:
+    text: "Guardar y probar"
+    optional: true
+- waitForAnimationToEnd

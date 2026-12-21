@@ -161,3 +161,79 @@ grep -E "GaleriaSubida" capturas/logcat-subida.txt | tail -10 || true
 [ "$AUTOMATICAS" -ge 1 ] || morir la_pasada_automatica_no_subio 79
 [ "$SUBIERON" -ge 4 ] || morir no_llegaron_las_cuatro 79
 echo "SUBIDA_OK: $AUTOMATICAS automatica(s) y $SUBIERON en total"
+
+# ---------------------------------------------------------------------------
+# Puntos nuevos de la pantalla Subir.
+# ---------------------------------------------------------------------------
+
+# 11. Video en ScreenRecord: la carpeta tiene que salir aunque no tenga fotos.
+videos_indexados() {
+  local n
+  n=$(adbq shell content query --uri content://media/external/video/media --projection _id 2>/dev/null | grep -c "_id")
+  echo "videos en MediaStore: ${n:-0}"
+  [ "${n:-0}" -ge "${1:-1}" ]
+}
+adbq shell mkdir -p /sdcard/DCIM/ScreenRecord || true
+adbq shell screenrecord --time-limit 3 --size 320x240 /sdcard/DCIM/ScreenRecord/prueba.mp4 || true
+pedir_escaneo
+esperar_condicion "video de pantalla indexado" videos_indexados 1 || echo "AVISO: el video no se indexo"
+
+# 12. Capturas de los puntos nuevos.
+touch /tmp/marca-capturas2
+timeout "$TOPE_MAESTRO" maestro test ci/subida-parte3.yaml; RC=$?
+[ $RC -eq 124 ] && echo "maestro parte 3 timeout"
+[ $RC -ne 0 ] && echo "maestro parte 3 devolvio $RC"
+
+# 13. Carpeta nueva con espacio en el nombre: la tiene que crear el servidor.
+timeout "$TOPE_MAESTRO" maestro test ci/subida-parte4.yaml; RC=$?
+[ $RC -eq 124 ] && echo "maestro parte 4 timeout"
+[ $RC -ne 0 ] && echo "maestro parte 4 devolvio $RC"
+ls -la "$DAV" > capturas/carpetas-del-servidor.txt 2>&1 || true
+if [ -d "$DAV/Boveda de fotos" ]; then
+  echo "CARPETA_OK: el servidor creo 'Boveda de fotos'" | tee capturas/carpeta-nueva.txt
+else
+  echo "AVISO: no aparecio la carpeta nueva" | tee capturas/carpeta-nueva.txt
+fi
+
+# 14. Bajar: se borran las fotos del telefono y "Bajar ahora" las trae de vuelta.
+adbq shell content delete --uri content://media/external/images/media --where "1=1" || true
+adbq shell rm -f /sdcard/DCIM/Camera/*.jpg || true
+pedir_escaneo
+sleep 3
+FOTOS_ANTES=$(adbq shell content query --uri content://media/external/images/media --projection _id 2>/dev/null | grep -c "_id")
+echo "fotos en el telefono antes de bajar: ${FOTOS_ANTES:-0}"
+timeout "$TOPE_MAESTRO" maestro test ci/subida-parte5.yaml; RC=$?
+[ $RC -eq 124 ] && echo "maestro parte 5 timeout"
+[ $RC -ne 0 ] && echo "maestro parte 5 devolvio $RC"
+pedir_escaneo
+sleep 4
+FOTOS_DESPUES=$(adbq shell content query --uri content://media/external/images/media --projection _id 2>/dev/null | grep -c "_id")
+echo "fotos en el telefono despues de bajar: ${FOTOS_DESPUES:-0}" | tee capturas/bajada.txt
+
+# 15. Pasada al abrir: app cerrada, foto nueva y abrir la app sin tocar nada.
+adbq shell am force-stop com.dot.gallery || true
+adbq push ci/fotos/f5.jpg /sdcard/DCIM/Camera/f5.jpg || true
+pedir_escaneo
+sleep 2
+adbq shell monkey -p com.dot.gallery -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
+echo "esperando la pasada al abrir…"
+sleep 60
+if find "$DAV" -name 'f5.jpg' | grep -q f5.jpg; then
+  echo "AL_ABRIR_OK: f5.jpg llego sin tocar nada" | tee capturas/al-abrir.txt
+else
+  echo "AVISO: f5.jpg no llego al abrir" | tee capturas/al-abrir.txt
+fi
+
+# 16. Datos moviles: sin wifi, bajar tiene que preguntar antes de bajar nada.
+adbq shell svc wifi disable || true
+sleep 5
+timeout "$TOPE_MAESTRO" maestro test ci/subida-parte6.yaml; RC=$?
+[ $RC -eq 124 ] && echo "maestro parte 6 timeout"
+[ $RC -ne 0 ] && echo "maestro parte 6 devolvio $RC"
+adbq shell svc wifi enable || true
+
+# 17. Capturas de las dos tandas.
+find "$PWD" "$HOME/.maestro" -name "*.png" -newer /tmp/marca-capturas2 2>/dev/null | while read -r f; do
+  cp "$f" capturas/ 2>/dev/null || true
+done
+ls capturas | sort
