@@ -101,13 +101,19 @@ class DestinoWebDav(
     private val usuario: String,
     private val clave: String,
     private val carpeta: String,
+    /** Como se llama el campo del usuario en este servicio: "usuario" o "correo". */
+    private val campoUsuario: String = "usuario",
+    /** Si el usuario tiene que ser un correo completo (Koofr y pCloud lo son). */
+    private val correoObligatorio: Boolean = false,
 ) : Destino {
 
     private val base: String = url.trim().trimEnd('/')
 
     override fun falta(): String? = when {
         base.isBlank() -> "la dirección del servidor"
-        usuario.isBlank() -> "el usuario"
+        usuario.isBlank() -> "el $campoUsuario"
+        correoObligatorio && !usuario.trim().contains("@") ->
+            "el $campoUsuario completo, con arroba: lo que hay escrito (\"${usuario.trim()}\") no es un correo"
         clave.isBlank() -> "la contraseña"
         else -> null
     }
@@ -179,8 +185,7 @@ class DestinoWebDav(
     private fun hoy(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
     override suspend fun probar(): ResultadoPrueba {
-        if (url.isBlank()) return ResultadoPrueba.Fallo("Falta la dirección del servidor")
-        if (clave.isBlank()) return ResultadoPrueba.Fallo("Falta la contraseña")
+        falta()?.let { return ResultadoPrueba.Fallo("Falta $it") }
         try {
             val pedido = Request.Builder()
                 .url("$base/")
@@ -417,6 +422,8 @@ fun destinosDisponibles(contexto: android.content.Context): List<Destino> = list
         usuario = SubidaPrefs.koofrUsuario(contexto),
         clave = SubidaPrefs.koofrClave(contexto),
         carpeta = SubidaPrefs.koofrCarpeta(contexto),
+        campoUsuario = "correo",
+        correoObligatorio = true,
     ),
     DestinoWebDav(
         id = SubidaPrefs.DESTINO_NUBE,
