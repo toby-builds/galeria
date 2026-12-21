@@ -16,6 +16,8 @@ jxlCoder = "2.6.1"
 ngaTiff = "3.0.0"
 androidsvg = "1.4"
 kotlin = "2.4.10"
+roborazzi = "1.82.0"
+robolectric = "4.18.1"
 kotlinCollectionsImmutable = "0.5.1"
 nanohttpd = "2.3.1"
 smbj = "0.15.0"
@@ -277,6 +279,10 @@ androidx-navigationevent-compose = { module = "androidx.navigationevent:navigati
 # variant; this one delegates its Android target to real androidx.navigation.
 cmp-navigation = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "cmpNavigation" }
 
+roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+
 [plugins]
 composeScreenshot = { id = "com.android.compose.screenshot", version = "0.0.1-alpha16" }
 androidApplication = { id = "com.android.application", version.ref = "agp" }
@@ -295,4 +301,3 @@ composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMul
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 kotlinParcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 [bundles]
-
