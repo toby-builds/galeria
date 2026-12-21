@@ -430,7 +430,12 @@ private fun <T : Media> GridPinchZoomScope.MediaGridContentWithHeaders(
             items(
                 items = mappedData,
                 key = { item -> item.key },
-                contentType = { item -> item.key.startsWith("media_") },
+                contentType = { item -> 
+                    when(item) {
+                        is MediaItem.Header -> "header"
+                        is MediaItem.MediaViewItem -> "media_${item.media.mimeType}"
+                    }
+                },
                 span = { item ->
                     GridItemSpan(if (item.key.isHeaderKey) maxLineSpan else 1)
                 }
@@ -615,7 +620,7 @@ private fun <T : Media> GridPinchZoomScope.MediaGridContent(
         items(
             items = items,
             key = { item -> item.key },
-            contentType = { item -> item.mimeType }
+            contentType = { "media_${it.mimeType}" }
         ) { media ->
             val sharedElementModifier = if (allowSharedElements) {
                 with(sharedTransitionScope) {

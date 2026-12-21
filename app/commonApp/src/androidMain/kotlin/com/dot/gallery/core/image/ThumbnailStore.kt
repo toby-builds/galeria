@@ -136,10 +136,15 @@ object ThumbnailStore {
         }
         _progreso.value = Progreso(0, faltan.size)
         var hechas = 0
+        var lastEmit = System.currentTimeMillis()
         for (clave in faltan) {
             generar(context, clave, lado)
             hechas += 1
-            _progreso.value = Progreso(hechas, faltan.size)
+            val now = System.currentTimeMillis()
+            if (now - lastEmit >= 1000 || hechas == faltan.size) {
+                _progreso.value = Progreso(hechas, faltan.size)
+                lastEmit = now
+            }
         }
         _progreso.value = null
     }
