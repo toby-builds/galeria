@@ -547,47 +547,7 @@ fun SubidaPantalla() {
                             SubidaPrefs.elegirDestino(contexto, SubidaPrefs.DESTINO_R2)
                         },
                     )
-                    FilaDestino(
-                        titulo = "Koofr",
-                        detalle = "Tu Koofr, por WebDAV",
-                        elegido = destino == SubidaPrefs.DESTINO_KOOFR,
-                        disponible = true,
-                        onElegir = {
-                            destino = SubidaPrefs.DESTINO_KOOFR
-                            SubidaPrefs.elegirDestino(contexto, SubidaPrefs.DESTINO_KOOFR)
-                        },
-                    )
-                    if (proveedorNube.isNotBlank()) {
-                        FilaDestino(
-                            titulo = nombreDeNube(proveedorNube),
-                            detalle = if (urlNube.isBlank()) "Falta la dirección del servidor"
-                            else urlNube,
-                            elegido = destino == SubidaPrefs.DESTINO_NUBE,
-                            disponible = true,
-                            onElegir = {
-                                destino = SubidaPrefs.DESTINO_NUBE
-                                SubidaPrefs.elegirDestino(contexto, SubidaPrefs.DESTINO_NUBE)
-                            },
-                        )
-                    }
-                    OutlinedButton(
-                        modifier = Modifier.padding(top = 12.dp),
-                        onClick = { verNubes = true },
-                    ) { Text("Añadir nube") }
-                    FilaDestino(
-                        titulo = "Mega",
-                        detalle = "Falta conectarlo. Todavía no sube nada.",
-                        elegido = false,
-                        disponible = false,
-                        onElegir = {},
-                    )
-                    FilaDestino(
-                        titulo = "Dropbox",
-                        detalle = "Falta conectarlo. Todavía no sube nada.",
-                        elegido = false,
-                        disponible = false,
-                        onElegir = {},
-                    )
+
                 }
             }
 
@@ -621,97 +581,7 @@ fun SubidaPantalla() {
                 }
             }
 
-            if (destino == SubidaPrefs.DESTINO_KOOFR) {
-                item {
-                    Tarjeta {
-                        Text("Tu Koofr", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            "En Koofr: Ajustes > Contraseñas de aplicación, y se usa esa. " +
-                                "La dirección ya viene puesta.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Campo(usuarioKoofr, { usuarioKoofr = it; SubidaPrefs.koofrUsuario(contexto, it) }, "Correo de Koofr")
-                        if (usuarioKoofr.isNotBlank() && !usuarioKoofr.contains("@")) {
-                            Text(
-                                "Ese correo no lleva arroba. Koofr pide el correo completo de la cuenta " +
-                                    "(por ejemplo, algo@correo.com).",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        }
-                        CampoSecreto(claveKoofr, { claveKoofr = it; SubidaPrefs.koofrClave(contexto, it) }, "Contraseña de aplicación")
-                        Campo(carpetaKoofr, { carpetaKoofr = it; SubidaPrefs.koofrCarpeta(contexto, it) }, "Carpeta en Koofr")
-                        BotonProbar(probando) {
-                            guardarCredenciales()
-                            probando = true
-                            aviso = null
-                            scope.launch {
-                                val destinoReal = destinoElegido(contexto)
-                                val resultado = withContext(Dispatchers.IO) {
-                                    destinoReal?.probar() ?: ResultadoPrueba.Fallo("No hay destino")
-                                }
-                                probando = false
-                                aviso = when (resultado) {
-                                    is ResultadoPrueba.Bien -> "El destino contestó bien."
-                                    is ResultadoPrueba.Fallo -> "No pude entrar: ${resultado.motivo}"
-                                }
-                                // Al entrar la contraseña, la app mira qué falta y lo baja sola.
-                                if (resultado is ResultadoPrueba.Bien) bajarDelDestino(conDatos = false)
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (destino == SubidaPrefs.DESTINO_NUBE) {
-                item {
-                    Tarjeta {
-                        Text("Tu ${nombreDeNube(proveedorNube)}", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            when (proveedorNube) {
-                                SubidaPrefs.NUBE_PCLOUD ->
-                                    "En pCloud la dirección ya viene puesta. Si tu cuenta es " +
-                                        "europea, cámbiala por https://ewebdav.pcloud.com. La " +
-                                        "contraseña es la de tu cuenta; con verificación en dos " +
-                                        "pasos, pCloud manda un correo para aprobar el acceso."
-                                SubidaPrefs.NUBE_NEXTCLOUD ->
-                                    "Pon la dirección de tu servidor (por ejemplo " +
-                                        "https://nube.tudominio.com) y tu usuario. La app arma sola " +
-                                        "el resto del camino."
-                                else ->
-                                    "Escribe la dirección WebDAV tal como te la dio el servicio."
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Campo(urlNube, { urlNube = it; SubidaPrefs.nubeUrl(contexto, it) }, "Dirección del servidor")
-                        Campo(usuarioNube, { usuarioNube = it; SubidaPrefs.nubeUsuario(contexto, it) }, "Correo o usuario")
-                        CampoSecreto(claveNube, { claveNube = it; SubidaPrefs.nubeClave(contexto, it) }, "Contraseña")
-                        Campo(carpetaNube, { carpetaNube = it; SubidaPrefs.nubeCarpeta(contexto, it) }, "Carpeta en ${nombreDeNube(proveedorNube)}")
-                        BotonProbar(probando) {
-                            guardarCredenciales()
-                            probando = true
-                            aviso = null
-                            scope.launch {
-                                val destinoReal = destinoElegido(contexto)
-                                val resultado = withContext(Dispatchers.IO) {
-                                    destinoReal?.probar() ?: ResultadoPrueba.Fallo("No hay destino")
-                                }
-                                probando = false
-                                aviso = when (resultado) {
-                                    is ResultadoPrueba.Bien -> "El destino contestó bien."
-                                    is ResultadoPrueba.Fallo -> "No pude entrar: ${resultado.motivo}"
-                                }
-                                // Al entrar la contraseña, la app mira qué falta y lo baja sola.
-                                if (resultado is ResultadoPrueba.Bien) bajarDelDestino(conDatos = false)
-                            }
-                        }
-                    }
-                }
-            }
-
-            item {
+item {
                 Tarjeta {
                     Text("Qué se sube", style = MaterialTheme.typography.titleMedium)
                     FilaChips(
