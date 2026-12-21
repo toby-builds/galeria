@@ -105,6 +105,7 @@ object MotorSubida {
             else -> Unit
         }
 
+        val idDestino = destino.id
         val arranque = System.currentTimeMillis()
         val fotos = fotosDelTelefono(context, todo, limite)
         if (fotos.isEmpty()) {
@@ -118,13 +119,13 @@ object MotorSubida {
         var mal = 0
         for (foto in fotos) {
             // En "subir todo" no se repite lo que ya esta arriba.
-            if (todo && SubidaEstado.estadoDe(context, foto.idEstado)?.estado == SubidaEstado.SUBIDA) continue
+            if (todo && SubidaEstado.estadoDe(context, idDestino, foto.idEstado)?.estado == SubidaEstado.SUBIDA) continue
 
             // Un video de mas de 300 MB se queda fuera y se dice por que.
             if (foto.esVideo && foto.tamano > TOPE_VIDEO) {
                 mal++
                 SubidaEstado.anotar(
-                    context, foto.idEstado, foto.nombre, SubidaEstado.FALLO,
+                    context, idDestino, foto.idEstado, foto.nombre, SubidaEstado.FALLO,
                     "Video de más de 300 MB: no se sube",
                 )
                 continue
@@ -135,7 +136,7 @@ object MotorSubida {
             if (temporal == null) {
                 mal++
                 SubidaEstado.anotar(
-                    context, foto.idEstado, foto.nombre, SubidaEstado.FALLO,
+                    context, idDestino, foto.idEstado, foto.nombre, SubidaEstado.FALLO,
                     "No pude leer el archivo del teléfono",
                 )
                 continue
@@ -159,14 +160,14 @@ object MotorSubida {
                     is ResultadoSubida.Fallo -> {
                         mal++
                         SubidaEstado.anotar(
-                            context, foto.idEstado, foto.nombre, SubidaEstado.FALLO, resultado.motivo,
+                            context, idDestino, foto.idEstado, foto.nombre, SubidaEstado.FALLO, resultado.motivo,
                         )
                     }
                 }
             } catch (e: Exception) {
                 mal++
                 SubidaEstado.anotar(
-                    context, foto.idEstado, foto.nombre, SubidaEstado.FALLO, motivoDe(e),
+                    context, idDestino, foto.idEstado, foto.nombre, SubidaEstado.FALLO, motivoDe(e),
                 )
             } finally {
                 temporal.delete()
