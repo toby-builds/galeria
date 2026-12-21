@@ -13,7 +13,7 @@ on:
         default: "50819806595"
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 jobs:
@@ -77,3 +77,20 @@ jobs:
           path: capturas/
           if-no-files-found: warn
           retention-days: 14
+
+      # Las capturas tambien van a una rama del repo, para poder verlas sin
+      # descargar el artefacto (que pide sesion).
+      - name: Publicar las capturas en la rama capturas-subida
+        if: always()
+        run: |
+          set -e
+          [ -d capturas ] || exit 0
+          rm -rf /tmp/cap && mkdir -p /tmp/cap && cd /tmp/cap
+          git init -q
+          git config user.email "build@galeria.local"
+          git config user.name "Galeria build"
+          git checkout -q -b capturas-subida
+          cp -r "$GITHUB_WORKSPACE/capturas/." . || true
+          git add -A
+          git commit -q -m "Capturas de la subida (run ${{ github.run_id }})" || true
+          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-subida
