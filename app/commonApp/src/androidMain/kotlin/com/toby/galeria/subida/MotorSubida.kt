@@ -10,6 +10,7 @@ package com.toby.galeria.subida
 import android.content.ContentUris
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
@@ -84,6 +85,16 @@ object MotorSubida {
         }
         val destino = destinoElegido(context)
             ?: return@withContext Resumen(0, 0, "No hay ningún destino elegido")
+
+        // Un destino a medias no se toca. Antes, sin contraseña, el pedido salia sin
+        // credenciales, el servidor contestaba 401 y la pantalla decia "el servidor no
+        // me dejo crear la carpeta", que era mentira: lo que faltaba era conectarlo.
+        destino.falta()?.let { falta ->
+            return@withContext Resumen(
+                0, 0,
+                "Falta conectar el destino: falta $falta. Escríbelo en Subir y dale a Guardar y probar.",
+            )
+        }
 
         // La carpeta del destino tiene que existir antes de subir. Si no se puede
         // crear, se dice aquí y no se sube nada: nunca fallar en silencio foto por foto.
@@ -249,20 +260,40 @@ object MotorSubida {
     /** Las carpetas del telefono (fotos y videos), con cuantas tiene cada una. */
     fun carpetasDelTelefono(context: Context): List<Carpeta> {
         val columnas = arrayOf(
+            MediaStore.MediaColumns._ID,
+            MediaStore.MediaColumns.DISPLAY_NAME,
+            MediaStore.MediaColumns.SIZE,
             MediaStore.MediaColumns.BUCKET_DISPLAY_NAME,
             MediaStore.MediaColumns.RELATIVE_PATH,
         )
+        // Lo que la galeria no muestra no se cuenta. La papelera del telefono y los
+        // archivos a medio escribir siguen en el indice de Android, y sumaban de mas:
+        // una carpeta con 9 fotos llegaba a decir 19.
+        val soloVisibles = when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ->
+                "${MediaStore.MediaColumns.IS_TRASHED} = 0 AND ${MediaStore.MediaColumns.IS_PENDING} = 0"
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
+                "${MediaStore.MediaColumns.IS_PENDING} = 0"
+            else -> null
+        }
         val fotos = LinkedHashMap<String, Pair<String, Int>>()
         val videos = LinkedHashMap<String, Int>()
+        // El mismo archivo indexado dos veces (pasa al moverlo de carpeta) no cuenta doble.
+        val vistos = HashSet<String>()
         for ((coleccion, esVideo) in coleccionesDelTelefono()) {
             try {
-                context.contentResolver.query(coleccion, columnas, null, null, null)?.use { cursor ->
+                context.contentResolver.query(coleccion, columnas, soloVisibles, null, null)?.use { cursor ->
                     val colBucket = cursor.getColumnIndex(MediaStore.MediaColumns.BUCKET_DISPLAY_NAME)
                     val colRuta = cursor.getColumnIndex(MediaStore.MediaColumns.RELATIVE_PATH)
+                    val colNombre = cursor.getColumnIndex(MediaStore.MediaColumns.DISPLAY_NAME)
+                    val colTamano = cursor.getColumnIndex(MediaStore.MediaColumns.SIZE)
                     while (cursor.moveToNext()) {
                         val bucket = if (colBucket >= 0) cursor.getString(colBucket) else null
                         val ruta = if (colRuta >= 0) cursor.getString(colRuta) else null
+                        val nombreArchivo = if (colNombre >= 0) cursor.getString(colNombre) else null
+                        val tamano = if (colTamano >= 0) cursor.getLong(colTamano) else 0L
                         val clave = claveDeCarpeta(ruta, bucket)
+                        if (!vistos.add("$clave|${nombreArchivo.orEmpty()}|$tamano")) continue
                         val nombre = nombreDeCarpeta(clave, bucket)
                         if (esVideo) {
                             videos[clave] = (videos[clave] ?: 0) + 1
