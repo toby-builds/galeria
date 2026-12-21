@@ -1,8 +1,10 @@
 # Galeria — estado del proyecto
 
+> **APARCADA el 2026-12-20 22:40** por decision de Toby ("doy por finalizada la aplicacion de galeria"). La usa como galeria principal para ver como se comporta; el respaldo cifrado queda para mas adelante: falta la pantalla de activacion y la migracion de casi duplicados. Al retomar, se retoma desde esta rama, commit 7fea727.
+
 App de fotos propia de Toby, tipo Apple Photos por dentro y por fuera, con buscador estilo Google Photos y un interruptor de sincronizacion hacia su servidor (R2). Nada se le entrega hasta que este completa, compilada y con las pantallas revisadas.
 
-Ultima actualizacion: 2026-12-19 18:00 (America/Caracas)
+Ultima actualizacion: 2026-12-20 22:40 (America/Caracas)
 
 ## Base
 
