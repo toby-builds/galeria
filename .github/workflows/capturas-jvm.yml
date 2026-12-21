@@ -34,8 +34,12 @@ jobs:
 
       - name: Dibujar las capturas
         run: |
+          set +e
           ./gradlew --no-daemon --stacktrace :app:commonApp:testAndroidHostTest \
-            --tests "com.toby.galeria.subida.CapturasSubidaTest"
+            --tests "com.toby.galeria.subida.CapturasSubidaTest" 2>&1 | tee /tmp/capturas.log
+          estado=${PIPESTATUS[0]}
+          echo "salida de gradle: $estado"
+          exit $estado
 
       - name: Guardar las imagenes
         if: always()
@@ -50,13 +54,15 @@ jobs:
         if: always()
         run: |
           set -e
-          [ -d app/commonApp/build/capturas ] || exit 0
+          cp /tmp/capturas.log /tmp/capturas.log.bak 2>/dev/null || true
+          [ -d app/commonApp/build/capturas ] || mkdir -p app/commonApp/build/capturas
           rm -rf /tmp/cap && mkdir -p /tmp/cap && cd /tmp/cap
           git init -q
           git config user.email "build@galeria.local"
           git config user.name "Galeria build"
           git checkout -q -b capturas-jvm
           cp "$GITHUB_WORKSPACE"/app/commonApp/build/capturas/*.png . || true
+          cp /tmp/capturas.log motivo.txt 2>/dev/null || echo "sin registro" > motivo.txt
           git add -A
           git commit -q -m "Capturas sin emulador (run ${{ github.run_id }})" || true
           git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-jvm
