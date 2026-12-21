@@ -51,6 +51,7 @@ import com.dot.gallery.core.ml.ModelManager
 import me.tatarka.inject.annotations.Inject
 import com.dot.gallery.core.logging.printError
 import com.dot.gallery.core.logging.printWarn
+import com.dot.gallery.core.smart.PuertaDeCalculo
 
 
 class SmartScanWorker @Inject constructor(
@@ -86,6 +87,9 @@ class SmartScanWorker @Inject constructor(
                 .getOrNull() ?: (2 to 5)
             if (!enVentanaNocturna(ventana.first, ventana.second)) {
                 return@withLogScope WorkerResult.Retry(reason = "fuera de la ventana nocturna")
+            }
+            if (!PuertaDeCalculo.esperarTurno(appContext, 20000L)) {
+                return@withLogScope WorkerResult.Retry(reason = "puerta: " + PuertaDeCalculo.motivoDeBloqueo(appContext))
             }
         }
         val now = System.currentTimeMillis()
@@ -154,7 +158,9 @@ class SmartScanWorker @Inject constructor(
                         var index = 0
                         while (index < branch.size) {
                             val phase = branch[index]
-                            if (dao.getPhase(runId, phase)?.status in RUNNABLE_STATUSES) dispatchPhase(phase)
+                            if (dao.getPhase(runId, phase)?.status in RUNNABLE_STATUSES) {
+                                PuertaDeCalculo.conHueco { dispatchPhase(phase) }
+                            }
                             if (dao.getPhase(runId, phase)?.status !in RUNNABLE_STATUSES) index++
                         }
                     }
@@ -437,3 +443,4 @@ internal fun enVentanaNocturna(
         else -> hora >= desde || hora < hasta
     }
 }
+

@@ -14,6 +14,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.WindowManager
+import android.view.MotionEvent
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -111,6 +112,7 @@ import com.dot.gallery.core.activeDataStore
 import com.dot.gallery.domain.settings.toSnapshotMap
 import com.dot.gallery.core.logging.printWarning
 import com.dot.gallery.injection.injectViewModel
+import com.dot.gallery.core.smart.PuertaDeCalculo
 
 
 class MainActivity : AppCompatActivity() {
@@ -131,6 +133,13 @@ class MainActivity : AppCompatActivity() {
      * the value is held here until the composition's navigation actions exist.
      */
     private val widgetMediaDeepLink = MutableStateFlow(-1L)
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN || ev.actionMasked == MotionEvent.ACTION_MOVE) {
+            PuertaDeCalculo.anotarToque()
+        }
+        return super.dispatchTouchEvent(ev)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val activitySpan = StartupTracer.begin("MainActivity.onCreate")
