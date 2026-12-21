@@ -45,3 +45,24 @@ fun CarruselRecuerdos() {
     val escena = escena("stories-carousel") ?: return
     DocsSceneHost(scene = escena, state = null, theme = "light")
 }
+
+@Preview(name = "Subir con R2", widthDp = ANCHO, heightDp = ALTO, showBackground = true)
+@Composable
+fun SubirConR2() {
+    val escena = escena("settings-subida") ?: return
+    DocsSceneHost(scene = escena, state = "r2", theme = "light")
+}
+
+@Preview(name = "Subir con Koofr sin conectar", widthDp = ANCHO, heightDp = ALTO, showBackground = true)
+@Composable
+fun SubirKoofrSinConectar() {
+    val escena = escena("settings-subida") ?: return
+    DocsSceneHost(scene = escena, state = "koofr-sin-conectar", theme = "light")
+}
+
+@Preview(name = "Subir en oscuro", widthDp = ANCHO, heightDp = ALTO, showBackground = true)
+@Composable
+fun SubirOscuro() {
+    val escena = escena("settings-subida") ?: return
+    DocsSceneHost(scene = escena, state = "r2", theme = "dark")
+}
