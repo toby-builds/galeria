@@ -1,0 +1,95 @@
+appId: com.dot.gallery
+---
+- launchApp:
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+# Asistente de primera vez.
+- repeat:
+    times: 10
+    commands:
+      - tapOn:
+          text: "Empecemos"
+          optional: true
+      - tapOn:
+          text: "Continuar"
+          optional: true
+      - tapOn:
+          text: "Saltar"
+          optional: true
+      - tapOn:
+          text: "Ahora no"
+          optional: true
+      - tapOn:
+          text: "Permitir"
+          optional: true
+      - tapOn:
+          text: "Mientras se usa la app"
+          optional: true
+      - tapOn:
+          text: "Empezar a explorar"
+          optional: true
+      - waitForAnimationToEnd
+- takeScreenshot: 01-biblioteca
+# Ajustes: la fila nueva "Subir".
+- tapOn:
+    point: "91%,7%"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Ajustes"
+    optional: true
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      text: "Subir"
+    direction: DOWN
+    optional: true
+- takeScreenshot: 10-ajustes-fila-subir
+- tapOn:
+    text: "Subir"
+    optional: true
+- waitForAnimationToEnd
+# Apagada: nada sale del telefono.
+- takeScreenshot: 11-subir-apagada
+- tapOn:
+    text: "Subir fotos"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 12-subir-encendida
+# Selector de destino: R2 elegido, Mega visible como pendiente.
+- scrollUntilVisible:
+    element:
+      text: "A dónde van"
+    direction: DOWN
+    optional: true
+- takeScreenshot: 13-selector-destino
+# Estado y subida real contra el WebDAV de prueba.
+- scrollUntilVisible:
+    element:
+      text: "Subir todo"
+    direction: DOWN
+    optional: true
+- tapOn:
+    text: "Subir todo"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 14-subiendo
+- extendedWaitUntil:
+    visible:
+      text: ".*subidas.*"
+    timeout: 120000
+    optional: true
+- takeScreenshot: 15-subida-hecha
+- scrollUntilVisible:
+    element:
+      text: "Cómo va"
+    direction: UP
+    optional: true
+- takeScreenshot: 16-estado
+- scrollUntilVisible:
+    element:
+      text: "A dónde van"
+    direction: UP
+    optional: true
+- takeScreenshot: 17-destino-final
