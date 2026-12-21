@@ -87,7 +87,7 @@ import com.dot.gallery.core.logging.printDebug
 import com.dot.gallery.core.logging.printInfo
 import com.dot.gallery.core.logging.printWarn
 import com.dot.gallery.domain.model.parseCaptureTimestamp
-
+import com.dot.gallery.core.backup.CifradoFotos
 
 internal fun canCacheWebDavChecksum(etag: String): Boolean = etag.isNotBlank()
 
@@ -671,18 +671,20 @@ open class WebDavMediaProvider(
             try {
                 val client = webDavClient ?: throw IllegalStateException("Not configured")
                 val configId = currentConfig?.id ?: 0L
+                val llave = com.dot.gallery.core.backup.CifradoFotos.leerLlaveLocal(context)
+                    ?: return@withContext Result.failure(IllegalStateException("cifrado no configurado: falta la contrasena"))
                 val inputStream = context.contentResolver.openInputStream(localMedia.getUri())
                     ?: return@withContext Result.failure(Exception("Cannot open media file"))
                 val fileName = localMedia.label
-                val remotePath = deterministicRemoteId(localMedia, targetPath)
+                val remotePath = (targetPath?.trimEnd('/') ?: dialect.defaultUploadFolder) + "/" + CifradoFotos.nombreRemoto(fileName)
                 val mimeType = localMedia.mimeType
                 val tempFile = File(context.cacheDir, "wd_upload_${System.currentTimeMillis()}_$fileName")
+                val encryptedFile = File(context.cacheDir, "wd_enc_${System.currentTimeMillis()}_$fileName")
                 try {
                     inputStream.use { i -> tempFile.outputStream().use { o -> i.copyTo(o) } }
-                    // Servers reject a PUT into a missing collection (often 403/409), so
-                    // create the target folder chain before uploading.
+                    CifradoFotos.cifrarArchivo(llave, tempFile, encryptedFile, fileName, mimeType)
                     client.ensureParentCollections(remotePath)
-                    client.upload(remotePath, tempFile, mimeType)
+                    client.upload(remotePath, encryptedFile, mimeType)
                     val entity = CloudMediaEntity(
                         remoteId = remotePath,
                         providerType = dialect.providerType,
@@ -692,7 +694,7 @@ open class WebDavMediaProvider(
                         relativePath = remotePath.substringBeforeLast('/'),
                         mimeType = mimeType,
                         timestamp = System.currentTimeMillis(),
-                        size = tempFile.length(),
+                        size = encryptedFile.length(),
                         syncState = SyncState.SYNCED,
                         localCopyPath = localMedia.getUri().toString()
                     )
@@ -700,6 +702,7 @@ open class WebDavMediaProvider(
                     Result.success(entity)
                 } finally {
                     tempFile.delete()
+                    encryptedFile.delete()
                 }
             } catch (e: Exception) {
                 Result.failure(e)
@@ -716,7 +719,7 @@ open class WebDavMediaProvider(
         copyMutex.withLock {
             try {
                 val client = webDavClient ?: throw IllegalStateException("Not configured")
-                val initialPath = remoteAlbumFilePath(remoteAlbumId, media.label)
+                val initialPath = remoteAlbumFilePath(remoteAlbumId, CifradoFotos.nombreRemoto(media.label))
                 if (remoteFileExists(client, initialPath) && checksum != null &&
                     client.sha1(initialPath).equals(checksum, ignoreCase = true)
                 ) {
@@ -730,7 +733,7 @@ open class WebDavMediaProvider(
                 while (remoteFileExists(client, remotePath)) {
                     remotePath = remoteAlbumFilePath(
                         remoteAlbumId,
-                        remoteCopyFileName(media.label, copyNumber++)
+                        CifradoFotos.nombreRemoto(remoteCopyFileName(media.label, copyNumber++))
                     )
                 }
                 writeCopyAsset(client, media, remotePath, checksum).fold(
@@ -767,14 +770,17 @@ open class WebDavMediaProvider(
         checksum: String?
     ): Result<CloudMediaEntity> = try {
         val configId = currentConfig?.id ?: throw IllegalStateException("Not configured")
+        val llave = CifradoFotos.leerLlaveLocal(context) ?: throw IllegalStateException("cifrado no configurado: falta la contrasena")
         val input = context.contentResolver.openInputStream(media.getUri())
             ?: return Result.failure(Exception("Cannot open media file"))
         val tempFile = File(context.cacheDir, "wd_copy_${System.currentTimeMillis()}_${media.label}")
+        val encryptedFile = File(context.cacheDir, "wd_enc_copy_${System.currentTimeMillis()}_${media.label}")
         try {
             input.use { source -> tempFile.outputStream().use { source.copyTo(it) } }
+            CifradoFotos.cifrarArchivo(llave, tempFile, encryptedFile, media.label, media.mimeType)
             client.ensureParentCollections(remotePath)
             try {
-                client.upload(remotePath, tempFile, media.mimeType, overwrite = false)
+                client.upload(remotePath, encryptedFile, media.mimeType, overwrite = false)
             } catch (e: Exception) {
                 val verified = checksum != null && runCatching {
                     client.sha1(remotePath).equals(checksum, ignoreCase = true)
@@ -794,7 +800,7 @@ open class WebDavMediaProvider(
                 relativePath = remotePath.substringBeforeLast('/'),
                 mimeType = media.mimeType,
                 timestamp = System.currentTimeMillis(),
-                size = tempFile.length(),
+                size = encryptedFile.length(),
                 syncState = SyncState.SYNCED,
                 localCopyPath = media.getUri().toString(),
                 contentHash = checksum
@@ -803,6 +809,7 @@ open class WebDavMediaProvider(
             Result.success(entity)
         } finally {
             tempFile.delete()
+            encryptedFile.delete()
         }
     } catch (e: CancellationException) {
         throw e
@@ -828,10 +835,20 @@ open class WebDavMediaProvider(
             val client = webDavClient ?: throw IllegalStateException("Not configured")
             val path = resolveRemotePath(remoteId)
             val bytes = client.download(path)
-            val ext = path.substringAfterLast('.', "")
-            val cacheFile = File(context.cacheDir, "wd_download_${remoteId.hashCode()}.$ext")
+            val cacheFile = File(context.cacheDir, "wd_download_${remoteId.hashCode()}")
             cacheFile.writeBytes(bytes)
-            Result.success(cacheFile.toUri())
+            if (path.endsWith(".gfa")) {
+                val llave = CifradoFotos.leerLlaveLocal(context) ?: throw IllegalStateException("cifrado no configurado: falta la contrasena")
+                val decryptedFile = File(context.cacheDir, "wd_dec_${remoteId.hashCode()}")
+                try {
+                    CifradoFotos.descifrarArchivo(llave, cacheFile, decryptedFile)
+                    Result.success(decryptedFile.toUri())
+                } finally {
+                    cacheFile.delete()
+                }
+            } else {
+                Result.success(cacheFile.toUri())
+            }
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -873,7 +890,7 @@ open class WebDavMediaProvider(
         try {
             val client = webDavClient ?: throw IllegalStateException("Not configured")
             val configId = currentConfig?.id ?: throw IllegalStateException("Not configured")
-            val remotePath = deterministicRemoteId(localMedia, targetPath)
+            val remotePath = (targetPath?.trimEnd('/') ?: dialect.defaultUploadFolder) + "/" + CifradoFotos.nombreRemoto(localMedia.label)
             val resource = client.findResource(remotePath)
                 ?.takeUnless { it.isCollection }
                 ?: return@withContext Result.success(false)
@@ -919,7 +936,7 @@ open class WebDavMediaProvider(
         withContext(Dispatchers.IO) {
             try {
                 val client = webDavClient ?: return@withContext false
-                val remotePath = deterministicRemoteId(localMedia, targetPath)
+                val remotePath = (targetPath?.trimEnd('/') ?: dialect.defaultUploadFolder) + "/" + CifradoFotos.nombreRemoto(localMedia.label)
                 val resource = runCatching { client.propFind(remotePath, depth = 0) }
                     .getOrNull()?.firstOrNull() ?: return@withContext false
                 if (resource.isCollection) return@withContext false
@@ -1155,3 +1172,4 @@ open class WebDavMediaProvider(
         )
     }
 }
+
