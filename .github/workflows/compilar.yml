@@ -206,3 +206,17 @@ jobs:
             app/androidApp/build/outputs/**/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      # El APK de arm64 (el del telefono de Toby) tambien sale como release de
+      # prueba, con su propio tag para no chocar con el de x86_64.
+      - name: Publicar el APK como prueba
+        if: success()
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: galeria-prueba-${{ github.run_number }}-arm64
+          name: Galeria prueba ${{ github.run_number }} (arm64)
+          prerelease: true
+          files: app/androidApp/build/outputs/**/*.apk
+          body: |
+            Compilada de la rama `${{ github.ref_name }}`, commit `${{ github.sha }}`.
+            Version de prueba para el telefono: instalar encima de la anterior.
