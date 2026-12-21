@@ -73,6 +73,7 @@ fun SubidaPantalla() {
     var activa by remember { mutableStateOf(SubidaPrefs.activa(contexto)) }
     var destino by remember { mutableStateOf(SubidaPrefs.destino(contexto)) }
     var alcance by remember { mutableStateOf(SubidaPrefs.alcance(contexto)) }
+    var soloWifi by remember { mutableStateOf(SubidaPrefs.soloWifi(contexto)) }
 
     var urlR2 by remember { mutableStateOf(SubidaPrefs.r2Url(contexto)) }
     var usuarioR2 by remember { mutableStateOf(SubidaPrefs.r2Usuario(contexto)) }
@@ -702,6 +703,32 @@ fun SubidaPantalla() {
                             Text("Elegir más carpetas (${carpetas.size})")
                         }
                     }
+                }
+            }
+
+            item {
+                Tarjeta {
+                    Text("Con qué datos sube", style = MaterialTheme.typography.titleMedium)
+                    FilaChips(
+                        opciones = listOf(
+                            "solo_wifi" to "Solo por wifi",
+                            "wifi_datos" to "Wifi y datos",
+                        ),
+                        seleccionado = if (soloWifi) "solo_wifi" else "wifi_datos",
+                        onElegir = { valor ->
+                            soloWifi = valor == "solo_wifi"
+                            SubidaPrefs.soloWifi(contexto, soloWifi)
+                        },
+                    )
+                    Text(
+                        if (soloWifi)
+                            "Con datos móviles no sube nada: espera a que vuelva el wifi y sigue " +
+                                "solo. Los botones de abajo sí suben cuando los toques."
+                        else "Sube cada 15 minutos con wifi o con datos móviles, sin preguntar.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
                 }
             }
 

@@ -154,14 +154,25 @@ class ServicioSubida : Service() {
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (nm.getNotificationChannel(CANAL) == null) {
                 nm.createNotificationChannel(
-                    NotificationChannel(CANAL, "Subida de fotos", NotificationManager.IMPORTANCE_LOW)
+                    NotificationChannel(
+                        CANAL,
+                        "Subida de fotos",
+                        NotificationManager.IMPORTANCE_LOW,
+                    ).apply {
+                        // Discreto: sin sonido y sin vibración. No se puede quitar del todo
+                        // porque Android duerme la app sin un aviso en primer plano.
+                        setSound(null, null)
+                        enableVibration(false)
+                    }
                 )
             }
             val aviso: Notification = NotificationCompat.Builder(this, CANAL)
                 .setSmallIcon(com.dot.gallery.R.drawable.ic_cloud_upload)
                 .setContentTitle("Subiendo fotos")
-                .setContentText("Copiando lo nuevo a tu destino")
+                .setContentText("Copiando lo nuevo")
                 .setOngoing(true)
+                .setSilent(true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
                 .build()
             startForeground(AVISO, aviso)
         } catch (e: Throwable) {
