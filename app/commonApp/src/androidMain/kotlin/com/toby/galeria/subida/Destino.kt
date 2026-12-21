@@ -407,7 +407,15 @@ fun urlDeNube(proveedor: String, url: String, usuario: String): String {
     return if (quien.isEmpty()) "$limpia/remote.php/dav" else "$limpia/remote.php/dav/files/$quien"
 }
 
-/** Los destinos que la app sabe usar hoy. */
+/**
+ * Los destinos que la app ofrece hoy.
+ *
+ * Solo R2. Toby lo decidio asi el 21 dic 2026: "Si R2 funciona, dejale a R2
+ * solamente". Koofr, pCloud y las nubes que se anadian a mano quedan fuera de
+ * la pantalla hasta que esten probadas de verdad; el conector WebDAV
+ * ([DestinoWebDav]) se queda aqui para poder volver a ofrecerlas despues con
+ * solo anadir su entrada a esta lista.
+ */
 fun destinosDisponibles(contexto: android.content.Context): List<Destino> = listOf(
     DestinoWebDav(
         id = SubidaPrefs.DESTINO_R2,
@@ -418,32 +426,17 @@ fun destinosDisponibles(contexto: android.content.Context): List<Destino> = list
         clave = SubidaPrefs.r2Clave(contexto),
         carpeta = SubidaPrefs.r2Carpeta(contexto),
     ),
-    DestinoWebDav(
-        id = SubidaPrefs.DESTINO_KOOFR,
-        nombre = "Koofr",
-        detalle = "Tu Koofr, por WebDAV",
-        url = SubidaPrefs.koofrUrl(contexto),
-        usuario = SubidaPrefs.koofrUsuario(contexto),
-        clave = SubidaPrefs.koofrClave(contexto),
-        carpeta = SubidaPrefs.koofrCarpeta(contexto),
-        campoUsuario = "correo",
-        correoObligatorio = true,
-    ),
-    DestinoWebDav(
-        id = SubidaPrefs.DESTINO_NUBE,
-        nombre = nombreDeNube(SubidaPrefs.nubeProveedor(contexto)),
-        detalle = "Añadida por ti, por WebDAV",
-        url = urlDeNube(
-            SubidaPrefs.nubeProveedor(contexto),
-            SubidaPrefs.nubeUrl(contexto),
-            SubidaPrefs.nubeUsuario(contexto),
-        ),
-        usuario = SubidaPrefs.nubeUsuario(contexto),
-        clave = SubidaPrefs.nubeClave(contexto),
-        carpeta = SubidaPrefs.nubeCarpeta(contexto),
-    ),
 )
 
-/** Fabrica el destino elegido, o null si todavia no hay ninguno configurado. */
-fun destinoElegido(contexto: android.content.Context): Destino? =
-    destinosDisponibles(contexto).firstOrNull { it.id == SubidaPrefs.destino(contexto) }
+/**
+ * Fabrica el destino elegido.
+ *
+ * Si lo que quedo guardado ya no se ofrece (por ejemplo, Koofr de una version
+ * anterior), devuelve R2 en vez de null: asi la subida sigue funcionando y no
+ * aparece un "no hay destino" que el usuario no puede resolver.
+ */
+fun destinoElegido(contexto: android.content.Context): Destino? {
+    val destinos = destinosDisponibles(contexto)
+    val guardado = SubidaPrefs.destino(contexto)
+    return destinos.firstOrNull { it.id == guardado } ?: destinos.firstOrNull()
+}
