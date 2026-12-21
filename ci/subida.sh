@@ -67,8 +67,20 @@ i=0
 for FOTO in ci/fotos/f1.jpg ci/fotos/f2.jpg ci/fotos/f3.jpg; do
   [ -f "$FOTO" ] && adbq push "$FOTO" "/sdcard/DCIM/Camera/$(basename "$FOTO")"
 done
-adbq shell content call --uri content://media/ --method scan_volume --arg external_primary || true
-sleep 5
+# El escaneo no es instantaneo: se pide y se espera a que MediaStore las vea,
+# mirando el contador real, no con una espera fija.
+fotos_indexadas() {
+  local n
+  n=$(adbq shell content query --uri content://media/external/images/media --projection _id 2>/dev/null | grep -c "_id")
+  echo "fotos en MediaStore: ${n:-0}"
+  [ "${n:-0}" -ge 3 ]
+}
+for intento in 1 2 3 4 5 6; do
+  adbq shell content call --uri content://media/ --method scan_volume --arg external_primary || true
+  adbq shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/DCIM/Camera/ || true
+  if esperar_condicion "fotos indexadas (intento $intento)" fotos_indexadas; then break; fi
+done
+fotos_indexadas || echo "AVISO: MediaStore no ve las fotos; la prueba de subida no tendria nada que subir"
 
 # 4. Instalar la app.
 APK=$(find apk -name "*.apk" | head -1)
