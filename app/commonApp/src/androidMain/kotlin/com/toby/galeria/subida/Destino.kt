@@ -47,6 +47,15 @@ interface Destino {
     val nombre: String
     val detalle: String
 
+    /**
+     * Lo que le falta para estar conectado, o null si ya esta completo.
+     *
+     * Sirve para no salir a la red con un destino a medias: si falta la
+     * contrasena, el servidor contesta 401 y antes se contaba como si el
+     * servidor no dejara crear la carpeta, que era mentira.
+     */
+    fun falta(): String? = null
+
     /** Comprueba que se puede escribir ahi, sin subir nada. */
     suspend fun probar(): ResultadoPrueba
 
@@ -96,6 +105,13 @@ class DestinoWebDav(
 
     private val base: String = url.trim().trimEnd('/')
 
+    override fun falta(): String? = when {
+        base.isBlank() -> "la dirección del servidor"
+        usuario.isBlank() -> "el usuario"
+        clave.isBlank() -> "la contraseña"
+        else -> null
+    }
+
     private fun autorizacion(): String = Credentials.basic(usuario.trim(), clave.trim())
 
     /** Codifica un trozo de ruta para que quepa en la URL (espacios, acentos, enie). */
@@ -137,9 +153,13 @@ class DestinoWebDav(
                 clienteHttp.newCall(pedido).execute().use { respuesta ->
                     when (respuesta.code) {
                         in 200..299, 405 -> Unit // 405: ya existia
-                        401, 403 -> return ResultadoSubida.Fallo(
-                            "El servidor no me dejó crear la carpeta \"$parte\". " +
-                                "Revisa que el usuario tenga permiso para escribir."
+                        401 -> return ResultadoSubida.Fallo(
+                            "El servidor rechazó el usuario o la contraseña (401). " +
+                                "Revisa la contraseña de este destino y dale a Guardar y probar."
+                        )
+                        403 -> return ResultadoSubida.Fallo(
+                            "El servidor no deja escribir en esta cuenta (403). " +
+                                "Revisa que la cuenta tenga permiso en la carpeta del destino."
                         )
                         409 -> return ResultadoSubida.Fallo(
                             "No pude crear la carpeta \"$parte\": falta la carpeta de arriba."
