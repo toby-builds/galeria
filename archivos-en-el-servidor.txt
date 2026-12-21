@@ -1,0 +1,4 @@
+/tmp/dav/galeria/f1.jpg 203932 bytes
+/tmp/dav/galeria/f4.jpg 124293 bytes
+/tmp/dav/galeria/f3.jpg 89925 bytes
+/tmp/dav/galeria/f2.jpg 120852 bytes
