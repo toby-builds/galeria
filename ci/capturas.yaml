@@ -223,4 +223,9 @@ appId: com.dot.gallery
     point: "20%,30%"
     optional: true
 - waitForAnimationToEnd
+# El aviso de primera vez tapa la foto: se cierra para ver el visor de verdad.
+- tapOn:
+    text: "Ahora no"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: 04-visor
