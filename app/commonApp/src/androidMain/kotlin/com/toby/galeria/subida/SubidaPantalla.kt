@@ -112,6 +112,17 @@ fun SubidaPantalla() {
 
     // Encender arma la alarma (primera pasada en un minuto); apagar la desarma.
     fun cambiarActiva(valor: Boolean) {
+        if (valor) {
+            // Sin el destino completo no se enciende. Antes se encendia, la subida
+            // salia sin credenciales y el servidor contestaba 401: la pantalla decia
+            // "no me dejo crear la carpeta" cuando lo que faltaba era conectarlo.
+            val destinoReal = destinoElegido(contexto)
+            val falta = if (destinoReal == null) "elegir el destino" else destinoReal.falta()
+            if (falta != null) {
+                aviso = "No la enciendo todavía: falta $falta. Escríbelo aquí abajo y dale a Guardar y probar."
+                return
+            }
+        }
         activa = valor
         SubidaPrefs.activar(contexto, valor)
         // Al encender se fija el punto de partida: "lo nuevo" es lo que llegue desde ahora.
@@ -239,9 +250,12 @@ fun SubidaPantalla() {
             title = { Text("Quitar del destino") },
             text = {
                 Text(
-                    "Se van a mover $cuantas fotos de la carpeta del destino a una papelera " +
-                        "con la fecha de hoy. No se borra nada del teléfono y se puede recuperar " +
-                        "durante 30 días."
+                    if (cuantas == 0)
+                        "La app no tiene ninguna foto anotada como subida, así que no hay nada que quitar."
+                    else
+                        "Se van a mover $cuantas fotos que la app subió de la carpeta del destino a " +
+                            "una papelera con la fecha de hoy. No se borra nada del teléfono y se puede " +
+                            "recuperar durante 30 días."
                 )
             },
             confirmButton = {
@@ -269,7 +283,14 @@ fun SubidaPantalla() {
                             destinoReal.limpiarPapelera()
                         }
                         trabajando = false
-                        aviso = "$movidas movidas a la papelera, $problemas con problema."
+                        aviso = when {
+                            movidas == 0 && problemas == 0 ->
+                                "No había nada que quitar: la app no tiene ninguna foto subida a este destino."
+                            problemas == 0 ->
+                                "$movidas movidas a la papelera del destino. Se pueden recuperar 30 días."
+                            else ->
+                                "$movidas movidas a la papelera y $problemas no se pudieron mover."
+                        }
                         refrescar()
                     }
                 }) { Text("Quitar") }
@@ -440,6 +461,17 @@ fun SubidaPantalla() {
                             modifier = Modifier.padding(top = 8.dp),
                         )
                     }
+                    if (activa && destino.isNotBlank()) {
+                        val faltaDestino = destinoElegido(contexto)?.falta()
+                        if (faltaDestino != null) {
+                            Text(
+                                "Falta conectar el destino: $faltaDestino. Mientras tanto no se sube nada.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.padding(top = 8.dp),
+                            )
+                        }
+                    }
                 }
             }
 
@@ -510,10 +542,10 @@ fun SubidaPantalla() {
                 item {
                     Tarjeta {
                         Text("Tu R2", style = MaterialTheme.typography.titleMedium)
-                        Campo(urlR2, { urlR2 = it }, "Dirección del servidor")
-                        Campo(usuarioR2, { usuarioR2 = it }, "Usuario")
-                        Campo(claveR2, { claveR2 = it }, "Contraseña")
-                        Campo(carpetaR2, { carpetaR2 = it }, "Carpeta en R2 (bucket)")
+                        Campo(urlR2, { urlR2 = it; SubidaPrefs.r2Url(contexto, it) }, "Dirección del servidor")
+                        Campo(usuarioR2, { usuarioR2 = it; SubidaPrefs.r2Usuario(contexto, it) }, "Usuario")
+                        Campo(claveR2, { claveR2 = it; SubidaPrefs.r2Clave(contexto, it) }, "Contraseña")
+                        Campo(carpetaR2, { carpetaR2 = it; SubidaPrefs.r2Carpeta(contexto, it) }, "Carpeta en R2 (bucket)")
                         BotonProbar(probando) {
                             guardarCredenciales()
                             probando = true
@@ -546,9 +578,9 @@ fun SubidaPantalla() {
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Campo(usuarioKoofr, { usuarioKoofr = it }, "Correo de Koofr")
-                        Campo(claveKoofr, { claveKoofr = it }, "Contraseña de aplicación")
-                        Campo(carpetaKoofr, { carpetaKoofr = it }, "Carpeta en Koofr")
+                        Campo(usuarioKoofr, { usuarioKoofr = it; SubidaPrefs.koofrUsuario(contexto, it) }, "Correo de Koofr")
+                        Campo(claveKoofr, { claveKoofr = it; SubidaPrefs.koofrClave(contexto, it) }, "Contraseña de aplicación")
+                        Campo(carpetaKoofr, { carpetaKoofr = it; SubidaPrefs.koofrCarpeta(contexto, it) }, "Carpeta en Koofr")
                         BotonProbar(probando) {
                             guardarCredenciales()
                             probando = true
@@ -592,10 +624,10 @@ fun SubidaPantalla() {
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Campo(urlNube, { urlNube = it }, "Dirección del servidor")
-                        Campo(usuarioNube, { usuarioNube = it }, "Correo o usuario")
-                        Campo(claveNube, { claveNube = it }, "Contraseña")
-                        Campo(carpetaNube, { carpetaNube = it }, "Carpeta en ${nombreDeNube(proveedorNube)}")
+                        Campo(urlNube, { urlNube = it; SubidaPrefs.nubeUrl(contexto, it) }, "Dirección del servidor")
+                        Campo(usuarioNube, { usuarioNube = it; SubidaPrefs.nubeUsuario(contexto, it) }, "Correo o usuario")
+                        Campo(claveNube, { claveNube = it; SubidaPrefs.nubeClave(contexto, it) }, "Contraseña")
+                        Campo(carpetaNube, { carpetaNube = it; SubidaPrefs.nubeCarpeta(contexto, it) }, "Carpeta en ${nombreDeNube(proveedorNube)}")
                         BotonProbar(probando) {
                             guardarCredenciales()
                             probando = true
@@ -973,7 +1005,7 @@ private fun Tarjeta(contenido: @Composable () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) { contenido() }
