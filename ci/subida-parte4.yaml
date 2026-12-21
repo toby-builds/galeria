@@ -1,0 +1,53 @@
+appId: com.dot.gallery
+---
+# Carpeta nueva en el destino: se escribe un nombre con espacio y la app tiene que
+# crearla en el servidor (MKCOL) y avisar si no puede.
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    point: "91%,7%"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Ajustes"
+    optional: true
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      text: "Subir"
+    direction: DOWN
+    optional: true
+- tapOn:
+    text: "Subir"
+    optional: true
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      text: "A dónde van"
+    direction: DOWN
+    optional: true
+- tapOn:
+    text: "Cloudflare R2"
+    optional: true
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      text: "Carpeta en R2.*"
+    direction: DOWN
+    optional: true
+- tapOn:
+    text: "Carpeta en R2.*"
+    optional: true
+- eraseText
+- inputText: "Boveda de fotos"
+- hideKeyboard
+- waitForAnimationToEnd
+- takeScreenshot: 40-carpeta-nueva-escrita
+- tapOn:
+    text: "Guardar y probar"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*contestó bien.*|.*No pude.*"
+    timeout: 30000
+    optional: true
+- takeScreenshot: 41-carpeta-creada

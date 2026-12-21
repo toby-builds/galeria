@@ -1,0 +1,82 @@
+appId: com.dot.gallery
+---
+# Capturas de los puntos nuevos de la pantalla Subir.
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    point: "91%,7%"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Ajustes"
+    optional: true
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      text: "Subir"
+    direction: DOWN
+    optional: true
+- tapOn:
+    text: "Subir"
+    optional: true
+- waitForAnimationToEnd
+
+# 1) Interruptor de datos.
+- scrollUntilVisible:
+    element:
+      text: "Con qué datos sube"
+    direction: DOWN
+    optional: true
+- takeScreenshot: 30-con-que-datos
+
+# 2) Carpetas del teléfono (principales).
+- scrollUntilVisible:
+    element:
+      text: "Carpetas del teléfono"
+    direction: DOWN
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 31-carpetas-telefono
+
+# 3) Botón para ver todas.
+- scrollUntilVisible:
+    element:
+      text: "Elegir más carpetas.*"
+    direction: DOWN
+    optional: true
+- takeScreenshot: 32-boton-elegir-mas
+- tapOn:
+    text: "Elegir más carpetas.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 33-dialogo-todas-las-carpetas
+- tapOn:
+    text: "Listo"
+    optional: true
+- waitForAnimationToEnd
+
+# 4) Tarjeta de bajar.
+- scrollUntilVisible:
+    element:
+      text: "Bajar del destino"
+    direction: DOWN
+    optional: true
+- takeScreenshot: 34-bajar-del-destino
+
+# 5) Añadir nube.
+- scrollUntilVisible:
+    element:
+      text: "Añadir nube"
+    direction: UP
+    optional: true
+- takeScreenshot: 35-boton-anadir-nube
+- tapOn:
+    text: "Añadir nube"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 36-dialogo-anadir-nube
+- tapOn:
+    text: "pCloud"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 37-nube-pcloud

@@ -1,0 +1,40 @@
+appId: com.dot.gallery
+---
+# Con datos móviles (wifi apagado) la bajada tiene que preguntar antes.
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    point: "91%,7%"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Ajustes"
+    optional: true
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      text: "Subir"
+    direction: DOWN
+    optional: true
+- tapOn:
+    text: "Subir"
+    optional: true
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      text: "Bajar del destino"
+    direction: DOWN
+    optional: true
+- tapOn:
+    text: "Bajar ahora"
+    optional: true
+- extendedWaitUntil:
+    visible: "Bajar con datos móviles"
+    timeout: 60000
+    optional: true
+- takeScreenshot: 60-aviso-datos-moviles
+- tapOn:
+    text: "Mejor con wifi"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 61-cancelado

@@ -186,6 +186,12 @@ fun SubidaPantalla() {
                 avisoBajada = "Falta elegir el destino."
                 return@launch
             }
+            // Con datos móviles se pregunta ANTES de tocar la red: ni una petición.
+            if (!conDatos && MotorDescarga.enDatosMoviles(contexto)) {
+                pendientesDatos = null
+                preguntarDatos = true
+                return@launch
+            }
             bajando = true
             avisoBajada = null
             val faltan = withContext(Dispatchers.IO) { MotorDescarga.pendientes(contexto, destinoReal) }
@@ -197,12 +203,6 @@ fun SubidaPantalla() {
             if (faltan.cuantos == 0) {
                 bajando = false
                 avisoBajada = "No falta nada: el destino y el teléfono tienen lo mismo."
-                return@launch
-            }
-            if (!conDatos && MotorDescarga.enDatosMoviles(contexto)) {
-                bajando = false
-                pendientesDatos = faltan
-                preguntarDatos = true
                 return@launch
             }
             val resultado = withContext(Dispatchers.IO) {
@@ -287,8 +287,12 @@ fun SubidaPantalla() {
             title = { Text("Bajar con datos móviles") },
             text = {
                 Text(
-                    "Faltan ${faltan?.cuantos ?: 0} archivos, unos ${faltan?.megas ?: 0} MB. " +
-                        "Con datos móviles gasta de tu línea, que son 4 GB. ¿Bajar igual?"
+                    if (faltan == null)
+                        "Estás con datos móviles. Bajar gasta de tu línea, que son 4 GB. " +
+                            "¿Bajar igual?"
+                    else
+                        "Faltan ${faltan.cuantos} archivos, unos ${faltan.megas} MB. " +
+                            "Con datos móviles gasta de tu línea, que son 4 GB. ¿Bajar igual?"
                 )
             },
             confirmButton = {
