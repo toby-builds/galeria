@@ -232,6 +232,11 @@ timeout "$TOPE_MAESTRO" maestro test ci/subida-parte6.yaml; RC=$?
 [ $RC -ne 0 ] && echo "maestro parte 6 devolvio $RC"
 adbq shell svc wifi enable || true
 
+# 16b. Pantalla Subir: tema, R2 elegido y un destino sin conectar.
+timeout "$TOPE_MAESTRO" maestro test ci/subida-parte7.yaml; RC=$?
+[ $RC -eq 124 ] && echo "maestro parte 7 timeout"
+[ $RC -ne 0 ] && echo "maestro parte 7 devolvio $RC"
+
 # 17. Capturas de las dos tandas.
 find "$PWD" "$HOME/.maestro" -name "*.png" -newer /tmp/marca-capturas2 2>/dev/null | while read -r f; do
   cp "$f" capturas/ 2>/dev/null || true
