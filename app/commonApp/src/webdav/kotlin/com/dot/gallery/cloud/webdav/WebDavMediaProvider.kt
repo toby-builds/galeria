@@ -24,6 +24,8 @@ import com.dot.gallery.cloud.core.ProviderType
 import com.dot.gallery.cloud.core.SharedLinkInfo
 import com.dot.gallery.cloud.core.SyncState
 import com.dot.gallery.cloud.core.ThumbnailSize
+import com.dot.gallery.cloud.core.SobreCifrado
+import com.dot.gallery.cloud.core.RUTA_SOBRE_CIFRADO
 import com.dot.gallery.cloud.core.auth.CloudConnectionErrorKind
 import com.dot.gallery.cloud.core.auth.CloudConnectionException
 import com.dot.gallery.cloud.core.capabilities.RemoteAlbumCopyResult
@@ -161,7 +163,8 @@ open class WebDavMediaProvider(
 ) : RemoteMediaProvider,
     ShareLinkCapableProvider,
     RemoteAlbumWriteProvider,
-    Disconnectable {
+    Disconnectable,
+    SobreCifrado {
 
     override val providerType: ProviderType get() = dialect.providerType
     override val displayName: String get() = dialect.displayName
@@ -1171,5 +1174,30 @@ open class WebDavMediaProvider(
             fileId = serverFileId
         )
     }
-}
 
+    override suspend fun subirSobre(sobre: ByteArray): Result<Unit> = withContext(Dispatchers.IO) {
+        val client = webDavClient ?: return@withContext Result.failure(IllegalStateException("Not configured"))
+        val tempFile = File(context.cacheDir, "sobre_${System.currentTimeMillis()}.bin")
+        try {
+            tempFile.writeBytes(sobre)
+            client.ensureParentCollections(RUTA_SOBRE_CIFRADO)
+            client.upload(RUTA_SOBRE_CIFRADO, tempFile, "application/octet-stream", overwrite = true)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        } finally {
+            tempFile.delete()
+        }
+    }
+
+    override suspend fun bajarSobre(): Result<ByteArray?> = withContext(Dispatchers.IO) {
+        val client = webDavClient ?: return@withContext Result.failure(IllegalStateException("Not configured"))
+        try {
+            Result.success(client.download(RUTA_SOBRE_CIFRADO))
+        } catch (e: WebDavException) {
+            if (e.statusCode == 404) Result.success(null) else Result.failure(e)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+}
