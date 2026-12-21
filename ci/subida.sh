@@ -233,7 +233,72 @@ timeout "$TOPE_MAESTRO" maestro test ci/subida-parte6.yaml; RC=$?
 adbq shell svc wifi enable || true
 
 # 16b. Pantalla Subir: tema, R2 elegido y un destino sin conectar.
-timeout "$TOPE_MAESTRO" maestro test ci/subida-parte7.yaml; RC=$?
+cat > /tmp/subida-parte7.yaml <<'FLUJO'
+appId: com.dot.gallery
+---
+- launchApp:
+    stopApp: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- tapOn:
+    point: "91%,7%"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Ajustes"
+    optional: true
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      text: "Subir"
+    direction: DOWN
+    optional: true
+- tapOn:
+    text: "Subir"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 70-tema
+- scrollUntilVisible:
+    element:
+      text: "Cloudflare R2"
+    direction: DOWN
+    optional: true
+- tapOn:
+    text: "Cloudflare R2"
+    optional: true
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      text: "Tu R2"
+    direction: DOWN
+    optional: true
+- takeScreenshot: 71-r2-elegido
+- scrollUntilVisible:
+    element:
+      text: "Koofr"
+    direction: UP
+    optional: true
+- tapOn:
+    text: "Koofr"
+    optional: true
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      text: "Tu Koofr"
+    direction: DOWN
+    optional: true
+- takeScreenshot: 72-koofr-sin-conectar
+- tapOn:
+    text: "Ver"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 73-contrasena-visible
+- tapOn:
+    text: "Ocultar"
+    optional: true
+FLUJO
+timeout "$TOPE_MAESTRO" maestro test /tmp/subida-parte7.yaml; RC=$?
 [ $RC -eq 124 ] && echo "maestro parte 7 timeout"
 [ $RC -ne 0 ] && echo "maestro parte 7 devolvio $RC"
 
