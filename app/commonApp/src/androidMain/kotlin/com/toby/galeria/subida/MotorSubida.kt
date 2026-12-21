@@ -131,7 +131,7 @@ object MotorSubida {
                 continue
             }
 
-            SubidaEstado.anotar(context, foto.idEstado, foto.nombre, SubidaEstado.SUBIENDO)
+            SubidaEstado.anotar(context, idDestino, foto.idEstado, foto.nombre, SubidaEstado.SUBIENDO)
             val temporal = copiarATemporal(context, foto)
             if (temporal == null) {
                 mal++
@@ -154,7 +154,7 @@ object MotorSubida {
                 when (resultado) {
                     is ResultadoSubida.Bien -> {
                         bien++
-                        SubidaEstado.anotar(context, foto.idEstado, foto.nombre, SubidaEstado.SUBIDA)
+                        SubidaEstado.anotar(context, idDestino, foto.idEstado, foto.nombre, SubidaEstado.SUBIDA)
                         SubidaPrefs.ultimaCopia(context, System.currentTimeMillis())
                     }
                     is ResultadoSubida.Fallo -> {
