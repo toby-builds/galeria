@@ -532,3 +532,23 @@ Commit con todo: c381e41.
   seguidas ("MediaStore no las vio", "la app ve fotos: 0"); la cuarta salio en verde. Ojo: el
   recorrido parte "Pictures/WhatsApp Images" en dos carpetas por el espacio, asi que el emulador
   nunca tuvo esa carpeta.
+
+## 2026-12-21 — Subida de fotos (encargo de Toby)
+
+- Paquete nuevo `com.toby.galeria.subida` (todo dentro de `app/commonApp/src/androidMain`):
+  - `SubidaPrefs`: interruptor `activa` APAGADO por defecto, destino, alcance, datos del R2, marcas de tiempo.
+  - `Destino.kt`: interfaz `Destino` (id, nombre, detalle, probar, subir) y `DestinoWebDav` para el R2 por WebDAV. Mega queda fuera a proposito: su API pide login con derivacion de clave y subida cifrada, y no se puede probar sin la cuenta de Toby. En el selector aparece como "Pronto — falta conectarlo".
+  - `MotorSubida`: recorre MediaStore (solo imagenes), copia cada foto a cache y la sube; en "todo" no repite lo que ya esta arriba; deja marca de revision para "solo lo nuevo".
+  - `SubidaEstado`: estado por foto (pendiente/subiendo/subida/fallo + motivo) en SharedPreferences.
+  - `SubidaProgramada` + `ServicioSubida`: alarma cada 15 min (`setAndAllowWhileIdle`), receptor que arranca un servicio en primer plano, rearme al encender el telefono. Encender el interruptor arma la primera pasada en 1 minuto; apagarlo la desarma.
+  - `SubidaPantalla`: pantalla "Subir" en Ajustes (fila propia, texto fijo en espanol), con interruptor, selector de destino, datos del R2 con "Guardar y probar", alcance nuevos/todo, contadores, "Subir ahora"/"Subir todo" y lista de fallos con su motivo.
+- Manifest: servicio `dataSync`, receptores y permisos ya existentes.
+- Prueba en el emulador: `.github/workflows/subida.yml` + `ci/subida.sh` + `ci/subida-parte1.yaml`/`ci/subida-parte2.yaml`. Monta wsgidav en el host, enciende el interruptor por la interfaz, mete una foto nueva y espera la pasada automatica; luego "Subir todo". Falla si el servidor no recibe los archivos.
+- Primera prueba con subida real: corrida 50834232294, 3 fotos en `/galeria/` con sus bytes exactos.
+- APK de prueba (no oficial): release `prueba-subida-600144`.
+
+## Pendiente (mismo encargo)
+
+1. Mega como destino real, cuando se pueda probar con la cuenta de Toby.
+2. Cifrado encima de la subida (siguiente pasada aprobada).
+3. Arreglo de la busqueda (pedido por Toby, va despues de la subida): resultados en dos secciones (Personas y Textos), la difusa solo por nombre de archivo y album con umbral alto, y el contador con las coincidencias reales. Hoy `allMedia.parseFuzzySearch(query)` compara contra `UriMedia.toString()` y por eso "hija" devuelve 120 fotos.
