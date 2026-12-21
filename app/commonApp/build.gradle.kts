@@ -33,6 +33,13 @@ kotlin {
             jvmTarget.set(JvmTarget.JVM_17)
             freeCompilerArgs.add("-Xcontext-parameters")
         }
+        // Capturas sin emulador (Roborazzi): los recursos de Android tienen que
+        // estar disponibles en las pruebas de JVM.
+        testOptions {
+            unitTests {
+                isIncludeAndroidResources = true
+            }
+        }
     }
 
     jvm("desktop") {
@@ -196,6 +203,11 @@ kotlin {
                 implementation(libs.kotlinx.coroutines.test)
                 implementation(libs.kotlinx.datetime)
                 implementation(libs.kmpworker.testing)
+                // Capturas de pantalla sin emulador: Compose + Robolectric + Roborazzi.
+                implementation(libs.compose.ui.test.junit4)
+                implementation(libs.robolectric)
+                implementation(libs.roborazzi)
+                implementation(libs.roborazzi.compose)
             }
         }
 
@@ -442,3 +454,8 @@ val includeNfs: Boolean
             false
         }
     }
+
+// Las capturas se graban al correr las pruebas de JVM (sin emulador).
+tasks.withType<Test>().configureEach {
+    systemProperty("roborazzi.test.record", "true")
+}
