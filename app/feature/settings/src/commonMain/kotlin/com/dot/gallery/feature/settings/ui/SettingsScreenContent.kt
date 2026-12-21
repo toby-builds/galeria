@@ -163,8 +163,9 @@ fun SettingsScreenContent(
         )
         val subidaPref = rememberPreference(
             icon = Icons.Outlined.CloudUpload,
-            title = stringResource(Res.string.settings_subida),
-            summary = stringResource(Res.string.settings_subida_summary),
+            // Texto fijo en espanol: esta fila es de la subida propia de Toby.
+            title = "Subir",
+            summary = "Copia tus fotos a tu destino propio. Apagado por defecto",
             onClick = { actions.onNavigate(SettingsRoute.SUBIDA) },
             screenPosition = Position.Top
         )
