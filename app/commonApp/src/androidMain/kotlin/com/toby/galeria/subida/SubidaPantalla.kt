@@ -11,6 +11,7 @@ package com.toby.galeria.subida
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,6 +56,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dot.gallery.core.LocalEventHandler
@@ -97,8 +102,8 @@ fun SubidaPantalla() {
 
     var carpetas by remember { mutableStateOf<List<MotorSubida.Carpeta>>(emptyList()) }
     var elegidas by remember { mutableStateOf(SubidaPrefs.carpetas(contexto)) }
-    var contadores by remember { mutableStateOf(SubidaEstado.contar(contexto)) }
-    var fallos by remember { mutableStateOf(SubidaEstado.fallos(contexto)) }
+    var contadores by remember { mutableStateOf(SubidaEstado.contar(contexto, destino)) }
+    var fallos by remember { mutableStateOf(SubidaEstado.fallos(contexto, destino)) }
     var trabajando by remember { mutableStateOf(false) }
     var aviso by remember { mutableStateOf<String?>(null) }
     var probando by remember { mutableStateOf(false) }
@@ -106,9 +111,13 @@ fun SubidaPantalla() {
     var verTodas by remember { mutableStateOf(false) }
 
     fun refrescar() {
-        contadores = SubidaEstado.contar(contexto)
-        fallos = SubidaEstado.fallos(contexto)
+        contadores = SubidaEstado.contar(contexto, destino)
+        fallos = SubidaEstado.fallos(contexto, destino)
     }
+
+    // Al cambiar de destino, lo que se ve es el estado de ese destino: antes el
+    // contador, el boton de quitar y el ultimo aviso eran los mismos para todos.
+    LaunchedEffect(destino) { refrescar() }
 
     // Encender arma la alarma (primera pasada en un minuto); apagar la desarma.
     fun cambiarActiva(valor: Boolean) {
@@ -270,7 +279,7 @@ fun SubidaPantalla() {
                             aviso = "No hay destino elegido."
                             return@launch
                         }
-                        val lista = SubidaEstado.subidas(contexto)
+                        val lista = SubidaEstado.subidas(contexto, destino)
                         var movidas = 0
                         var problemas = 0
                         withContext(Dispatchers.IO) {
@@ -544,7 +553,7 @@ fun SubidaPantalla() {
                         Text("Tu R2", style = MaterialTheme.typography.titleMedium)
                         Campo(urlR2, { urlR2 = it; SubidaPrefs.r2Url(contexto, it) }, "Dirección del servidor")
                         Campo(usuarioR2, { usuarioR2 = it; SubidaPrefs.r2Usuario(contexto, it) }, "Usuario")
-                        Campo(claveR2, { claveR2 = it; SubidaPrefs.r2Clave(contexto, it) }, "Contraseña")
+                        CampoSecreto(claveR2, { claveR2 = it; SubidaPrefs.r2Clave(contexto, it) }, "Contraseña")
                         Campo(carpetaR2, { carpetaR2 = it; SubidaPrefs.r2Carpeta(contexto, it) }, "Carpeta en R2 (bucket)")
                         BotonProbar(probando) {
                             guardarCredenciales()
@@ -587,7 +596,7 @@ fun SubidaPantalla() {
                                 color = MaterialTheme.colorScheme.error,
                             )
                         }
-                        Campo(claveKoofr, { claveKoofr = it; SubidaPrefs.koofrClave(contexto, it) }, "Contraseña de aplicación")
+                        CampoSecreto(claveKoofr, { claveKoofr = it; SubidaPrefs.koofrClave(contexto, it) }, "Contraseña de aplicación")
                         Campo(carpetaKoofr, { carpetaKoofr = it; SubidaPrefs.koofrCarpeta(contexto, it) }, "Carpeta en Koofr")
                         BotonProbar(probando) {
                             guardarCredenciales()
@@ -634,7 +643,7 @@ fun SubidaPantalla() {
                         )
                         Campo(urlNube, { urlNube = it; SubidaPrefs.nubeUrl(contexto, it) }, "Dirección del servidor")
                         Campo(usuarioNube, { usuarioNube = it; SubidaPrefs.nubeUsuario(contexto, it) }, "Correo o usuario")
-                        Campo(claveNube, { claveNube = it; SubidaPrefs.nubeClave(contexto, it) }, "Contraseña")
+                        CampoSecreto(claveNube, { claveNube = it; SubidaPrefs.nubeClave(contexto, it) }, "Contraseña")
                         Campo(carpetaNube, { carpetaNube = it; SubidaPrefs.nubeCarpeta(contexto, it) }, "Carpeta en ${nombreDeNube(proveedorNube)}")
                         BotonProbar(probando) {
                             guardarCredenciales()
@@ -818,7 +827,7 @@ fun SubidaPantalla() {
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(top = 4.dp),
                     )
-                    val notaAutomatica = SubidaPrefs.ultimoMotivo(contexto)
+                    val notaAutomatica = SubidaPrefs.ultimoMotivo(contexto, destino)
                     if (notaAutomatica.isNotBlank()) {
                         Text(
                             "La subida automática dice: $notaAutomatica",
@@ -904,7 +913,7 @@ fun SubidaPantalla() {
                             OutlinedButton(
                                 enabled = !trabajando,
                                 onClick = {
-                                    SubidaEstado.reintentarFallos(contexto)
+                                    SubidaEstado.reintentarFallos(contexto, destino)
                                     trabajando = true
                                     aviso = null
                                     scope.launch {
@@ -994,6 +1003,33 @@ private fun Campo(valor: String, onCambio: (String) -> Unit, etiqueta: String) {
         onValueChange = onCambio,
         label = { Text(etiqueta) },
         singleLine = true,
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+    )
+}
+
+/**
+ * Campo de contrasena. Se puede ver lo que lleva escrito, para que nadie tenga
+ * que adivinar si el teclado cambio una letra, y el teclado no pone mayusculas
+ * ni corrige: una contrasena de aplicacion con una letra cambiada es un 401.
+ */
+@Composable
+private fun CampoSecreto(valor: String, onCambio: (String) -> Unit, etiqueta: String) {
+    var visible by remember { mutableStateOf(false) }
+    OutlinedTextField(
+        value = valor,
+        onValueChange = onCambio,
+        label = { Text(etiqueta) },
+        singleLine = true,
+        visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Password,
+            capitalization = KeyboardCapitalization.None,
+        ),
+        trailingIcon = {
+            TextButton(onClick = { visible = !visible }) {
+                Text(if (visible) "Ocultar" else "Ver")
+            }
+        },
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
     )
 }
