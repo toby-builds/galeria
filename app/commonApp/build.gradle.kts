@@ -27,18 +27,16 @@ kotlin {
         // Host (JVM) unit tests + device tests for androidMain — friend modules,
         // so test code keeps access to internal members.
         withJava()
-        withHostTest {}
+        // Capturas sin emulador (Roborazzi): los recursos de Android tienen que
+        // estar disponibles en las pruebas de JVM. En el plugin KMP de Android
+        // esto va en withHostTest; testOptions/unitTests no existe aqui.
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
         withDeviceTest {}
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
             freeCompilerArgs.add("-Xcontext-parameters")
-        }
-        // Capturas sin emulador (Roborazzi): los recursos de Android tienen que
-        // estar disponibles en las pruebas de JVM.
-        testOptions {
-            unitTests {
-                isIncludeAndroidResources = true
-            }
         }
     }
 
