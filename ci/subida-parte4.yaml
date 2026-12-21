@@ -2,7 +2,10 @@ appId: com.dot.gallery
 ---
 # Carpeta nueva en el destino: se escribe un nombre con espacio y la app tiene que
 # crearla en el servidor (MKCOL) y avisar si no puede.
-- launchApp
+- launchApp:
+    stopApp: true
+    permissions:
+      all: allow
 - waitForAnimationToEnd
 - tapOn:
     point: "91%,7%"

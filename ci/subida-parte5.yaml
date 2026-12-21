@@ -1,7 +1,10 @@
 appId: com.dot.gallery
 ---
 # Bajar del destino: se borran las fotos del teléfono y "Bajar ahora" las trae.
-- launchApp
+- launchApp:
+    stopApp: true
+    permissions:
+      all: allow
 - waitForAnimationToEnd
 - tapOn:
     point: "91%,7%"
@@ -32,5 +35,10 @@ appId: com.dot.gallery
 - extendedWaitUntil:
     visible: ".*bajadas.*|.*No falta nada.*|.*No pude.*"
     timeout: 180000
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: "Bajar ahora"
+    direction: DOWN
     optional: true
 - takeScreenshot: 51-bajar-despues

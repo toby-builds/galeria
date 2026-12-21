@@ -80,3 +80,14 @@ appId: com.dot.gallery
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 37-nube-pcloud
+# Dejar otra vez R2 elegido, para que las pruebas que vienen usen el servidor de prueba.
+- scrollUntilVisible:
+    element:
+      text: "Cloudflare R2"
+    direction: UP
+    optional: true
+- tapOn:
+    text: "Cloudflare R2"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 38-r2-otra-vez
