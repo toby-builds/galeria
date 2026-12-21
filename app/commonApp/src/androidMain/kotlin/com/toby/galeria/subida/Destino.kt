@@ -53,6 +53,13 @@ interface Destino {
     /** Deja listo el destino antes de subir: crea la carpeta si no existe. */
     suspend fun preparar(): ResultadoSubida = ResultadoSubida.Bien
 
+    /** Lo que hay hoy en la carpeta del destino. null si no se pudo mirar. */
+    suspend fun listar(): List<MotorDescarga.Remoto>? = null
+
+    /** Baja un archivo del destino a un archivo del teléfono. */
+    suspend fun bajar(nombre: String, archivo: java.io.File): ResultadoSubida =
+        ResultadoSubida.Fallo("Este destino todavía no sabe bajar")
+
     /** Sube una foto. */
     suspend fun subir(foto: FotoASubir): ResultadoSubida
 
@@ -206,6 +213,70 @@ class DestinoWebDav(
                     else -> ResultadoSubida.Fallo("El servidor contestó ${respuesta.code}")
                 }
             }
+        } catch (e: Exception) {
+            ResultadoSubida.Fallo(motivoDe(e))
+        }
+    }
+
+    override suspend fun listar(): List<MotorDescarga.Remoto>? {
+        if (base.isBlank()) return null
+        return try {
+            val pedido = Request.Builder()
+                .url("${rutaCarpeta()}/")
+                .header("Authorization", autorizacion())
+                .header("Depth", "1")
+                .method("PROPFIND", null)
+                .build()
+            val xml = clienteHttp.newCall(pedido).execute().use { respuesta ->
+                if (respuesta.code !in 200..299) return null
+                respuesta.body?.string().orEmpty()
+            }
+            val salida = mutableListOf<MotorDescarga.Remoto>()
+            Regex("<[^>]*response[^>]*>(.*?)</[^>]*response>", RegexOption.DOT_MATCHES_ALL)
+                .findAll(xml).forEach { bloque ->
+                    val texto = bloque.groupValues[1]
+                    val href = Regex("<[^>]*href[^>]*>([^<]+)<").find(texto)
+                        ?.groupValues?.get(1) ?: return@forEach
+                    if (href.trim().endsWith("/")) return@forEach // es una carpeta
+                    val crudo = href.trim().substringAfterLast('/')
+                    val nombre = runCatching {
+                        java.net.URLDecoder.decode(crudo, "UTF-8")
+                    }.getOrDefault(crudo)
+                    if (nombre.isBlank()) return@forEach
+                    val tamano = Regex("<[^>]*getcontentlength[^>]*>([0-9]+)<", RegexOption.IGNORE_CASE)
+                        .find(texto)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+                    val bajo = nombre.lowercase()
+                    val esVideo = bajo.endsWith(".mp4") || bajo.endsWith(".mov") ||
+                        bajo.endsWith(".webm") || bajo.endsWith(".mkv") || bajo.endsWith(".3gp")
+                    salida.add(MotorDescarga.Remoto(nombre, tamano, esVideo))
+                }
+            salida
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    override suspend fun bajar(nombre: String, archivo: java.io.File): ResultadoSubida {
+        if (base.isBlank()) return ResultadoSubida.Fallo("Falta la dirección del servidor")
+        return try {
+            val pedido = Request.Builder()
+                .url("${rutaCarpeta()}/${codificar(nombre)}")
+                .header("Authorization", autorizacion())
+                .get()
+                .build()
+            clienteHttp.newCall(pedido).execute().use { respuesta ->
+                if (respuesta.code !in 200..299) {
+                    return ResultadoSubida.Fallo(
+                        "El servidor contestó ${respuesta.code} al bajar $nombre"
+                    )
+                }
+                val cuerpo = respuesta.body ?: return ResultadoSubida.Fallo("El servidor no mandó el archivo")
+                cuerpo.byteStream().use { entrada ->
+                    archivo.outputStream().use { salida -> entrada.copyTo(salida) }
+                }
+            }
+            if (archivo.length() == 0L) ResultadoSubida.Fallo("El archivo bajó vacío")
+            else ResultadoSubida.Bien
         } catch (e: Exception) {
             ResultadoSubida.Fallo(motivoDe(e))
         }

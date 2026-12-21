@@ -89,6 +89,10 @@ fun SubidaPantalla() {
     var claveNube by remember { mutableStateOf(SubidaPrefs.nubeClave(contexto)) }
     var carpetaNube by remember { mutableStateOf(SubidaPrefs.nubeCarpeta(contexto)) }
     var verNubes by remember { mutableStateOf(false) }
+    var bajando by remember { mutableStateOf(false) }
+    var avisoBajada by remember { mutableStateOf<String?>(null) }
+    var preguntarDatos by remember { mutableStateOf(false) }
+    var pendientesDatos by remember { mutableStateOf<MotorDescarga.Pendientes?>(null) }
 
     var carpetas by remember { mutableStateOf<List<MotorSubida.Carpeta>>(emptyList()) }
     var elegidas by remember { mutableStateOf(SubidaPrefs.carpetas(contexto)) }
@@ -141,12 +145,12 @@ fun SubidaPantalla() {
     }
 
     // Elige una nube de la lista: llena la dirección sola y deja solo correo y clave.
-    fun anadirNube(proveedor: String) {
+    fun anadirNube(proveedor: String, urlPorDefecto: String?) {
         verNubes = false
         when (proveedor) {
             SubidaPrefs.NUBE_PCLOUD -> {
                 proveedorNube = SubidaPrefs.NUBE_PCLOUD
-                urlNube = "https://webdav.pcloud.com"
+                urlNube = urlPorDefecto ?: "https://webdav.pcloud.com"
                 if (carpetaNube.isBlank()) carpetaNube = "Galeria"
             }
             SubidaPrefs.NUBE_NEXTCLOUD -> {
@@ -167,6 +171,50 @@ fun SubidaPantalla() {
         SubidaPrefs.nubeCarpeta(contexto, carpetaNube)
         SubidaPrefs.elegirDestino(contexto, SubidaPrefs.DESTINO_NUBE)
         aviso = null
+    }
+
+    /**
+     * Baja del destino lo que falte en el teléfono.
+     *
+     * Con datos móviles no baja nada sin preguntar: la línea de Toby son 4 GB.
+     */
+    fun bajarDelDestino(conDatos: Boolean) {
+        scope.launch {
+            val destinoReal = destinoElegido(contexto)
+            if (destinoReal == null) {
+                avisoBajada = "Falta elegir el destino."
+                return@launch
+            }
+            bajando = true
+            avisoBajada = null
+            val faltan = withContext(Dispatchers.IO) { MotorDescarga.pendientes(contexto, destinoReal) }
+            if (faltan.error != null) {
+                bajando = false
+                avisoBajada = faltan.error
+                return@launch
+            }
+            if (faltan.cuantos == 0) {
+                bajando = false
+                avisoBajada = "No falta nada: el destino y el teléfono tienen lo mismo."
+                return@launch
+            }
+            if (!conDatos && MotorDescarga.enDatosMoviles(contexto)) {
+                bajando = false
+                pendientesDatos = faltan
+                preguntarDatos = true
+                return@launch
+            }
+            val resultado = withContext(Dispatchers.IO) {
+                MotorDescarga.bajar(contexto, destinoReal, faltan.archivos)
+            }
+            bajando = false
+            avisoBajada = when {
+                resultado.bajadas == 0 && resultado.motivo != null -> "No pude bajar: ${resultado.motivo}"
+                resultado.fallos > 0 ->
+                    "${resultado.bajadas} bajadas, ${resultado.fallos} con fallo. ${resultado.motivo.orEmpty()}".trim()
+                else -> "${resultado.bajadas} archivos bajados del destino."
+            }
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -231,6 +279,29 @@ fun SubidaPantalla() {
         )
     }
 
+    if (preguntarDatos) {
+        val faltan = pendientesDatos
+        AlertDialog(
+            onDismissRequest = { preguntarDatos = false },
+            title = { Text("Bajar con datos móviles") },
+            text = {
+                Text(
+                    "Faltan ${faltan?.cuantos ?: 0} archivos, unos ${faltan?.megas ?: 0} MB. " +
+                        "Con datos móviles gasta de tu línea, que son 4 GB. ¿Bajar igual?"
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    preguntarDatos = false
+                    bajarDelDestino(conDatos = true)
+                }) { Text("Bajar igual") }
+            },
+            dismissButton = {
+                TextButton(onClick = { preguntarDatos = false }) { Text("Mejor con wifi") }
+            },
+        )
+    }
+
     if (verNubes) {
         AlertDialog(
             onDismissRequest = { verNubes = false },
@@ -244,20 +315,22 @@ fun SubidaPantalla() {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 10.dp),
                     )
-                    FilaNube("K", "Koofr", "10 GB gratis, ya viene con la dirección puesta") {
-                        verNubes = false
-                        destino = SubidaPrefs.DESTINO_KOOFR
-                        SubidaPrefs.elegirDestino(contexto, SubidaPrefs.DESTINO_KOOFR)
-                        aviso = null
-                    }
-                    FilaNube("p", "pCloud", "La dirección ya viene puesta; pide correo y contraseña") {
-                        anadirNube(SubidaPrefs.NUBE_PCLOUD)
-                    }
-                    FilaNube("N", "Nextcloud", "Tu propio servidor; solo pones la dirección") {
-                        anadirNube(SubidaPrefs.NUBE_NEXTCLOUD)
-                    }
-                    FilaNube("+", "Otro", "Escribes la dirección WebDAV a mano") {
-                        anadirNube(SubidaPrefs.NUBE_OTRO)
+                    nubesDisponibles().forEach { nube ->
+                        FilaNube(
+                            letra = nube.letra,
+                            nombre = nube.nombre,
+                            detalle = nube.detalle,
+                            disponible = nube.disponible,
+                        ) {
+                            if (nube.id == SubidaPrefs.DESTINO_KOOFR) {
+                                verNubes = false
+                                destino = SubidaPrefs.DESTINO_KOOFR
+                                SubidaPrefs.elegirDestino(contexto, SubidaPrefs.DESTINO_KOOFR)
+                                aviso = null
+                            } else {
+                                anadirNube(nube.id, nube.urlPorDefecto)
+                            }
+                        }
                     }
                 }
             },
@@ -450,6 +523,8 @@ fun SubidaPantalla() {
                                     is ResultadoPrueba.Bien -> "El destino contestó bien."
                                     is ResultadoPrueba.Fallo -> "No pude entrar: ${resultado.motivo}"
                                 }
+                                // Al entrar la contraseña, la app mira qué falta y lo baja sola.
+                                if (resultado is ResultadoPrueba.Bien) bajarDelDestino(conDatos = false)
                             }
                         }
                     }
@@ -483,6 +558,8 @@ fun SubidaPantalla() {
                                     is ResultadoPrueba.Bien -> "El destino contestó bien."
                                     is ResultadoPrueba.Fallo -> "No pude entrar: ${resultado.motivo}"
                                 }
+                                // Al entrar la contraseña, la app mira qué falta y lo baja sola.
+                                if (resultado is ResultadoPrueba.Bien) bajarDelDestino(conDatos = false)
                             }
                         }
                     }
@@ -528,6 +605,8 @@ fun SubidaPantalla() {
                                     is ResultadoPrueba.Bien -> "El destino contestó bien."
                                     is ResultadoPrueba.Fallo -> "No pude entrar: ${resultado.motivo}"
                                 }
+                                // Al entrar la contraseña, la app mira qué falta y lo baja sola.
+                                if (resultado is ResultadoPrueba.Bien) bajarDelDestino(conDatos = false)
                             }
                         }
                     }
@@ -622,6 +701,39 @@ fun SubidaPantalla() {
                         ) {
                             Text("Elegir más carpetas (${carpetas.size})")
                         }
+                    }
+                }
+            }
+
+            item {
+                Tarjeta {
+                    Text("Bajar del destino", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Trae del destino lo que no esté en el teléfono. Es lo que se usa al " +
+                            "cambiar de teléfono. Con wifi baja sola al entrar la contraseña; con " +
+                            "datos móviles pregunta antes.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (bajando) {
+                        LinearProgressIndicator(
+                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                        )
+                    }
+                    OutlinedButton(
+                        enabled = !bajando && destino.isNotBlank(),
+                        modifier = Modifier.padding(top = 10.dp),
+                        onClick = { bajarDelDestino(conDatos = false) },
+                    ) { Text(if (bajando) "Bajando…" else "Bajar ahora") }
+                    avisoBajada?.let { texto ->
+                        Text(
+                            texto,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (texto.startsWith("No pude"))
+                                MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
                     }
                 }
             }
@@ -753,12 +865,13 @@ private fun FilaNube(
     letra: String,
     nombre: String,
     detalle: String,
+    disponible: Boolean = true,
     onElegir: () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onElegir)
+            .clickable(enabled = disponible, onClick = onElegir)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -772,10 +885,22 @@ private fun FilaNube(
             Text(letra, style = MaterialTheme.typography.titleMedium)
         }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            Text(nombre, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                nombre,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (disponible) MaterialTheme.colorScheme.onSurface
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text(
                 detalle,
                 style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (!disponible) {
+            Text(
+                "Pronto",
+                style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
