@@ -152,11 +152,17 @@ object SubidaPrefs {
         prefs(context).edit().putBoolean("solo_wifi", valor).apply()
     }
 
-    /** Lo que dijo la última pasada automática, para enseñarlo en la pantalla. */
-    fun ultimoMotivo(context: Context): String = prefs(context).getString("ultimo_motivo", "") ?: ""
+    /**
+     * Lo que dijo la última pasada automática, para enseñarlo en la pantalla.
+     * Va por destino: lo que dijo Koofr no es lo que dijo el R2.
+     */
+    fun ultimoMotivo(context: Context, destinoId: String): String =
+        prefs(context).getString("ultimo_motivo_${destinoId.ifBlank { "sin-destino" }}", "") ?: ""
 
-    fun ultimoMotivo(context: Context, valor: String) {
-        prefs(context).edit().putString("ultimo_motivo", valor).apply()
+    fun ultimoMotivo(context: Context, destinoId: String, valor: String) {
+        prefs(context).edit()
+            .putString("ultimo_motivo_${destinoId.ifBlank { "sin-destino" }}", valor)
+            .apply()
     }
 
     // --- Nube añadida por Toby (pCloud, Nextcloud, otra) ---------------------
