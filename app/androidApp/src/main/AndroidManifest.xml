@@ -130,6 +130,25 @@
             android:name="com.dot.gallery.guardian.ReceptorVigilante"
             android:exported="false" />
 
+        <!-- Subida de fotos: alarma, receptor y servicio en primer plano. -->
+        <service
+            android:name="com.toby.galeria.subida.ServicioSubida"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <receiver
+            android:name="com.toby.galeria.subida.ReceptorSubida"
+            android:exported="false" />
+
+        <receiver
+            android:name="com.toby.galeria.subida.ReceptorArranqueSubida"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <receiver
             android:name="com.dot.gallery.limpieza.ReceptorLimpieza"
             android:exported="false" />

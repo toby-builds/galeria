@@ -82,6 +82,14 @@ fun SubidaPantalla() {
         fallos = SubidaEstado.fallos(contexto)
     }
 
+    // Encender arma la alarma (primera pasada en un minuto); apagar la desarma.
+    fun cambiarActiva(valor: Boolean) {
+        activa = valor
+        SubidaPrefs.activar(contexto, valor)
+        if (valor) SubidaProgramada.armar(contexto, 60_000L) else SubidaProgramada.desarmar(contexto)
+        if (!valor) aviso = null
+    }
+
     LaunchedEffect(Unit) { refrescar() }
 
     Scaffold(
@@ -107,12 +115,7 @@ fun SubidaPantalla() {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
-                                val valor = !activa
-                                activa = valor
-                                SubidaPrefs.activar(contexto, valor)
-                                if (!valor) aviso = null
-                            },
+                            .clickable { cambiarActiva(!activa) },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
@@ -127,11 +130,7 @@ fun SubidaPantalla() {
                         }
                         Switch(
                             checked = activa,
-                            onCheckedChange = { valor ->
-                                activa = valor
-                                SubidaPrefs.activar(contexto, valor)
-                                if (!valor) aviso = null
-                            },
+                            onCheckedChange = { valor -> cambiarActiva(valor) },
                         )
                     }
                     if (activa && destino.isBlank()) {

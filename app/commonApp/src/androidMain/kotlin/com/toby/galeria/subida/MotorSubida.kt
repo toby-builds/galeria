@@ -51,7 +51,12 @@ object MotorSubida {
 
         val arranque = System.currentTimeMillis()
         val fotos = fotosDelTelefono(context, todo, limite)
-        if (fotos.isEmpty()) return@withContext Resumen(0, 0, null)
+        if (fotos.isEmpty()) {
+            return@withContext Resumen(
+                0, 0,
+                if (todo) "No hay fotos en la galería del teléfono" else null,
+            )
+        }
 
         var bien = 0
         var mal = 0
