@@ -274,7 +274,7 @@ fun SubidaPantalla() {
                         Campo(urlR2, { urlR2 = it }, "Dirección del servidor")
                         Campo(usuarioR2, { usuarioR2 = it }, "Usuario")
                         Campo(claveR2, { claveR2 = it }, "Contraseña")
-                        Campo(carpetaR2, { carpetaR2 = it }, "Carpeta dentro del bucket")
+                        Campo(carpetaR2, { carpetaR2 = it }, "Carpeta en R2 (bucket)")
                         BotonProbar(probando) {
                             guardarCredenciales()
                             probando = true
@@ -307,7 +307,7 @@ fun SubidaPantalla() {
                         )
                         Campo(usuarioKoofr, { usuarioKoofr = it }, "Correo de Koofr")
                         Campo(claveKoofr, { claveKoofr = it }, "Contraseña de aplicación")
-                        Campo(carpetaKoofr, { carpetaKoofr = it }, "Carpeta")
+                        Campo(carpetaKoofr, { carpetaKoofr = it }, "Carpeta en Koofr")
                         BotonProbar(probando) {
                             guardarCredenciales()
                             probando = true
@@ -344,7 +344,7 @@ fun SubidaPantalla() {
                     )
                     Text(
                         if (alcance == SubidaPrefs.ALCANCE_NUEVOS)
-                            "Cada foto nueva que llegue a las carpetas encendidas."
+                            "Cada foto o video nuevo que llegue a las carpetas encendidas."
                         else "Todo lo que haya en las carpetas encendidas.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -355,7 +355,13 @@ fun SubidaPantalla() {
 
             item {
                 Tarjeta {
-                    Text("Carpetas", style = MaterialTheme.typography.titleMedium)
+                    Text("Carpetas del teléfono", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Estas son las carpetas del teléfono. La carpeta de arriba, en los datos " +
+                            "del destino, es la carpeta dentro de R2 o Koofr, no esta.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     Text(
                         if (elegidas.isEmpty()) "Ninguna encendida: no se sube nada hasta que elijas."
                         else "${elegidas.size} encendidas de ${carpetas.size}.",
@@ -387,7 +393,7 @@ fun SubidaPantalla() {
                             Column(Modifier.weight(1f)) {
                                 Text(carpeta.nombre, style = MaterialTheme.typography.bodyLarge)
                                 Text(
-                                    "${carpeta.cuantas} fotos · ${carpeta.clave}",
+                                    "${carpeta.cuantas} fotos · ${carpeta.videos} videos · ${carpeta.clave}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,

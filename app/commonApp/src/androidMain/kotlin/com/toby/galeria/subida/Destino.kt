@@ -66,8 +66,8 @@ interface Destino {
 internal val clienteHttp: OkHttpClient by lazy {
     OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
-        .writeTimeout(120, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
+        .writeTimeout(10, TimeUnit.MINUTES)
+        .readTimeout(2, TimeUnit.MINUTES)
         .build()
 }
 

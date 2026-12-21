@@ -11,6 +11,7 @@ import android.content.ContentUris
 import android.content.Context
 import android.net.Uri
 import android.provider.MediaStore
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -23,12 +24,22 @@ object MotorSubida {
         val motivo: String? = null,
     )
 
-    /** Una carpeta del telefono, con cuantas fotos tiene. */
+    /**
+     * Una carpeta del telefono, con cuantas fotos y cuantos videos tiene.
+     *
+     * Se miran las dos colecciones (fotos y videos): si solo se miraran las fotos,
+     * una carpeta que solo tiene grabaciones de pantalla (ScreenRecord) no saldria
+     * nunca en la lista, y en la pantalla de Limpieza si sale.
+     */
     data class Carpeta(
         val clave: String,
         val nombre: String,
         val cuantas: Int,
+        val videos: Int = 0,
     )
+
+    /** Los videos se suben solo si no pasan de este tamano. */
+    const val TOPE_VIDEO = 300L * 1024L * 1024L
 
     private data class FotoDelTelefono(
         val id: Long,
@@ -38,7 +49,15 @@ object MotorSubida {
         val tamano: Long,
         val fechaMs: Long,
         val clave: String,
-    )
+        val esVideo: Boolean = false,
+    ) {
+        /**
+         * La clave con la que se recuerda esta subida. Los videos van en negativo
+         * para que su id no choque con el de una foto, y para no perder lo que ya
+         * esta anotado de las fotos.
+         */
+        val idEstado: Long get() = if (esVideo) -id else id
+    }
 
     /**
      * Sube lo que falte.
@@ -62,7 +81,7 @@ object MotorSubida {
         if (fotos.isEmpty()) {
             return@withContext Resumen(
                 0, 0,
-                if (todo) "No hay fotos en la galería del teléfono" else null,
+                if (todo) "No hay nada que subir en las carpetas encendidas" else null,
             )
         }
 
@@ -70,15 +89,25 @@ object MotorSubida {
         var mal = 0
         for (foto in fotos) {
             // En "subir todo" no se repite lo que ya esta arriba.
-            if (todo && SubidaEstado.estadoDe(context, foto.id)?.estado == SubidaEstado.SUBIDA) continue
+            if (todo && SubidaEstado.estadoDe(context, foto.idEstado)?.estado == SubidaEstado.SUBIDA) continue
 
-            SubidaEstado.anotar(context, foto.id, foto.nombre, SubidaEstado.SUBIENDO)
+            // Un video de mas de 300 MB se queda fuera y se dice por que.
+            if (foto.esVideo && foto.tamano > TOPE_VIDEO) {
+                mal++
+                SubidaEstado.anotar(
+                    context, foto.idEstado, foto.nombre, SubidaEstado.FALLO,
+                    "Video de más de 300 MB: no se sube",
+                )
+                continue
+            }
+
+            SubidaEstado.anotar(context, foto.idEstado, foto.nombre, SubidaEstado.SUBIENDO)
             val temporal = copiarATemporal(context, foto)
             if (temporal == null) {
                 mal++
                 SubidaEstado.anotar(
-                    context, foto.id, foto.nombre, SubidaEstado.FALLO,
-                    "No pude leer la foto del teléfono",
+                    context, foto.idEstado, foto.nombre, SubidaEstado.FALLO,
+                    "No pude leer el archivo del teléfono",
                 )
                 continue
             }
@@ -95,20 +124,20 @@ object MotorSubida {
                 when (resultado) {
                     is ResultadoSubida.Bien -> {
                         bien++
-                        SubidaEstado.anotar(context, foto.id, foto.nombre, SubidaEstado.SUBIDA)
+                        SubidaEstado.anotar(context, foto.idEstado, foto.nombre, SubidaEstado.SUBIDA)
                         SubidaPrefs.ultimaCopia(context, System.currentTimeMillis())
                     }
                     is ResultadoSubida.Fallo -> {
                         mal++
                         SubidaEstado.anotar(
-                            context, foto.id, foto.nombre, SubidaEstado.FALLO, resultado.motivo,
+                            context, foto.idEstado, foto.nombre, SubidaEstado.FALLO, resultado.motivo,
                         )
                     }
                 }
             } catch (e: Exception) {
                 mal++
                 SubidaEstado.anotar(
-                    context, foto.id, foto.nombre, SubidaEstado.FALLO, motivoDe(e),
+                    context, foto.idEstado, foto.nombre, SubidaEstado.FALLO, motivoDe(e),
                 )
             } finally {
                 temporal.delete()
@@ -119,18 +148,23 @@ object MotorSubida {
         Resumen(bien, mal, null)
     }
 
-    /** Las fotos del telefono, de la mas nueva a la mas vieja. */
+    /** Las colecciones que se miran: fotos y videos. */
+    private fun coleccionesDelTelefono(): List<Pair<Uri, Boolean>> = listOf(
+        MediaStore.Images.Media.EXTERNAL_CONTENT_URI to false,
+        MediaStore.Video.Media.EXTERNAL_CONTENT_URI to true,
+    )
+
+    /** Lo que se va a subir: fotos y videos de las carpetas encendidas, lo mas nuevo primero. */
     private fun fotosDelTelefono(context: Context, todo: Boolean, limite: Int): List<FotoDelTelefono> {
         val desde = if (todo) 0L else SubidaPrefs.marcaRevision(context)
-        val coleccion = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
         val columnas = arrayOf(
-            MediaStore.Images.Media._ID,
-            MediaStore.Images.Media.DISPLAY_NAME,
-            MediaStore.Images.Media.MIME_TYPE,
-            MediaStore.Images.Media.SIZE,
-            MediaStore.Images.Media.DATE_ADDED,
-            MediaStore.Images.Media.BUCKET_DISPLAY_NAME,
-            MediaStore.Images.Media.RELATIVE_PATH,
+            MediaStore.MediaColumns._ID,
+            MediaStore.MediaColumns.DISPLAY_NAME,
+            MediaStore.MediaColumns.MIME_TYPE,
+            MediaStore.MediaColumns.SIZE,
+            MediaStore.MediaColumns.DATE_ADDED,
+            MediaStore.MediaColumns.BUCKET_DISPLAY_NAME,
+            MediaStore.MediaColumns.RELATIVE_PATH,
         )
         // Solo las carpetas que Toby encendio. Sin ninguna encendida no se sube nada.
         val elegidas = SubidaPrefs.carpetas(context)
@@ -141,71 +175,92 @@ object MotorSubida {
             seleccion = null
             argumentos = null
         } else if (desde > 0L) {
-            seleccion = "${MediaStore.Images.Media.DATE_ADDED} > ?"
+            seleccion = "${MediaStore.MediaColumns.DATE_ADDED} > ?"
             argumentos = arrayOf((desde / 1000L).toString())
         } else {
             // Primera vez: no se sube todo el historico de golpe, solo lo de hoy en adelante.
-            seleccion = "${MediaStore.Images.Media.DATE_ADDED} >= ?"
+            seleccion = "${MediaStore.MediaColumns.DATE_ADDED} >= ?"
             argumentos = arrayOf((System.currentTimeMillis() / 1000L).toString())
         }
 
         val fotos = mutableListOf<FotoDelTelefono>()
-        context.contentResolver.query(
-            coleccion, columnas, seleccion, argumentos,
-            "${MediaStore.Images.Media.DATE_ADDED} DESC",
-        )?.use { cursor ->
-            val colId = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
-            val colNombre = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DISPLAY_NAME)
-            val colMime = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.MIME_TYPE)
-            val colTamano = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.SIZE)
-            val colFecha = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_ADDED)
-            val colBucket = cursor.getColumnIndex(MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
-            val colRuta = cursor.getColumnIndex(MediaStore.Images.Media.RELATIVE_PATH)
-            while (cursor.moveToNext() && fotos.size < limite) {
-                val id = cursor.getLong(colId)
-                val bucket = if (colBucket >= 0) cursor.getString(colBucket) else null
-                val ruta = if (colRuta >= 0) cursor.getString(colRuta) else null
-                val clave = claveDeCarpeta(ruta, bucket)
-                if (clave !in elegidas) continue
-                fotos.add(
-                    FotoDelTelefono(
-                        id = id,
-                        uri = ContentUris.withAppendedId(coleccion, id),
-                        nombre = cursor.getString(colNombre) ?: "foto_$id.jpg",
-                        mime = cursor.getString(colMime) ?: "image/jpeg",
-                        tamano = cursor.getLong(colTamano),
-                        fechaMs = cursor.getLong(colFecha) * 1000L,
-                        clave = clave,
-                    )
-                )
+        for ((coleccion, esVideo) in coleccionesDelTelefono()) {
+            if (fotos.size >= limite) break
+            try {
+                context.contentResolver.query(
+                    coleccion, columnas, seleccion, argumentos,
+                    "${MediaStore.MediaColumns.DATE_ADDED} DESC",
+                )?.use { cursor ->
+                    val colId = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
+                    val colNombre = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
+                    val colMime = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.MIME_TYPE)
+                    val colTamano = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE)
+                    val colFecha = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_ADDED)
+                    val colBucket = cursor.getColumnIndex(MediaStore.MediaColumns.BUCKET_DISPLAY_NAME)
+                    val colRuta = cursor.getColumnIndex(MediaStore.MediaColumns.RELATIVE_PATH)
+                    while (cursor.moveToNext() && fotos.size < limite) {
+                        val id = cursor.getLong(colId)
+                        val bucket = if (colBucket >= 0) cursor.getString(colBucket) else null
+                        val ruta = if (colRuta >= 0) cursor.getString(colRuta) else null
+                        val clave = claveDeCarpeta(ruta, bucket)
+                        if (clave !in elegidas) continue
+                        fotos.add(
+                            FotoDelTelefono(
+                                id = id,
+                                uri = ContentUris.withAppendedId(coleccion, id),
+                                nombre = cursor.getString(colNombre)
+                                    ?: if (esVideo) "video_$id.mp4" else "foto_$id.jpg",
+                                mime = cursor.getString(colMime)
+                                    ?: if (esVideo) "video/mp4" else "image/jpeg",
+                                tamano = cursor.getLong(colTamano),
+                                fechaMs = cursor.getLong(colFecha) * 1000L,
+                                clave = clave,
+                                esVideo = esVideo,
+                            )
+                        )
+                    }
+                }
+            } catch (e: Throwable) {
+                Log.w("Subida", "no pude leer la colección de archivos", e)
             }
         }
-        return fotos
+        return fotos.sortedByDescending { it.fechaMs }
     }
 
-    /** Las carpetas de fotos del telefono, con cuantas tiene cada una. */
+    /** Las carpetas del telefono (fotos y videos), con cuantas tiene cada una. */
     fun carpetasDelTelefono(context: Context): List<Carpeta> {
-        val coleccion = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
         val columnas = arrayOf(
-            MediaStore.Images.Media._ID,
-            MediaStore.Images.Media.BUCKET_DISPLAY_NAME,
-            MediaStore.Images.Media.RELATIVE_PATH,
+            MediaStore.MediaColumns.BUCKET_DISPLAY_NAME,
+            MediaStore.MediaColumns.RELATIVE_PATH,
         )
-        val cuenta = LinkedHashMap<String, Pair<String, Int>>()
-        context.contentResolver.query(coleccion, columnas, null, null, null)?.use { cursor ->
-            val colBucket = cursor.getColumnIndex(MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
-            val colRuta = cursor.getColumnIndex(MediaStore.Images.Media.RELATIVE_PATH)
-            while (cursor.moveToNext()) {
-                val bucket = if (colBucket >= 0) cursor.getString(colBucket) else null
-                val ruta = if (colRuta >= 0) cursor.getString(colRuta) else null
-                val clave = claveDeCarpeta(ruta, bucket)
-                val nombre = nombreDeCarpeta(clave, bucket)
-                val previo = cuenta[clave]
-                cuenta[clave] = nombre to ((previo?.second ?: 0) + 1)
+        val fotos = LinkedHashMap<String, Pair<String, Int>>()
+        val videos = LinkedHashMap<String, Int>()
+        for ((coleccion, esVideo) in coleccionesDelTelefono()) {
+            try {
+                context.contentResolver.query(coleccion, columnas, null, null, null)?.use { cursor ->
+                    val colBucket = cursor.getColumnIndex(MediaStore.MediaColumns.BUCKET_DISPLAY_NAME)
+                    val colRuta = cursor.getColumnIndex(MediaStore.MediaColumns.RELATIVE_PATH)
+                    while (cursor.moveToNext()) {
+                        val bucket = if (colBucket >= 0) cursor.getString(colBucket) else null
+                        val ruta = if (colRuta >= 0) cursor.getString(colRuta) else null
+                        val clave = claveDeCarpeta(ruta, bucket)
+                        val nombre = nombreDeCarpeta(clave, bucket)
+                        if (esVideo) {
+                            videos[clave] = (videos[clave] ?: 0) + 1
+                            if (clave !in fotos) fotos[clave] = nombre to 0
+                        } else {
+                            val previo = fotos[clave]
+                            fotos[clave] = nombre to ((previo?.second ?: 0) + 1)
+                        }
+                    }
+                }
+            } catch (e: Throwable) {
+                Log.w("Subida", "no pude contar las carpetas del teléfono", e)
             }
         }
-        return cuenta.map { (clave, par) -> Carpeta(clave, par.first, par.second) }
-            .sortedWith(compareByDescending<Carpeta> { it.cuantas }.thenBy { it.nombre })
+        return fotos.map { (clave, par) ->
+            Carpeta(clave, par.first, par.second, videos[clave] ?: 0)
+        }.sortedWith(compareByDescending<Carpeta> { it.cuantas + it.videos }.thenBy { it.nombre })
     }
 
     /** Clave estable de una carpeta: su ruta relativa, o su nombre si no hay ruta. */
