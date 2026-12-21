@@ -94,6 +94,26 @@ import kotlinx.coroutines.runBlocking
  * live catalog never lists a scene it cannot host.
  */
 actual fun platformScenes(): List<DocsScene> = listOf(
+    // Pantalla Subir: la unica de Ajustes que no tenia escena, porque lee sus
+    // preferencias y hay que dejarlas puestas antes de pintarla.
+    DocsScene(
+        id = "settings-subida",
+        title = "Subir",
+        pathTrace = listOf("Ajustes", "Subir"),
+        states = listOf("r2", "koofr-sin-conectar"),
+    ) { state ->
+        val contexto = androidx.compose.ui.platform.LocalContext.current
+        androidx.compose.runtime.remember(state) {
+            com.toby.galeria.subida.SubidaPrefs.activar(contexto, true)
+            com.toby.galeria.subida.SubidaPrefs.elegirDestino(
+                contexto,
+                if (state == "koofr-sin-conectar") com.toby.galeria.subida.SubidaPrefs.DESTINO_KOOFR
+                else com.toby.galeria.subida.SubidaPrefs.DESTINO_R2,
+            )
+            true
+        }
+        com.toby.galeria.subida.SubidaPantalla()
+    },
     DocsScene(
         id = "stories-carousel",
         title = "Story highlights carousel",
