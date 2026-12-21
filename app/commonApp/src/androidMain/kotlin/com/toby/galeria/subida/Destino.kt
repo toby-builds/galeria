@@ -200,6 +200,10 @@ class DestinoWebDav(
                         "El usuario o la contraseña no son los del servidor (401). Revisa que el correo " +
                             "esté completo y que la contraseña sea la de aplicación, no la de la cuenta."
                     )
+                    429 -> return ResultadoPrueba.Fallo(
+                        "El servidor pidió esperar (429): demasiadas peticiones seguidas. " +
+                            "Prueba otra vez en unos minutos."
+                    )
                     else -> return ResultadoPrueba.Fallo("El servidor contestó ${respuesta.code}")
                 }
             }
