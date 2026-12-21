@@ -76,6 +76,15 @@ object MotorSubida {
         val destino = destinoElegido(context)
             ?: return@withContext Resumen(0, 0, "No hay ningún destino elegido")
 
+        // La carpeta del destino tiene que existir antes de subir. Si no se puede
+        // crear, se dice aquí y no se sube nada: nunca fallar en silencio foto por foto.
+        when (val listo = destino.preparar()) {
+            is ResultadoSubida.Fallo -> return@withContext Resumen(
+                0, 0, "No pude preparar la carpeta en el destino: ${listo.motivo}",
+            )
+            else -> Unit
+        }
+
         val arranque = System.currentTimeMillis()
         val fotos = fotosDelTelefono(context, todo, limite)
         if (fotos.isEmpty()) {

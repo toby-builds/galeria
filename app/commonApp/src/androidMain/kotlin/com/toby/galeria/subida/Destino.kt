@@ -50,6 +50,9 @@ interface Destino {
     /** Comprueba que se puede escribir ahi, sin subir nada. */
     suspend fun probar(): ResultadoPrueba
 
+    /** Deja listo el destino antes de subir: crea la carpeta si no existe. */
+    suspend fun preparar(): ResultadoSubida = ResultadoSubida.Bien
+
     /** Sube una foto. */
     suspend fun subir(foto: FotoASubir): ResultadoSubida
 
@@ -88,19 +91,69 @@ class DestinoWebDav(
 
     private fun autorizacion(): String = Credentials.basic(usuario.trim(), clave.trim())
 
-    private fun rutaCarpeta(): String {
-        val limpia = carpeta.trim().trim('/')
-        return if (limpia.isEmpty()) base else "$base/$limpia"
+    /** Codifica un trozo de ruta para que quepa en la URL (espacios, acentos, enie). */
+    private fun codificar(trozo: String): String =
+        java.net.URLEncoder.encode(trozo, "UTF-8").replace("+", "%20")
+
+    /** Arma la URL de una ruta relativa dentro del destino. */
+    private fun urlDeRuta(ruta: String): String {
+        val partes = ruta.split('/').filter { it.isNotBlank() }.joinToString("/") { codificar(it) }
+        return if (partes.isEmpty()) base else "$base/$partes"
     }
 
-    private fun rutaPapelera(fecha: String): String = "$base/_papelera/$fecha"
+    private fun rutaCarpeta(): String = urlDeRuta(carpeta)
+
+    private fun rutaPapelera(fecha: String): String = urlDeRuta("_papelera/$fecha")
+
+    /**
+     * Deja la carpeta del destino lista antes de subir.
+     *
+     * Antes se mandaba un MKCOL a ciegas por cada foto y no se miraba la respuesta:
+     * si el servidor lo negaba, la subida fallaba despues con un 403 sin explicar.
+     */
+    override suspend fun preparar(): ResultadoSubida = crearRuta(carpeta)
+
+    /** Crea una ruta dentro del destino, nivel por nivel, y dice que paso. */
+    private fun crearRuta(ruta: String): ResultadoSubida {
+        val partes = ruta.trim().trim('/').split('/').filter { it.isNotBlank() }
+        if (partes.isEmpty()) return ResultadoSubida.Bien
+        var acumulada = base
+        for (parte in partes) {
+            acumulada = "$acumulada/${codificar(parte)}"
+            try {
+                val pedido = Request.Builder()
+                    .url("$acumulada/")
+                    .header("Authorization", autorizacion())
+                    .method("MKCOL", null)
+                    .build()
+                clienteHttp.newCall(pedido).execute().use { respuesta ->
+                    when (respuesta.code) {
+                        in 200..299, 405 -> Unit // 405: ya existia
+                        401, 403 -> return ResultadoSubida.Fallo(
+                            "El servidor no me dejó crear la carpeta \"$parte\". " +
+                                "Revisa que el usuario tenga permiso para escribir."
+                        )
+                        409 -> return ResultadoSubida.Fallo(
+                            "No pude crear la carpeta \"$parte\": falta la carpeta de arriba."
+                        )
+                        else -> return ResultadoSubida.Fallo(
+                            "No pude crear la carpeta \"$parte\": el servidor contestó ${respuesta.code}"
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                return ResultadoSubida.Fallo(motivoDe(e))
+            }
+        }
+        return ResultadoSubida.Bien
+    }
 
     private fun hoy(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
     override suspend fun probar(): ResultadoPrueba {
         if (url.isBlank()) return ResultadoPrueba.Fallo("Falta la dirección del servidor")
         if (clave.isBlank()) return ResultadoPrueba.Fallo("Falta la contraseña")
-        return try {
+        try {
             val pedido = Request.Builder()
                 .url("$base/")
                 .header("Authorization", autorizacion())
@@ -109,23 +162,27 @@ class DestinoWebDav(
                 .build()
             clienteHttp.newCall(pedido).execute().use { respuesta ->
                 when (respuesta.code) {
-                    in 200..299 -> ResultadoPrueba.Bien
-                    401, 403 -> ResultadoPrueba.Fallo(
+                    in 200..299 -> Unit
+                    401, 403 -> return ResultadoPrueba.Fallo(
                         "El servidor rechazó el usuario o la contraseña (401). " +
                             "Revisa que la contraseña no traiga un espacio al final."
                     )
-                    else -> ResultadoPrueba.Fallo("El servidor contestó ${respuesta.code}")
+                    else -> return ResultadoPrueba.Fallo("El servidor contestó ${respuesta.code}")
                 }
             }
         } catch (e: Exception) {
-            ResultadoPrueba.Fallo(motivoDe(e))
+            return ResultadoPrueba.Fallo(motivoDe(e))
+        }
+        // Entré bien. Ahora la carpeta: así "Guardar y probar" avisa si no se puede crear.
+        return when (val creada = crearRuta(carpeta)) {
+            is ResultadoSubida.Fallo -> ResultadoPrueba.Fallo(creada.motivo)
+            else -> ResultadoPrueba.Bien
         }
     }
 
     override suspend fun subir(foto: FotoASubir): ResultadoSubida {
         val archivo = File(foto.ruta)
-        if (!archivo.exists()) return ResultadoSubida.Fallo("La foto ya no está en el teléfono")
-        asegurarCarpeta(rutaCarpeta())
+        if (!archivo.exists()) return ResultadoSubida.Fallo("El archivo ya no está en el teléfono")
         return try {
             val cuerpo = object : RequestBody() {
                 override fun contentType() = foto.mime.toMediaTypeOrNull()
@@ -154,7 +211,7 @@ class DestinoWebDav(
 
     override suspend fun quitar(nombre: String): ResultadoSubida {
         val fecha = hoy()
-        asegurarCarpeta(rutaPapelera(fecha))
+        crearRuta("_papelera/$fecha")
         return try {
             // MOVE: el archivo pasa a la papelera del mismo destino. Nunca se borra de una.
             val pedido = Request.Builder()
@@ -209,17 +266,6 @@ class DestinoWebDav(
         }
     }
 
-    private fun asegurarCarpeta(ruta: String) {
-        try {
-            val pedido = Request.Builder()
-                .url("$ruta/")
-                .header("Authorization", autorizacion())
-                .method("MKCOL", null)
-                .build()
-            clienteHttp.newCall(pedido).execute().close()
-        } catch (_: Exception) {
-        }
-    }
 }
 
 /** Un nombre que no rompa rutas ni URLs. */

@@ -10,6 +10,8 @@ package com.toby.galeria.subida
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -86,6 +89,7 @@ fun SubidaPantalla() {
     var aviso by remember { mutableStateOf<String?>(null) }
     var probando by remember { mutableStateOf(false) }
     var confirmarQuitar by remember { mutableStateOf(false) }
+    var verTodas by remember { mutableStateOf(false) }
 
     fun refrescar() {
         contadores = SubidaEstado.contar(contexto)
@@ -123,6 +127,15 @@ fun SubidaPantalla() {
     LaunchedEffect(Unit) {
         refrescar()
         carpetas = withContext(Dispatchers.IO) { MotorSubida.carpetasDelTelefono(contexto) }
+    }
+
+    // En la pantalla se ven las carpetas principales; el resto, tras el botón.
+    // Las que ya están encendidas se ven siempre, para poder apagarlas.
+    val principales = remember(carpetas, elegidas) {
+        val ordenadas = carpetas.sortedWith(
+            compareByDescending<MotorSubida.Carpeta> { it.cuantas + it.videos }.thenBy { it.nombre }
+        )
+        (ordenadas.take(6) + ordenadas.filter { it.clave in elegidas }).distinctBy { it.clave }
     }
 
     if (confirmarQuitar) {
@@ -169,6 +182,56 @@ fun SubidaPantalla() {
             },
             dismissButton = {
                 TextButton(onClick = { confirmarQuitar = false }) { Text("Cancelar") }
+            },
+        )
+    }
+
+    if (verTodas) {
+        AlertDialog(
+            onDismissRequest = { verTodas = false },
+            title = { Text("Todas las carpetas del teléfono") },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .heightIn(max = 420.dp)
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    carpetas.forEach { carpeta ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 6.dp)
+                                .clickable {
+                                    val encender = carpeta.clave !in elegidas
+                                    SubidaPrefs.encenderCarpeta(contexto, carpeta.clave, encender)
+                                    elegidas = SubidaPrefs.carpetas(contexto)
+                                },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(carpeta.nombre, style = MaterialTheme.typography.bodyLarge)
+                                Text(
+                                    "${carpeta.cuantas} fotos · ${carpeta.videos} videos · ${carpeta.clave}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Switch(
+                                checked = carpeta.clave in elegidas,
+                                onCheckedChange = { valor ->
+                                    SubidaPrefs.encenderCarpeta(contexto, carpeta.clave, valor)
+                                    elegidas = SubidaPrefs.carpetas(contexto)
+                                },
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { verTodas = false }) { Text("Listo") }
             },
         )
     }
@@ -377,7 +440,7 @@ fun SubidaPantalla() {
                             modifier = Modifier.padding(top = 6.dp),
                         )
                     }
-                    carpetas.forEach { carpeta ->
+                    principales.forEach { carpeta ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -407,6 +470,14 @@ fun SubidaPantalla() {
                                     elegidas = SubidaPrefs.carpetas(contexto)
                                 },
                             )
+                        }
+                    }
+                    if (carpetas.isNotEmpty()) {
+                        TextButton(
+                            modifier = Modifier.padding(top = 4.dp),
+                            onClick = { verTodas = true },
+                        ) {
+                            Text("Elegir más carpetas (${carpetas.size})")
                         }
                     }
                 }
@@ -477,7 +548,9 @@ fun SubidaPantalla() {
                         Text(
                             texto,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = if (texto.startsWith("No pude") || texto.startsWith("Falta"))
+                                MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(top = 10.dp),
                         )
                     }
