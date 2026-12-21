@@ -160,8 +160,8 @@ class DestinoWebDav(
                     when (respuesta.code) {
                         in 200..299, 405 -> Unit // 405: ya existia
                         401 -> return ResultadoSubida.Fallo(
-                            "El servidor rechazó el usuario o la contraseña (401). " +
-                                "Revisa la contraseña de este destino y dale a Guardar y probar."
+                            "El usuario o la contraseña no son los del servidor (401). Revisa que el correo " +
+                                "esté completo y que la contraseña sea la de aplicación, no la de la cuenta."
                         )
                         403 -> return ResultadoSubida.Fallo(
                             "El servidor no deja escribir en esta cuenta (403). " +
@@ -197,8 +197,8 @@ class DestinoWebDav(
                 when (respuesta.code) {
                     in 200..299 -> Unit
                     401, 403 -> return ResultadoPrueba.Fallo(
-                        "El servidor rechazó el usuario o la contraseña (401). " +
-                            "Revisa que la contraseña no traiga un espacio al final."
+                        "El usuario o la contraseña no son los del servidor (401). Revisa que el correo " +
+                            "esté completo y que la contraseña sea la de aplicación, no la de la cuenta."
                     )
                     else -> return ResultadoPrueba.Fallo("El servidor contestó ${respuesta.code}")
                 }
