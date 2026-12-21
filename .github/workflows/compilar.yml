@@ -107,6 +107,20 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      # El APK tambien sale como release de prueba: un enlace fijo que Toby puede
+      # abrir sin sesion y que el agente puede comprobar bajandolo.
+      - name: Publicar el APK como prueba
+        if: success()
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: galeria-prueba-${{ github.run_number }}
+          name: Galeria prueba ${{ github.run_number }}
+          prerelease: true
+          files: app/androidApp/build/outputs/**/*.apk
+          body: |
+            Compilada de la rama `${{ github.ref_name }}`, commit `${{ github.sha }}`.
+            Version de prueba: instalar encima de la anterior.
+
   apk_arm64:
     runs-on: ubuntu-latest
     timeout-minutes: 150
@@ -192,4 +206,3 @@ jobs:
             app/androidApp/build/outputs/**/*.apk
           if-no-files-found: error
           retention-days: 14
-
