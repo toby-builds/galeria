@@ -115,7 +115,12 @@ class ServicioSubida : Service() {
         empezarEnPrimerPlano()
         alcance.launch {
             val resumen = try {
-                MotorSubida.correr(this@ServicioSubida, todo = false)
+                // La pasada automatica respeta el alcance elegido: "todo" sube lo que falte
+                // del telefono; "solo lo nuevo" sube lo que llego desde la ultima revision.
+                MotorSubida.correr(
+                    this@ServicioSubida,
+                    todo = SubidaPrefs.alcance(this@ServicioSubida) == SubidaPrefs.ALCANCE_TODO,
+                )
             } catch (e: Throwable) {
                 MotorSubida.Resumen(0, 0, e.message ?: "Error al subir")
             }

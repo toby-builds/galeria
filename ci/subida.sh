@@ -103,6 +103,9 @@ cat > /tmp/galeria_subida.xml <<'XML'
     <boolean name="activa" value="false" />
     <string name="destino">r2</string>
     <string name="alcance">nuevos</string>
+    <set name="carpetas">
+        <string>DCIM/Camera</string>
+    </set>
     <string name="r2_url">http://10.0.2.2:8080/</string>
     <string name="r2_usuario">toby</string>
     <string name="r2_clave">prueba</string>

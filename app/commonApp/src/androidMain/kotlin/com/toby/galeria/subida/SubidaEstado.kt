@@ -109,6 +109,12 @@ object SubidaEstado {
         )
     }
 
+    /** Las que ya estan arriba, lo mas nuevo primero. */
+    fun subidas(context: Context, limite: Int = 5000): List<Foto> = leer(context).values
+        .filter { it.estado == SUBIDA }
+        .sortedByDescending { it.cuando }
+        .take(limite)
+
     /** Los fallos con su motivo, lo mas nuevo primero. */
     fun fallos(context: Context, limite: Int = 30): List<Foto> = leer(context).values
         .filter { it.estado == FALLO }

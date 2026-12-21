@@ -1,13 +1,18 @@
 /*
  * Destinos de la subida de Galeria.
  *
- * Un destino es "a donde van las fotos". Hoy hay dos: el R2 de Toby (servido por
- * su propio WebDAV) y Mega. La interfaz es a proposito pequena para que manana se
- * pueda anadir otro sin tocar el motor ni la pantalla.
+ * Un destino es "a donde van las fotos". Todos los de ahora hablan WebDAV: el R2
+ * de Toby (por su worker galeria-webdav) y Koofr. La interfaz es pequena a
+ * proposito para que manana entren Mega o Dropbox sin tocar el motor ni la
+ * pantalla.
  */
 package com.toby.galeria.subida
 
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.TimeUnit
 import okhttp3.Credentials
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
@@ -15,7 +20,6 @@ import okhttp3.Request
 import okhttp3.RequestBody
 import okio.BufferedSink
 import okio.source
-import java.util.concurrent.TimeUnit
 
 /** Una foto que va a viajar. */
 data class FotoASubir(
@@ -39,20 +43,24 @@ sealed class ResultadoPrueba {
 }
 
 interface Destino {
-    /** Identificador estable; es lo que se guarda en las preferencias. */
     val id: String
-
-    /** Nombre que ve Toby. */
     val nombre: String
-
-    /** Texto corto para la fila del selector. */
     val detalle: String
 
     /** Comprueba que se puede escribir ahi, sin subir nada. */
     suspend fun probar(): ResultadoPrueba
 
-    /** Sube una foto. Devuelve Bien o el motivo exacto del fallo. */
+    /** Sube una foto. */
     suspend fun subir(foto: FotoASubir): ResultadoSubida
+
+    /**
+     * Saca del destino un archivo que subio la app: lo mueve a la papelera del
+     * mismo destino (no lo borra), asi se puede deshacer.
+     */
+    suspend fun quitar(nombre: String): ResultadoSubida
+
+    /** Vacia las carpetas de papelera con mas de 30 dias. */
+    suspend fun limpiarPapelera()
 }
 
 internal val clienteHttp: OkHttpClient by lazy {
@@ -64,35 +72,37 @@ internal val clienteHttp: OkHttpClient by lazy {
 }
 
 /**
- * R2 de Toby, hablado por WebDAV. El servidor es el worker propio
- * (galeria-webdav) y guarda en el bucket "galeria".
+ * Un destino WebDAV generico: el R2 de Toby y Koofr usan el mismo camino.
  */
 class DestinoWebDav(
+    override val id: String,
+    override val nombre: String,
+    override val detalle: String,
     private val url: String,
     private val usuario: String,
     private val clave: String,
     private val carpeta: String,
 ) : Destino {
 
-    override val id: String = SubidaPrefs.DESTINO_R2
-    override val nombre: String = "Cloudflare R2"
-    override val detalle: String = "Tu bucket, por WebDAV"
+    private val base: String = url.trim().trimEnd('/')
 
-    private val base: String = url.trimEnd('/')
+    private fun autorizacion(): String = Credentials.basic(usuario.trim(), clave.trim())
 
-    private fun autorizacion(): String = Credentials.basic(usuario, clave)
-
-    private fun rutaDeCarpeta(): String {
+    private fun rutaCarpeta(): String {
         val limpia = carpeta.trim().trim('/')
         return if (limpia.isEmpty()) base else "$base/$limpia"
     }
+
+    private fun rutaPapelera(fecha: String): String = "$base/_papelera/$fecha"
+
+    private fun hoy(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
     override suspend fun probar(): ResultadoPrueba {
         if (url.isBlank()) return ResultadoPrueba.Fallo("Falta la dirección del servidor")
         if (clave.isBlank()) return ResultadoPrueba.Fallo("Falta la contraseña")
         return try {
             val pedido = Request.Builder()
-                .url(base + "/")
+                .url("$base/")
                 .header("Authorization", autorizacion())
                 .header("Depth", "0")
                 .method("PROPFIND", null)
@@ -100,7 +110,10 @@ class DestinoWebDav(
             clienteHttp.newCall(pedido).execute().use { respuesta ->
                 when (respuesta.code) {
                     in 200..299 -> ResultadoPrueba.Bien
-                    401, 403 -> ResultadoPrueba.Fallo("El servidor rechazó el usuario o la contraseña")
+                    401, 403 -> ResultadoPrueba.Fallo(
+                        "El servidor rechazó el usuario o la contraseña (401). " +
+                            "Revisa que la contraseña no traiga un espacio al final."
+                    )
                     else -> ResultadoPrueba.Fallo("El servidor contestó ${respuesta.code}")
                 }
             }
@@ -112,7 +125,7 @@ class DestinoWebDav(
     override suspend fun subir(foto: FotoASubir): ResultadoSubida {
         val archivo = File(foto.ruta)
         if (!archivo.exists()) return ResultadoSubida.Fallo("La foto ya no está en el teléfono")
-        asegurarCarpeta()
+        asegurarCarpeta(rutaCarpeta())
         return try {
             val cuerpo = object : RequestBody() {
                 override fun contentType() = foto.mime.toMediaTypeOrNull()
@@ -122,7 +135,7 @@ class DestinoWebDav(
                 }
             }
             val pedido = Request.Builder()
-                .url("${rutaDeCarpeta()}/${nombreSeguro(foto.nombre)}")
+                .url("${rutaCarpeta()}/${nombreSeguro(foto.nombre)}")
                 .header("Authorization", autorizacion())
                 .put(cuerpo)
                 .build()
@@ -139,18 +152,72 @@ class DestinoWebDav(
         }
     }
 
-    /** Crea la carpeta si falta; si ya existe el servidor contesta 405 y da igual. */
-    private fun asegurarCarpeta() {
-        if (carpeta.isBlank()) return
+    override suspend fun quitar(nombre: String): ResultadoSubida {
+        val fecha = hoy()
+        asegurarCarpeta(rutaPapelera(fecha))
+        return try {
+            // MOVE: el archivo pasa a la papelera del mismo destino. Nunca se borra de una.
+            val pedido = Request.Builder()
+                .url("${rutaCarpeta()}/${nombreSeguro(nombre)}")
+                .header("Authorization", autorizacion())
+                .header("Destination", "${rutaPapelera(fecha)}/${nombreSeguro(nombre)}")
+                .header("Overwrite", "T")
+                .method("MOVE", null)
+                .build()
+            clienteHttp.newCall(pedido).execute().use { respuesta ->
+                when (respuesta.code) {
+                    in 200..299 -> ResultadoSubida.Bien
+                    404 -> ResultadoSubida.Fallo("Ese archivo ya no está en el destino")
+                    else -> ResultadoSubida.Fallo("El servidor contestó ${respuesta.code} al moverlo")
+                }
+            }
+        } catch (e: Exception) {
+            ResultadoSubida.Fallo(motivoDe(e))
+        }
+    }
+
+    override suspend fun limpiarPapelera() {
         try {
             val pedido = Request.Builder()
-                .url(rutaDeCarpeta() + "/")
+                .url("$base/_papelera/")
+                .header("Authorization", autorizacion())
+                .header("Depth", "1")
+                .method("PROPFIND", null)
+                .build()
+            val xml = clienteHttp.newCall(pedido).execute().use { respuesta ->
+                if (respuesta.code !in 200..299) return
+                respuesta.body?.string().orEmpty()
+            }
+            val limite = System.currentTimeMillis() - 30L * 24L * 60L * 60L * 1000L
+            val formato = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+            Regex("<[^>]*href>([^<]+)</[^>]*href>").findAll(xml).forEach { hallado ->
+                val ruta = hallado.groupValues[1].trimEnd('/')
+                val nombreCarpeta = ruta.substringAfterLast('/')
+                val fecha = runCatching { formato.parse(nombreCarpeta) }.getOrNull() ?: return@forEach
+                if (fecha.time < limite) {
+                    val borrar = Request.Builder()
+                        .url(if (ruta.startsWith("http")) ruta else base + "/_papelera/" + nombreCarpeta)
+                        .header("Authorization", autorizacion())
+                        .header("Depth", "infinity")
+                        .delete()
+                        .build()
+                    clienteHttp.newCall(borrar).execute().close()
+                }
+            }
+        } catch (_: Exception) {
+            // La papelera vieja no es urgente: si falla, se intenta en la proxima.
+        }
+    }
+
+    private fun asegurarCarpeta(ruta: String) {
+        try {
+            val pedido = Request.Builder()
+                .url("$ruta/")
                 .header("Authorization", autorizacion())
                 .method("MKCOL", null)
                 .build()
             clienteHttp.newCall(pedido).execute().close()
         } catch (_: Exception) {
-            // Si no se puede crear, el PUT dirá por qué.
         }
     }
 }
@@ -169,16 +236,28 @@ internal fun motivoDe(e: Exception): String = when (e) {
     else -> e.message?.take(120) ?: e::class.simpleName ?: "Error desconocido"
 }
 
-/** Fabrica el destino elegido, o null si todavia no hay ninguno configurado. */
-fun destinoElegido(contexto: android.content.Context): Destino? = when (SubidaPrefs.destino(contexto)) {
-    SubidaPrefs.DESTINO_R2 -> DestinoWebDav(
+/** Los destinos que la app sabe usar hoy. */
+fun destinosDisponibles(contexto: android.content.Context): List<Destino> = listOf(
+    DestinoWebDav(
+        id = SubidaPrefs.DESTINO_R2,
+        nombre = "Cloudflare R2",
+        detalle = "Tu servidor, por WebDAV",
         url = SubidaPrefs.r2Url(contexto),
         usuario = SubidaPrefs.r2Usuario(contexto),
         clave = SubidaPrefs.r2Clave(contexto),
         carpeta = SubidaPrefs.r2Carpeta(contexto),
-    )
-    // Mega todavia no tiene cliente: su API pide el inicio de sesion con derivacion de
-    // clave y la subida cifrada. Hasta que exista y se pruebe con la cuenta de Toby, no
-    // se ofrece como destino para no mandar fotos a un sitio que no funciona.
-    else -> null
-}
+    ),
+    DestinoWebDav(
+        id = SubidaPrefs.DESTINO_KOOFR,
+        nombre = "Koofr",
+        detalle = "Tu Koofr, por WebDAV",
+        url = SubidaPrefs.koofrUrl(contexto),
+        usuario = SubidaPrefs.koofrUsuario(contexto),
+        clave = SubidaPrefs.koofrClave(contexto),
+        carpeta = SubidaPrefs.koofrCarpeta(contexto),
+    ),
+)
+
+/** Fabrica el destino elegido, o null si todavia no hay ninguno configurado. */
+fun destinoElegido(contexto: android.content.Context): Destino? =
+    destinosDisponibles(contexto).firstOrNull { it.id == SubidaPrefs.destino(contexto) }

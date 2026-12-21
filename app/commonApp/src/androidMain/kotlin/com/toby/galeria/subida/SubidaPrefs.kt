@@ -16,7 +16,9 @@ object SubidaPrefs {
 
     // Destinos conocidos. El identificador se guarda tal cual.
     const val DESTINO_R2 = "r2"
+    const val DESTINO_KOOFR = "koofr"
     const val DESTINO_MEGA = "mega"
+    const val DESTINO_DROPBOX = "dropbox"
 
     // Alcance: solo lo nuevo desde que se encendio, o todo lo que hay.
     const val ALCANCE_NUEVOS = "nuevos"
@@ -68,7 +70,9 @@ object SubidaPrefs {
     fun r2Clave(context: Context): String = prefs(context).getString("r2_clave", "") ?: ""
 
     fun r2Clave(context: Context, valor: String) {
-        prefs(context).edit().putString("r2_clave", valor).apply()
+        // Se recorta: al pegar desde el enlace de la boveda se cuela un espacio o un
+        // salto de linea y el servidor contesta 401 como si la clave estuviera mal.
+        prefs(context).edit().putString("r2_clave", valor.trim()).apply()
     }
 
     fun r2Carpeta(context: Context): String =
@@ -76,6 +80,34 @@ object SubidaPrefs {
 
     fun r2Carpeta(context: Context, valor: String) {
         prefs(context).edit().putString("r2_carpeta", valor.trim().trim('/')).apply()
+    }
+
+    // --- Koofr (tambien WebDAV) ---------------------------------------------
+
+    fun koofrUrl(context: Context): String =
+        prefs(context).getString("koofr_url", "https://app.koofr.net/dav/Koofr") ?: ""
+
+    fun koofrUrl(context: Context, valor: String) {
+        prefs(context).edit().putString("koofr_url", valor.trim()).apply()
+    }
+
+    fun koofrUsuario(context: Context): String = prefs(context).getString("koofr_usuario", "") ?: ""
+
+    fun koofrUsuario(context: Context, valor: String) {
+        prefs(context).edit().putString("koofr_usuario", valor.trim()).apply()
+    }
+
+    fun koofrClave(context: Context): String = prefs(context).getString("koofr_clave", "") ?: ""
+
+    fun koofrClave(context: Context, valor: String) {
+        prefs(context).edit().putString("koofr_clave", valor.trim()).apply()
+    }
+
+    fun koofrCarpeta(context: Context): String =
+        prefs(context).getString("koofr_carpeta", "Galeria") ?: "Galeria"
+
+    fun koofrCarpeta(context: Context, valor: String) {
+        prefs(context).edit().putString("koofr_carpeta", valor.trim().trim('/')).apply()
     }
 
     // --- Mega ---------------------------------------------------------------
@@ -97,6 +129,26 @@ object SubidaPrefs {
 
     fun megaCarpeta(context: Context, valor: String) {
         prefs(context).edit().putString("mega_carpeta", valor.trim()).apply()
+    }
+
+
+    // --- Carpetas elegidas ---------------------------------------------------
+
+    /** Carpetas del telefono que si se suben. Vacio = ninguna (no se sube nada). */
+    fun carpetas(context: Context): Set<String> =
+        prefs(context).getStringSet("carpetas", emptySet())?.toSet() ?: emptySet()
+
+    fun elegirCarpetas(context: Context, claves: Set<String>) {
+        prefs(context).edit().putStringSet("carpetas", claves).apply()
+    }
+
+    fun carpetaEncendida(context: Context, clave: String): Boolean =
+        carpetas(context).contains(clave)
+
+    fun encenderCarpeta(context: Context, clave: String, encendida: Boolean) {
+        val actual = carpetas(context).toMutableSet()
+        if (encendida) actual.add(clave) else actual.remove(clave)
+        elegirCarpetas(context, actual)
     }
 
     // --- Marcas de tiempo ----------------------------------------------------
