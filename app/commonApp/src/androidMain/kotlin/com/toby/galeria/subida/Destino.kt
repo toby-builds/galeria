@@ -115,6 +115,7 @@ class DestinoWebDav(
 
     /** Crea una ruta dentro del destino, nivel por nivel, y dice que paso. */
     private fun crearRuta(ruta: String): ResultadoSubida {
+        if (base.isBlank()) return ResultadoSubida.Fallo("Falta la dirección del servidor")
         val partes = ruta.trim().trim('/').split('/').filter { it.isNotBlank() }
         if (partes.isEmpty()) return ResultadoSubida.Bien
         var acumulada = base
@@ -181,6 +182,7 @@ class DestinoWebDav(
     }
 
     override suspend fun subir(foto: FotoASubir): ResultadoSubida {
+        if (base.isBlank()) return ResultadoSubida.Fallo("Falta la dirección del servidor")
         val archivo = File(foto.ruta)
         if (!archivo.exists()) return ResultadoSubida.Fallo("El archivo ya no está en el teléfono")
         return try {
@@ -282,6 +284,29 @@ internal fun motivoDe(e: Exception): String = when (e) {
     else -> e.message?.take(120) ?: e::class.simpleName ?: "Error desconocido"
 }
 
+/** Como se llama la nube que Toby anadio. */
+fun nombreDeNube(proveedor: String): String = when (proveedor) {
+    SubidaPrefs.NUBE_PCLOUD -> "pCloud"
+    SubidaPrefs.NUBE_NEXTCLOUD -> "Nextcloud"
+    SubidaPrefs.NUBE_OTRO -> "Otra nube"
+    else -> "Nube"
+}
+
+/**
+ * La direccion que se usa de verdad para una nube.
+ *
+ * Nextcloud casi nunca se escribe entera: se pone el servidor y el resto lo arma
+ * la app, que es donde la gente se equivoca.
+ */
+fun urlDeNube(proveedor: String, url: String, usuario: String): String {
+    val limpia = url.trim().trimEnd('/')
+    if (limpia.isEmpty()) return limpia
+    if (proveedor != SubidaPrefs.NUBE_NEXTCLOUD) return limpia
+    if (limpia.contains("/remote.php/dav")) return limpia
+    val quien = usuario.trim()
+    return if (quien.isEmpty()) "$limpia/remote.php/dav" else "$limpia/remote.php/dav/files/$quien"
+}
+
 /** Los destinos que la app sabe usar hoy. */
 fun destinosDisponibles(contexto: android.content.Context): List<Destino> = listOf(
     DestinoWebDav(
@@ -301,6 +326,19 @@ fun destinosDisponibles(contexto: android.content.Context): List<Destino> = list
         usuario = SubidaPrefs.koofrUsuario(contexto),
         clave = SubidaPrefs.koofrClave(contexto),
         carpeta = SubidaPrefs.koofrCarpeta(contexto),
+    ),
+    DestinoWebDav(
+        id = SubidaPrefs.DESTINO_NUBE,
+        nombre = nombreDeNube(SubidaPrefs.nubeProveedor(contexto)),
+        detalle = "Añadida por ti, por WebDAV",
+        url = urlDeNube(
+            SubidaPrefs.nubeProveedor(contexto),
+            SubidaPrefs.nubeUrl(contexto),
+            SubidaPrefs.nubeUsuario(contexto),
+        ),
+        usuario = SubidaPrefs.nubeUsuario(contexto),
+        clave = SubidaPrefs.nubeClave(contexto),
+        carpeta = SubidaPrefs.nubeCarpeta(contexto),
     ),
 )
 

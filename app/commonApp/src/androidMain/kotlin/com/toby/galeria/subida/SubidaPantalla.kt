@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -81,6 +83,13 @@ fun SubidaPantalla() {
     var claveKoofr by remember { mutableStateOf(SubidaPrefs.koofrClave(contexto)) }
     var carpetaKoofr by remember { mutableStateOf(SubidaPrefs.koofrCarpeta(contexto)) }
 
+    var proveedorNube by remember { mutableStateOf(SubidaPrefs.nubeProveedor(contexto)) }
+    var urlNube by remember { mutableStateOf(SubidaPrefs.nubeUrl(contexto)) }
+    var usuarioNube by remember { mutableStateOf(SubidaPrefs.nubeUsuario(contexto)) }
+    var claveNube by remember { mutableStateOf(SubidaPrefs.nubeClave(contexto)) }
+    var carpetaNube by remember { mutableStateOf(SubidaPrefs.nubeCarpeta(contexto)) }
+    var verNubes by remember { mutableStateOf(false) }
+
     var carpetas by remember { mutableStateOf<List<MotorSubida.Carpeta>>(emptyList()) }
     var elegidas by remember { mutableStateOf(SubidaPrefs.carpetas(contexto)) }
     var contadores by remember { mutableStateOf(SubidaEstado.contar(contexto)) }
@@ -121,7 +130,43 @@ fun SubidaPantalla() {
                 SubidaPrefs.koofrClave(contexto, claveKoofr)
                 SubidaPrefs.koofrCarpeta(contexto, carpetaKoofr)
             }
+            SubidaPrefs.DESTINO_NUBE -> {
+                SubidaPrefs.nubeProveedor(contexto, proveedorNube)
+                SubidaPrefs.nubeUrl(contexto, urlNube)
+                SubidaPrefs.nubeUsuario(contexto, usuarioNube)
+                SubidaPrefs.nubeClave(contexto, claveNube)
+                SubidaPrefs.nubeCarpeta(contexto, carpetaNube)
+            }
         }
+    }
+
+    // Elige una nube de la lista: llena la dirección sola y deja solo correo y clave.
+    fun anadirNube(proveedor: String) {
+        verNubes = false
+        when (proveedor) {
+            SubidaPrefs.NUBE_PCLOUD -> {
+                proveedorNube = SubidaPrefs.NUBE_PCLOUD
+                urlNube = "https://webdav.pcloud.com"
+                if (carpetaNube.isBlank()) carpetaNube = "Galeria"
+            }
+            SubidaPrefs.NUBE_NEXTCLOUD -> {
+                proveedorNube = SubidaPrefs.NUBE_NEXTCLOUD
+                // No se borra una dirección que Toby escribió: solo la de pCloud.
+                if (urlNube.trim() == "https://webdav.pcloud.com") urlNube = ""
+                if (carpetaNube.isBlank()) carpetaNube = "Galeria"
+            }
+            else -> {
+                proveedorNube = SubidaPrefs.NUBE_OTRO
+                if (urlNube.trim() == "https://webdav.pcloud.com") urlNube = ""
+                if (carpetaNube.isBlank()) carpetaNube = "Galeria"
+            }
+        }
+        destino = SubidaPrefs.DESTINO_NUBE
+        SubidaPrefs.nubeProveedor(contexto, proveedorNube)
+        SubidaPrefs.nubeUrl(contexto, urlNube)
+        SubidaPrefs.nubeCarpeta(contexto, carpetaNube)
+        SubidaPrefs.elegirDestino(contexto, SubidaPrefs.DESTINO_NUBE)
+        aviso = null
     }
 
     LaunchedEffect(Unit) {
@@ -182,6 +227,42 @@ fun SubidaPantalla() {
             },
             dismissButton = {
                 TextButton(onClick = { confirmarQuitar = false }) { Text("Cancelar") }
+            },
+        )
+    }
+
+    if (verNubes) {
+        AlertDialog(
+            onDismissRequest = { verNubes = false },
+            title = { Text("Añadir nube") },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text(
+                        "Solo las que funcionan por WebDAV. Dropbox, Google Drive, OneDrive y Box " +
+                            "no lo usan, y necesitarían su propio código.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 10.dp),
+                    )
+                    FilaNube("K", "Koofr", "10 GB gratis, ya viene con la dirección puesta") {
+                        verNubes = false
+                        destino = SubidaPrefs.DESTINO_KOOFR
+                        SubidaPrefs.elegirDestino(contexto, SubidaPrefs.DESTINO_KOOFR)
+                        aviso = null
+                    }
+                    FilaNube("p", "pCloud", "La dirección ya viene puesta; pide correo y contraseña") {
+                        anadirNube(SubidaPrefs.NUBE_PCLOUD)
+                    }
+                    FilaNube("N", "Nextcloud", "Tu propio servidor; solo pones la dirección") {
+                        anadirNube(SubidaPrefs.NUBE_NEXTCLOUD)
+                    }
+                    FilaNube("+", "Otro", "Escribes la dirección WebDAV a mano") {
+                        anadirNube(SubidaPrefs.NUBE_OTRO)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { verNubes = false }) { Text("Cancelar") }
             },
         )
     }
@@ -313,6 +394,23 @@ fun SubidaPantalla() {
                             SubidaPrefs.elegirDestino(contexto, SubidaPrefs.DESTINO_KOOFR)
                         },
                     )
+                    if (proveedorNube.isNotBlank()) {
+                        FilaDestino(
+                            titulo = nombreDeNube(proveedorNube),
+                            detalle = if (urlNube.isBlank()) "Falta la dirección del servidor"
+                            else urlNube,
+                            elegido = destino == SubidaPrefs.DESTINO_NUBE,
+                            disponible = true,
+                            onElegir = {
+                                destino = SubidaPrefs.DESTINO_NUBE
+                                SubidaPrefs.elegirDestino(contexto, SubidaPrefs.DESTINO_NUBE)
+                            },
+                        )
+                    }
+                    OutlinedButton(
+                        modifier = Modifier.padding(top = 12.dp),
+                        onClick = { verNubes = true },
+                    ) { Text("Añadir nube") }
                     FilaDestino(
                         titulo = "Mega",
                         detalle = "Falta conectarlo. Todavía no sube nada.",
@@ -371,6 +469,51 @@ fun SubidaPantalla() {
                         Campo(usuarioKoofr, { usuarioKoofr = it }, "Correo de Koofr")
                         Campo(claveKoofr, { claveKoofr = it }, "Contraseña de aplicación")
                         Campo(carpetaKoofr, { carpetaKoofr = it }, "Carpeta en Koofr")
+                        BotonProbar(probando) {
+                            guardarCredenciales()
+                            probando = true
+                            aviso = null
+                            scope.launch {
+                                val destinoReal = destinoElegido(contexto)
+                                val resultado = withContext(Dispatchers.IO) {
+                                    destinoReal?.probar() ?: ResultadoPrueba.Fallo("No hay destino")
+                                }
+                                probando = false
+                                aviso = when (resultado) {
+                                    is ResultadoPrueba.Bien -> "El destino contestó bien."
+                                    is ResultadoPrueba.Fallo -> "No pude entrar: ${resultado.motivo}"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (destino == SubidaPrefs.DESTINO_NUBE) {
+                item {
+                    Tarjeta {
+                        Text("Tu ${nombreDeNube(proveedorNube)}", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            when (proveedorNube) {
+                                SubidaPrefs.NUBE_PCLOUD ->
+                                    "En pCloud la dirección ya viene puesta. Si tu cuenta es " +
+                                        "europea, cámbiala por https://ewebdav.pcloud.com. La " +
+                                        "contraseña es la de tu cuenta; con verificación en dos " +
+                                        "pasos, pCloud manda un correo para aprobar el acceso."
+                                SubidaPrefs.NUBE_NEXTCLOUD ->
+                                    "Pon la dirección de tu servidor (por ejemplo " +
+                                        "https://nube.tudominio.com) y tu usuario. La app arma sola " +
+                                        "el resto del camino."
+                                else ->
+                                    "Escribe la dirección WebDAV tal como te la dio el servicio."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Campo(urlNube, { urlNube = it }, "Dirección del servidor")
+                        Campo(usuarioNube, { usuarioNube = it }, "Correo o usuario")
+                        Campo(claveNube, { claveNube = it }, "Contraseña")
+                        Campo(carpetaNube, { carpetaNube = it }, "Carpeta en ${nombreDeNube(proveedorNube)}")
                         BotonProbar(probando) {
                             guardarCredenciales()
                             probando = true
@@ -600,6 +743,41 @@ fun SubidaPantalla() {
                     }
                 }
             }
+        }
+    }
+}
+
+/** Una fila de la lista de nubes: la letra de la marca, el nombre y que pide. */
+@Composable
+private fun FilaNube(
+    letra: String,
+    nombre: String,
+    detalle: String,
+    onElegir: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onElegir)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(MaterialTheme.colorScheme.secondaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(letra, style = MaterialTheme.typography.titleMedium)
+        }
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(nombre, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                detalle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

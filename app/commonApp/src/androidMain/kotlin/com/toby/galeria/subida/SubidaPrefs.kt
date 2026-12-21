@@ -19,6 +19,14 @@ object SubidaPrefs {
     const val DESTINO_KOOFR = "koofr"
     const val DESTINO_MEGA = "mega"
     const val DESTINO_DROPBOX = "dropbox"
+    // Una nube añadida por Toby desde "Añadir nube" (pCloud, Nextcloud u otra).
+    const val DESTINO_NUBE = "nube"
+
+    // Proveedores que hablan WebDAV. Los que no (Dropbox, Drive, OneDrive, Box)
+    // necesitarian su propio codigo y no entran aqui.
+    const val NUBE_PCLOUD = "pcloud"
+    const val NUBE_NEXTCLOUD = "nextcloud"
+    const val NUBE_OTRO = "otro"
 
     // Alcance: solo lo nuevo desde que se encendio, o todo lo que hay.
     const val ALCANCE_NUEVOS = "nuevos"
@@ -131,6 +139,43 @@ object SubidaPrefs {
         prefs(context).edit().putString("mega_carpeta", valor.trim()).apply()
     }
 
+
+    // --- Nube añadida por Toby (pCloud, Nextcloud, otra) ---------------------
+
+    fun nubeProveedor(context: Context): String =
+        prefs(context).getString("nube_proveedor", "") ?: ""
+
+    fun nubeProveedor(context: Context, valor: String) {
+        prefs(context).edit().putString("nube_proveedor", valor).apply()
+    }
+
+    fun nubeUrl(context: Context): String =
+        prefs(context).getString("nube_url", "") ?: ""
+
+    fun nubeUrl(context: Context, valor: String) {
+        prefs(context).edit().putString("nube_url", valor.trim()).apply()
+    }
+
+    fun nubeUsuario(context: Context): String =
+        prefs(context).getString("nube_usuario", "") ?: ""
+
+    fun nubeUsuario(context: Context, valor: String) {
+        prefs(context).edit().putString("nube_usuario", valor.trim()).apply()
+    }
+
+    fun nubeClave(context: Context): String =
+        prefs(context).getString("nube_clave", "") ?: ""
+
+    fun nubeClave(context: Context, valor: String) {
+        prefs(context).edit().putString("nube_clave", valor.trim()).apply()
+    }
+
+    fun nubeCarpeta(context: Context): String =
+        prefs(context).getString("nube_carpeta", "Galeria") ?: "Galeria"
+
+    fun nubeCarpeta(context: Context, valor: String) {
+        prefs(context).edit().putString("nube_carpeta", valor.trim().trim('/')).apply()
+    }
 
     // --- Carpetas elegidas ---------------------------------------------------
 
