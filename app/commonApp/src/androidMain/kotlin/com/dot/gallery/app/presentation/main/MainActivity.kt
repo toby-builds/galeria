@@ -152,6 +152,9 @@ class MainActivity : AppCompatActivity() {
         }
         StartupTracer.end(activitySpan)
         consumeWidgetDeepLink(intent)
+        // Al abrir la Galería, una pasada de la subida: lo que quedó atrás se sube.
+        // Respeta "solo por wifi / wifi y datos".
+        com.toby.galeria.subida.PasadaAlAbrir.lanzar(this)
         lifecycleScope.launch {
             val initialPreferences = withContext(Dispatchers.IO) {
                 try {
@@ -446,6 +449,9 @@ class MainActivity : AppCompatActivity() {
         // singleTop: a widget tap while the app is running lands here, not onCreate.
         setIntent(intent)
         consumeWidgetDeepLink(intent)
+        // Al abrir la Galería, una pasada de la subida: lo que quedó atrás se sube.
+        // Respeta "solo por wifi / wifi y datos".
+        com.toby.galeria.subida.PasadaAlAbrir.lanzar(this)
     }
 
     private fun consumeWidgetDeepLink(intent: Intent?) {

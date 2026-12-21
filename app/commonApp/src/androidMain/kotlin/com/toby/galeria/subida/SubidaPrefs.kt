@@ -224,6 +224,13 @@ object SubidaPrefs {
         prefs(context).edit().putLong("marca_revision", valor).apply()
     }
 
+    /** Momento (ms) de la ultima pasada de la subida (alarma, boton o al abrir). */
+    fun ultimaPasada(context: Context): Long = prefs(context).getLong("ultima_pasada", 0L)
+
+    fun ultimaPasada(context: Context, valor: Long) {
+        prefs(context).edit().putLong("ultima_pasada", valor).apply()
+    }
+
     /** Momento (ms) de la ultima copia buena. Lo lee el perro guardian. */
     fun ultimaCopia(context: Context): Long = prefs(context).getLong("ultima_copia", 0L)
 

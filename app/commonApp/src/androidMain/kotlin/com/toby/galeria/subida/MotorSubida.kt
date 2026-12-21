@@ -163,6 +163,7 @@ object MotorSubida {
         }
 
         if (!todo) SubidaPrefs.marcaRevision(context, arranque)
+        SubidaPrefs.ultimaPasada(context, System.currentTimeMillis())
         Resumen(bien, mal, null)
     }
 
