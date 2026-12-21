@@ -6,6 +6,10 @@ name: Galeria - capturas sin emulador (JVM)
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/capturas-jvm.yml'
+      - 'app/commonApp/src/androidHostTest/**'
 
 permissions:
   contents: write
