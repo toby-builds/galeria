@@ -1213,6 +1213,15 @@ class SearchViewModel @Inject constructor(
         addAll(merged)
     }
 
+    /**
+     * Difusa solo contra el nombre del archivo y el album, con umbral alto.
+     *
+     * Antes comparaba contra el texto del objeto entero, que en una foto es su
+     * ruta completa: por eso buscar "hija" sacaba fotos que no tenian nada que
+     * ver, porque cualquier ruta se parecia lo suficiente con un corte de 60.
+     * Ahora solo miran el nombre y el album, y se pide 80 de 100 para que entren
+     * parecidos de verdad y no ruido.
+     */
     private suspend fun <T> List<T>.parseFuzzySearch(query: String): List<Pair<Float, T>> {
         return withContext(Dispatchers.IO) {
             if (query.isEmpty())
@@ -1222,11 +1231,12 @@ class SearchViewModel @Inject constructor(
                 query = query,
                 choices = this@parseFuzzySearch,
                 toStringFunction = object : ToStringFunction<T> {
-                    override fun apply(item: T): String {
-                        return item.toString()
+                    override fun apply(item: T): String = when (item) {
+                        is UriMedia -> "${item.label} ${item.albumLabel}"
+                        else -> ""
                     }
                 },
-                cutoff = 60
+                cutoff = 80
             )
             return@withContext matches.map { (it.score.toFloat() / 100f) to it.referent }
                 .ifEmpty { emptyList() }
