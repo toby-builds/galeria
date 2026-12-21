@@ -62,6 +62,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.dot.gallery.core.Settings.Misc.rememberForceTheme
+import com.dot.gallery.core.Settings.Misc.rememberIsDarkMode
 import com.dot.gallery.core.LocalEventHandler
 import com.dot.gallery.core.navigateUp
 import kotlinx.coroutines.Dispatchers
@@ -481,6 +483,48 @@ fun SubidaPantalla() {
                             )
                         }
                     }
+                }
+            }
+
+            // Tema de la app: sistema, claro u oscuro. Antes solo se cambiaba en
+            // los ajustes de apariencia y Toby no lo encontraba.
+            item {
+                Tarjeta {
+                    Text("Tema de la app", style = MaterialTheme.typography.titleMedium)
+                    val forzado = rememberForceTheme()
+                    val oscuro = rememberIsDarkMode()
+                    val actual = when {
+                        !forzado.value -> "sistema"
+                        oscuro.value -> "oscuro"
+                        else -> "claro"
+                    }
+                    FilaChips(
+                        opciones = listOf(
+                            "sistema" to "Sistema",
+                            "claro" to "Claro",
+                            "oscuro" to "Oscuro",
+                        ),
+                        seleccionado = actual,
+                        onElegir = { valor ->
+                            when (valor) {
+                                "sistema" -> forzado.value = false
+                                "claro" -> {
+                                    forzado.value = true
+                                    oscuro.value = false
+                                }
+                                "oscuro" -> {
+                                    forzado.value = true
+                                    oscuro.value = true
+                                }
+                            }
+                        },
+                    )
+                    Text(
+                        "En Sistema, la app cambia con el teléfono.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
                 }
             }
 
