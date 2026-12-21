@@ -465,7 +465,7 @@ fun SubidaPantalla() {
                         val faltaDestino = destinoElegido(contexto)?.falta()
                         if (faltaDestino != null) {
                             Text(
-                                "Falta conectar el destino: $faltaDestino. Mientras tanto no se sube nada.",
+                                "Falta conectar el destino: falta $faltaDestino. Mientras tanto no se sube nada.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error,
                                 modifier = Modifier.padding(top = 8.dp),
@@ -579,6 +579,14 @@ fun SubidaPantalla() {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Campo(usuarioKoofr, { usuarioKoofr = it; SubidaPrefs.koofrUsuario(contexto, it) }, "Correo de Koofr")
+                        if (usuarioKoofr.isNotBlank() && !usuarioKoofr.contains("@")) {
+                            Text(
+                                "Ese correo no lleva arroba. Koofr pide el correo completo de la cuenta " +
+                                    "(por ejemplo, algo@correo.com).",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                         Campo(claveKoofr, { claveKoofr = it; SubidaPrefs.koofrClave(contexto, it) }, "Contraseña de aplicación")
                         Campo(carpetaKoofr, { carpetaKoofr = it; SubidaPrefs.koofrCarpeta(contexto, it) }, "Carpeta en Koofr")
                         BotonProbar(probando) {
