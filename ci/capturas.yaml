@@ -30,6 +30,48 @@ appId: com.dot.gallery
           text: "Empezar a explorar"
           optional: true
       - waitForAnimationToEnd
+# Inicio nuevo: solo cuatro entradas (Albumes, Personas, Favoritos, Buscar).
+- takeScreenshot: 00-inicio
+- tapOn:
+    point: "91%,7%"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 00a-menu
+- tapOn:
+    text: "Biblioteca"
+    optional: true
+- waitForAnimationToEnd
+- pressKey: Back
+- waitForAnimationToEnd
+- tapOn:
+    text: "Álbumes"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 00b-albumes
+- pressKey: Back
+- waitForAnimationToEnd
+- tapOn:
+    text: "Personas"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 00c-personas
+- pressKey: Back
+- waitForAnimationToEnd
+- tapOn:
+    text: "Favoritos"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 00d-favoritos
+- pressKey: Back
+- waitForAnimationToEnd
+- tapOn:
+    point: "91%,7%"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Biblioteca"
+    optional: true
+- waitForAnimationToEnd
 # Biblioteca en Dias, y desplazada.
 - takeScreenshot: 01-biblioteca
 - swipe:
@@ -72,6 +114,13 @@ appId: com.dot.gallery
     optional: true
 - waitForAnimationToEnd
 # Colecciones: Recuerdos por las dos vias (Ver todo y la ficha).
+# Ya no hay barra inferior: se vuelve al inicio y se entra por el menu.
+- pressKey: Back
+- waitForAnimationToEnd
+- tapOn:
+    point: "91%,7%"
+    optional: true
+- waitForAnimationToEnd
 - tapOn:
     text: "Colecciones"
     optional: true
@@ -106,7 +155,11 @@ appId: com.dot.gallery
 - takeScreenshot: 02d-duplicados
 - pressKey: Back
 - waitForAnimationToEnd
-# Buscar.
+# Buscar: desde el inicio, la ficha "Buscar".
+- pressKey: Back
+- waitForAnimationToEnd
+- pressKey: Back
+- waitForAnimationToEnd
 - tapOn:
     text: "Buscar"
     optional: true
@@ -168,6 +221,10 @@ appId: com.dot.gallery
 # Biblioteca otra vez, antes del visor: el visor va al final del recorrido porque
 # "atras" dentro del visor deja a Maestro esperando y tumba la corrida entera.
 - tapOn:
+    point: "91%,7%"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
     text: "Biblioteca"
     optional: true
 - waitForAnimationToEnd
@@ -211,6 +268,10 @@ appId: com.dot.gallery
 - pressKey: Back
 - waitForAnimationToEnd
 - pressKey: Back
+- waitForAnimationToEnd
+- tapOn:
+    point: "91%,7%"
+    optional: true
 - waitForAnimationToEnd
 - tapOn:
     text: "Biblioteca"
