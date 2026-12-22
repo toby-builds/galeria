@@ -10,6 +10,7 @@ package com.toby.galeria.subida
 import android.content.Context
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -84,11 +85,13 @@ class CapturasSubidaTest {
         compose.onRoot().captureRoboImage("build/capturas/71-subida-r2-oscuro.png")
     }
 
+    /** Koofr ya no esta: la lista de destinos solo ofrece R2. */
     @Test
-    fun subidaKoofrSinConectar() {
-        preparar(SubidaPrefs.DESTINO_KOOFR)
+    fun soloR2EnLaLista() {
+        preparar(SubidaPrefs.DESTINO_R2, conClave = true)
         pintar(oscuro = false)
-        compose.onRoot().captureRoboImage("build/capturas/72-koofr-sin-conectar.png")
+        compose.onRoot().captureRoboImage("build/capturas/72-solo-r2.png")
+        compose.onNodeWithText("Koofr").assertDoesNotExist()
     }
 
     /** El boton "Ver": oculta, revela y vuelve a ocultar sin perder la clave. */
