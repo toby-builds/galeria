@@ -36,7 +36,7 @@ jobs:
         run: |
           set +e
           ./gradlew --no-daemon --stacktrace :app:commonApp:testAndroidHostTest \
-            --tests "com.toby.galeria.subida.CapturasSubidaTest" 2>&1 | tee /tmp/capturas.log
+            --tests "com.toby.galeria.*" 2>&1 | tee /tmp/capturas.log
           estado=${PIPESTATUS[0]}
           echo "salida de gradle: $estado"
           exit $estado
