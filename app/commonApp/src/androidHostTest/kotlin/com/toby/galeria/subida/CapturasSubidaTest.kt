@@ -30,7 +30,10 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w411dp-h891dp-xhdpi")
+// La Application de verdad (GalleryApp) arranca inyeccion de dependencias y
+// trabajo de inicio que en la JVM no existe. Para dibujar una pantalla no hace
+// falta: con la Application pelada, Robolectric monta la composicion y ya.
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xhdpi", application = android.app.Application::class)
 class CapturasSubidaTest {
 
     @get:Rule
