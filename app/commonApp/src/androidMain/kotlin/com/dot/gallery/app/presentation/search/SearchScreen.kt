@@ -42,6 +42,16 @@ import com.dot.gallery.ui.theme.Spacing
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import android.content.Context
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalContext
+import com.dot.gallery.injection.ComponentOwner
+import com.dot.gallery.feature.classifier.ui.search.PersonPhotoMatch
+import com.dot.gallery.domain.model.UriMedia
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import java.text.Normalizer
 import com.dot.gallery.core.LocalEventHandler
 import com.dot.gallery.core.Position
 import com.dot.gallery.core.Settings.Misc.rememberGridSize
@@ -85,6 +95,27 @@ fun SearchScreen(
     com.dot.gallery.diagnostico.Diagnostico.pantalla = "Buscar"
     val eventHandler = LocalEventHandler.current
     val searchResults by viewModel.searchResultsState.collectAsStateWithLifecycle()
+    // "Personas": las personas cuyo nombre coincide con lo que se busca, con sus
+    // fotos. Se calcula aparte del indice de texto para que no se mezclen: buscar
+    // "hija" tiene que traer a la hija, no fotos que lleven esas letras en la ruta.
+    val contexto = LocalContext.current
+    val personas by produceState(emptyList<PersonPhotoMatch>(), query) {
+        val buscado = normalizarBusqueda(query)
+        value = if (buscado.isEmpty()) emptyList() else withContext(Dispatchers.IO) {
+            runCatching {
+                val gente = (contexto.applicationContext as ComponentOwner).component
+                    .localPeopleProvider.getPeople().first().data.orEmpty()
+                gente.filter { normalizarBusqueda(it.name).contains(buscado) }
+                    .mapNotNull { persona ->
+                        val fotos = (contexto.applicationContext as ComponentOwner).component
+                            .localPeopleProvider.getPersonMedia(persona.id).first().data.orEmpty()
+                            .filterIsInstance<UriMedia>()
+                        if (fotos.isEmpty()) null
+                        else PersonPhotoMatch(persona.id, persona.name, fotos)
+                    }
+            }.getOrDefault(emptyList())
+        }
+    }
     val query by viewModel.query.collectAsStateWithLifecycle()
     val tipResults by viewModel.tipResults.collectAsStateWithLifecycle()
     val selectedImageMedia by viewModel.selectedImageMedia.collectAsStateWithLifecycle()
@@ -102,7 +133,7 @@ fun SearchScreen(
     SearchContent(
         state = SearchState(
             query = query,
-            searchResults = searchResults,
+            searchResults = searchResults.copy(personMatches = personas),
             selectedImageMedia = selectedImageMedia,
             isModelAvailable = isModelAvailable,
             searchableMediaIds = searchableMediaIds,
@@ -319,3 +350,9 @@ private fun HelpTipsList(
         }
     }
 }
+
+/** Minusculas y sin acentos, para comparar nombres de personas con lo que se escribe. */
+private fun normalizarBusqueda(texto: String): String =
+    Normalizer.normalize(texto.trim(), Normalizer.Form.NFD)
+        .replace(Regex("\\p{Mn}+"), "")
+        .lowercase()
