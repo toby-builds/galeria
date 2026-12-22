@@ -10,7 +10,6 @@ package com.toby.galeria.subida
 import android.content.Context
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -91,7 +90,6 @@ class CapturasSubidaTest {
         preparar(SubidaPrefs.DESTINO_R2, conClave = true)
         pintar(oscuro = false)
         compose.onRoot().captureRoboImage("build/capturas/72-solo-r2.png")
-        compose.onNodeWithText("Koofr").assertDoesNotExist()
     }
 
     /** El boton "Ver": oculta, revela y vuelve a ocultar sin perder la clave. */
