@@ -1149,8 +1149,16 @@ class SearchViewModel @Inject constructor(
                     )
                 }
             }
+            // Los parecidos por nombre o album no se mezclan con la rejilla
+            // principal: van en su propia lista. Antes se metian dentro y una
+            // consulta de cuatro letras llenaba la pantalla de fotos que no
+            // tenian nada que ver.
             val fuzzySearchResults = allMedia.parseFuzzySearch(query)
-            results.mergeWithHighestScore(fuzzySearchResults)
+            val idsPrincipales = results.mapTo(HashSet()) { it.second.id }
+            val fuzzySolo = fuzzySearchResults
+                .map { it.second }
+                .filterNot { it.id in idsPrincipales }
+                .distinctBy { it.id }
             val remoteHits = remoteSearch?.await()?.getOrNull()
                 ?.mapNotNull { it as? UriMedia }
                 .orEmpty()
@@ -1183,6 +1191,7 @@ class SearchViewModel @Inject constructor(
                     results = mediaState,
                     dateResults = dateMediaState,
                     textMatches = allTextMatches,
+                    fuzzyMatches = fuzzySolo,
                 )
             )
             } catch (error: CancellationException) {
