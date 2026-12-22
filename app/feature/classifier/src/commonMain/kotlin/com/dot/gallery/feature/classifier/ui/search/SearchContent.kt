@@ -345,6 +345,14 @@ fun SearchContent(
                         // Only text-in-photos matches: the media grid would show its empty state
                         // and drop everything around it, so list the matches and tips instead.
                         SearchStateColumn(state.searchIndexerState) {
+                            if (state.searchResults.personMatches.isNotEmpty()) {
+                                item(key = "person_matches") {
+                                    PeopleInPhotosSection(
+                                        matches = state.searchResults.personMatches,
+                                        onOpen = { actions.onOpenTextMatch(it) },
+                                    )
+                                }
+                            }
                             item(key = "text_matches") {
                                 TextInPhotosSection(
                                     matches = state.searchResults.textMatches,
@@ -948,12 +956,22 @@ private fun SearchResults(
     // after the media, since a photo search is rarely a question about the app.
     val textMatches = searchResults.textMatches
     val aboveGridContent: (@Composable () -> Unit)? =
-        if (searchIndexerState.isIndexing || textMatches.isNotEmpty()) {
+        if (searchIndexerState.isIndexing || textMatches.isNotEmpty() ||
+            searchResults.personMatches.isNotEmpty() || searchResults.fuzzyMatches.isNotEmpty()
+        ) {
             {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     if (searchIndexerState.isIndexing) {
                         SearchIndexStatusCard(searchIndexerState)
                     }
+                    PeopleInPhotosSection(
+                        matches = searchResults.personMatches,
+                        onOpen = { actions.onOpenTextMatch(it) },
+                    )
+                    FuzzyMatchesSection(
+                        matches = searchResults.fuzzyMatches,
+                        onOpen = { actions.onOpenTextMatch(it) },
+                    )
                     if (textMatches.isNotEmpty()) {
                         TextInPhotosSection(
                             matches = textMatches,
