@@ -19,6 +19,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.ui.platform.LocalConfiguration
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -185,7 +187,13 @@ class MainActivity : AppCompatActivity() {
                     LocalStartupWorkGate provides startupWorkGate
                 ) {
                     AppThemeLocals {
-                        GalleryTheme {
+                        // El modo noche se lee de la configuracion viva en cada
+                        // composicion. Con "Sistema" elegido, esto es lo que hace
+                        // que la app siga al telefono cuando cambia de claro a oscuro.
+                        val configuracionActual = LocalConfiguration.current
+                        val sistemaOscuro = (configuracionActual.uiMode and
+                            Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+                        GalleryTheme(darkTheme = sistemaOscuro) {
                         LaunchedEffect(Unit) {
                             StartupTracer.trace("MainActivity.firstCompositionApplied") {}
                             StartupTracer.dump()
@@ -225,7 +233,7 @@ class MainActivity : AppCompatActivity() {
                         val systemBarFollowThemeState = rememberSaveable { mutableStateOf(true) }
                         val forcedTheme by rememberForceTheme()
                         val localDarkTheme by rememberIsDarkMode()
-                        val systemDarkTheme = isSystemInDarkTheme()
+                        val systemDarkTheme = sistemaOscuro
                         val darkTheme by remember(forcedTheme, localDarkTheme, systemDarkTheme) {
                             mutableStateOf(if (forcedTheme) localDarkTheme else systemDarkTheme)
                         }
