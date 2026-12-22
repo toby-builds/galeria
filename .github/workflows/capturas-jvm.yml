@@ -63,6 +63,9 @@ jobs:
           git checkout -q -b capturas-jvm
           cp "$GITHUB_WORKSPACE"/app/commonApp/build/capturas/*.png . || true
           cp /tmp/capturas.log motivo.txt 2>/dev/null || echo "sin registro" > motivo.txt
+          # El detalle de por que falla un test solo esta en los XML de resultados:
+          # se suben a la rama para poder leerlo sin la sesion de GitHub.
+          cp "$GITHUB_WORKSPACE"/app/commonApp/build/test-results/testAndroidHostTest/*.xml . 2>/dev/null || true
           git add -A
           git commit -q -m "Capturas sin emulador (run ${{ github.run_id }})" || true
           git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-jvm
