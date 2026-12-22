@@ -78,7 +78,17 @@ fun SubidaPantalla() {
     val scope = rememberCoroutineScope()
 
     var activa by remember { mutableStateOf(SubidaPrefs.activa(contexto)) }
-    var destino by remember { mutableStateOf(SubidaPrefs.destino(contexto)) }
+    // Si lo guardado ya no se ofrece (por ejemplo Koofr, que se quito), la
+    // pantalla arranca con R2 ya elegido y lo deja guardado: si no, la tarjeta
+    // decia "Elegir" y parecia que no habia destino.
+    var destino by remember {
+        mutableStateOf(
+            SubidaPrefs.destino(contexto).let { guardado ->
+                if (destinosDisponibles(contexto).any { it.id == guardado }) guardado
+                else SubidaPrefs.DESTINO_R2
+            }
+        )
+    }
     var alcance by remember { mutableStateOf(SubidaPrefs.alcance(contexto)) }
     var soloWifi by remember { mutableStateOf(SubidaPrefs.soloWifi(contexto)) }
 
@@ -611,7 +621,7 @@ item {
                     Text("Carpetas del teléfono", style = MaterialTheme.typography.titleMedium)
                     Text(
                         "Estas son las carpetas del teléfono. La carpeta de arriba, en los datos " +
-                            "del destino, es la carpeta dentro de R2 o Koofr, no esta.",
+                            "del destino, es la carpeta dentro del servidor, no esta.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
