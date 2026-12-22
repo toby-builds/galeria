@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      Solo para las capturas sin emulador (Robolectric + Compose).
+      Las pruebas de Compose abren una ComponentActivity y Robolectric solo
+      puede abrir actividades declaradas en el manifiesto del paquete de
+      pruebas (com.dot.gallery.test). Va aqui, no en el manifiesto de la app.
+    -->
+    <application>
+        <activity
+            android:name="androidx.activity.ComponentActivity"
+            android:exported="false" />
+    </application>
+</manifest>
