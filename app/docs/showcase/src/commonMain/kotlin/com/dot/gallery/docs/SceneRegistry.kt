@@ -877,5 +877,5 @@ fun settingsRouteSceneId(route: SettingsRoute): String? = when (route) {
     SettingsRoute.SMART_FEATURES -> "settings-smart-features"
     SettingsRoute.DEVELOPER -> "settings-developer"
     SettingsRoute.CLOUD_ACCOUNTS, SettingsRoute.HELP, SettingsRoute.LIMPIEZA,
-    SettingsRoute.DIAGNOSTICO -> null
+    SettingsRoute.SUBIDA, SettingsRoute.DIAGNOSTICO -> null
 }
