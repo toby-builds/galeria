@@ -5,6 +5,7 @@
  * guarda un PNG por cada caso. Tarda segundos, no los quince minutos del
  * emulador, y sirve para revisar cada cambio antes de entregarlo.
  */
+// Reintento tras el 429 de Maven Central (no era del test).
 package com.toby.galeria.subida
 
 import android.content.Context
