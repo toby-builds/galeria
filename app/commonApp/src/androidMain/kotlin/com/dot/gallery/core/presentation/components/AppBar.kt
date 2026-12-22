@@ -181,15 +181,11 @@ private val RailCutoutGap = 6.dp
 
 @Composable
 fun rememberNavigationItems(): List<NavigationItem> {
-    val timelineTitle = stringResource(Res.string.nav_timeline)
     val libraryTitle = stringResource(Res.string.library)
-    return remember(timelineTitle, libraryTitle) {
+    // El inicio (mosaico) ya no lleva la barra del sistema: tiene la barra flotante
+    // de cuatro iconos. Si el mosaico sigue en esta lista, se pintan las dos.
+    return remember(libraryTitle) {
         listOf(
-            NavigationItem(
-                name = timelineTitle,
-                route = Screen.TimelineScreen.route,
-                icon = Icons.Outlined.Photo,
-            ),
             NavigationItem(
                 name = libraryTitle,
                 route = Screen.LibraryScreen(),
