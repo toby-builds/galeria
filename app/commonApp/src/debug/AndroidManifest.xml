@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      Solo para las capturas sin emulador (Robolectric + Compose).
+      Las pruebas de Compose abren una ComponentActivity, y Robolectric solo
+      puede abrir actividades que esten declaradas. Se declara aqui, en la
+      variante de debug: el APK que recibe Toby no la lleva.
+    -->
+    <application>
+        <activity
+            android:name="androidx.activity.ComponentActivity"
+            android:exported="false" />
+    </application>
+</manifest>
