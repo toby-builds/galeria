@@ -19,7 +19,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.ui.platform.LocalConfiguration
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -128,11 +127,25 @@ class MainActivity : AppCompatActivity() {
     private var startupContentInstalled = false
 
     /**
+     * El modo noche del telefono, tal como lo lee Notas: se toma de la
+     * configuracion y se empuja a la composicion cada vez que cambia, sin
+     * depender de que Android rehaga la actividad.
+     */
+    private val modoNoche = MutableStateFlow(0)
+
+    /**
      * Pending home-screen widget tap → photo deep link. Widget
      * PendingIntents carry the media id in [WidgetDeepLink.EXTRA_WIDGET_MEDIA_ID];
      * the value is held here until the composition's navigation actions exist.
      */
     private val widgetMediaDeepLink = MutableStateFlow(-1L)
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // Lo mismo que hace Notas: al cambiar claro/oscuro en el telefono se
+        // vuelve a leer el modo y la app se redibuja con el nuevo.
+        modoNoche.value = newConfig.uiMode
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val activitySpan = StartupTracer.begin("MainActivity.onCreate")
@@ -141,6 +154,7 @@ class MainActivity : AppCompatActivity() {
         applyLauncherSplashTheme(currentLauncherAlias())
         val splashScreen = StartupTracer.trace("MainActivity.installSplashScreen") { installSplashScreen() }
         splashScreen.setKeepOnScreenCondition { !startupContentInstalled }
+        modoNoche.value = resources.configuration.uiMode
         StartupTracer.trace("MainActivity.super.onCreate") {
             super.onCreate(savedInstanceState)
         }
@@ -187,12 +201,11 @@ class MainActivity : AppCompatActivity() {
                     LocalStartupWorkGate provides startupWorkGate
                 ) {
                     AppThemeLocals {
-                        // El modo noche se lee de la configuracion viva en cada
-                        // composicion. Con "Sistema" elegido, esto es lo que hace
-                        // que la app siga al telefono cuando cambia de claro a oscuro.
-                        val configuracionActual = LocalConfiguration.current
-                        val sistemaOscuro = (configuracionActual.uiMode and
-                            Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+                        // Mismo mecanismo que Notas: el modo noche sale de la
+                        // configuracion y se refresca cuando el telefono cambia.
+                        val uiModeVivo by modoNoche.collectAsStateWithLifecycle()
+                        val sistemaOscuro =
+                            (uiModeVivo and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
                         GalleryTheme(darkTheme = sistemaOscuro) {
                         LaunchedEffect(Unit) {
                             StartupTracer.trace("MainActivity.firstCompositionApplied") {}
