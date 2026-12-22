@@ -70,7 +70,6 @@ import com.dot.gallery.core.presentation.util.Screen
 import com.dot.gallery.feature.help.toScreenRoute
 import com.dot.gallery.feature.search.SearchViewModel
 import com.dot.gallery.feature.viewer.insight.TextSearchHighlight
-import com.dot.gallery.domain.uri.query
 import com.dot.gallery.generated.resources.Res
 import com.dot.gallery.generated.resources.help_search_see_all
 import com.dot.gallery.generated.resources.help_tips_hide
@@ -99,6 +98,7 @@ fun SearchScreen(
     // fotos. Se calcula aparte del indice de texto para que no se mezclen: buscar
     // "hija" tiene que traer a la hija, no fotos que lleven esas letras en la ruta.
     val contexto = LocalContext.current
+    val query by viewModel.query.collectAsStateWithLifecycle()
     val personas by produceState(emptyList<PersonPhotoMatch>(), query) {
         val buscado = normalizarBusqueda(query)
         value = if (buscado.isEmpty()) emptyList() else withContext(Dispatchers.IO) {
@@ -116,7 +116,6 @@ fun SearchScreen(
             }.getOrDefault(emptyList())
         }
     }
-    val query by viewModel.query.collectAsStateWithLifecycle()
     val tipResults by viewModel.tipResults.collectAsStateWithLifecycle()
     val selectedImageMedia by viewModel.selectedImageMedia.collectAsStateWithLifecycle()
     val isModelAvailable by viewModel.isModelAvailable.collectAsStateWithLifecycle()
