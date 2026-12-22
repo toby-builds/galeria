@@ -187,7 +187,7 @@
         <activity
             android:name="com.dot.gallery.app.presentation.main.MainActivity"
             android:exported="true"
-            android:configChanges="orientation|keyboard|keyboardHidden|screenSize|screenLayout|smallestScreenSize"
+            android:configChanges="orientation|keyboard|keyboardHidden|screenSize|screenLayout|smallestScreenSize|uiMode"
             android:launchMode="singleTop"
             android:theme="@style/Theme.Gallery.Splash">
         </activity>
