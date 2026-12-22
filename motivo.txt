@@ -1,0 +1,989 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Calculating task graph as no cached configuration is available for tasks: :app:commonApp:testAndroidHostTest --tests com.toby.galeria.*
+> Task :plugins:gradle-versioning-plugin:checkKotlinCompilerVersion
+> Task :plugins:gradle-manifest-config-plugin:checkKotlinCompilerVersion
+> Task :plugins:gradle-versioning-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:gradle-manifest-config-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:gradle-manifest-config-plugin:compileKotlin UP-TO-DATE
+> Task :plugins:gradle-versioning-plugin:compileKotlin UP-TO-DATE
+> Task :plugins:gradle-manifest-config-plugin:compileJava NO-SOURCE
+> Task :plugins:gradle-versioning-plugin:compileJava NO-SOURCE
+> Task :plugins:gradle-versioning-plugin:pluginDescriptors UP-TO-DATE
+> Task :plugins:gradle-manifest-config-plugin:pluginDescriptors UP-TO-DATE
+> Task :plugins:gradle-versioning-plugin:processResources UP-TO-DATE
+> Task :plugins:gradle-versioning-plugin:classes UP-TO-DATE
+> Task :plugins:gradle-manifest-config-plugin:processResources UP-TO-DATE
+> Task :plugins:gradle-manifest-config-plugin:classes UP-TO-DATE
+> Task :plugins:gradle-manifest-config-plugin:jar UP-TO-DATE
+> Task :plugins:gradle-versioning-plugin:jar UP-TO-DATE
+
+> Configure project :app:androidApp
+WARNING: The option setting 'android.experimental.enableScreenshotTest=true' is experimental.
+The current default is 'false'.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [armeabi-v7a] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+Add android.sync.suppressAgpWarnings=EXTERNAL_NATIVE_BUILD_CONFIGURATION to the gradle.properties file to suppress this warning.
+[CXX5202] This app only has 32-bit [x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+
+> Configure project :app:ml-models
+w: ⚠️ Unused Kotlin Source Sets
+The Kotlin source set commonTest was configured but not added to any Kotlin compilation.
+Solution: You can add a source set to a target's compilation by connecting it with the compilation's default source set using 'dependsOn'.
+See https://kotl.in/connecting-source-sets
+
+
+> Configure project :editor:video-codec
+w: ⚠️ Default Kotlin Hierarchy Template Not Applied Correctly
+The Default Kotlin Hierarchy Template was not applied to 'project ':editor:video-codec'':
+Explicit .dependsOn() edges were configured for the following source sets:
+[androidMain, desktopMain, jvmSharedMain]
+
+Consider removing dependsOn-calls or disabling the default template by adding
+    'kotlin.mpp.applyDefaultHierarchyTemplate=false'
+to your gradle.properties
+Solution: Please remove the dependsOn-calls or disable the default template.
+Learn more about hierarchy templates: https://kotl.in/hierarchy-template
+
+
+> Configure project :editor:io
+w: ⚠️ Default Kotlin Hierarchy Template Not Applied Correctly
+The Default Kotlin Hierarchy Template was not applied to 'project ':editor:io'':
+Explicit .dependsOn() edges were configured for the following source sets:
+[androidMain, desktopMain, jvmSharedMain]
+
+Consider removing dependsOn-calls or disabling the default template by adding
+    'kotlin.mpp.applyDefaultHierarchyTemplate=false'
+to your gradle.properties
+Solution: Please remove the dependsOn-calls or disable the default template.
+Learn more about hierarchy templates: https://kotl.in/hierarchy-template
+
+
+> Task :app:commonApp:androidPreBuild UP-TO-DATE
+> Task :app:commonApp:kmpPartiallyResolvedDependenciesChecker
+> Task :app:commonApp:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:commonApp:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:commonApp:preAndroidMainBuild UP-TO-DATE
+> Task :app:commonApp:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:commonApp:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:commonApp:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :app:commonApp:generateAndroidMainEmptyResourceFiles
+> Task :app:commonApp:generateExpectResourceCollectorsForCommonMain
+> Task :app:commonApp:generateComposeResClass
+> Task :app:ml-models:kmpPartiallyResolvedDependenciesChecker
+> Task :app:ml-models:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:core:data:kmpPartiallyResolvedDependenciesChecker
+> Task :app:core:data:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:core:domain:androidPreBuild UP-TO-DATE
+> Task :app:core:domain:preAndroidMainBuild UP-TO-DATE
+> Task :app:core:domain:kmpPartiallyResolvedDependenciesChecker
+> Task :app:libs:panoramaviewer:preBuild UP-TO-DATE
+> Task :app:core:domain:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:libs:panoramaviewer:preReleaseBuild UP-TO-DATE
+> Task :app:commonApp:generateBuildKonfig
+> Task :app:libs:panoramaviewer:processReleaseNavigationResources
+> Task :app:libs:panoramaviewer:generateReleaseResources
+> Task :app:libs:panoramaviewer:javaPreCompileRelease
+> Task :app:core:data:androidPreBuild UP-TO-DATE
+> Task :app:core:data:preAndroidMainBuild UP-TO-DATE
+> Task :app:core:ui:kmpPartiallyResolvedDependenciesChecker
+> Task :app:core:ui:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:core:ui:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:core:ui:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:core:ui:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:core:ui:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :app:core:ui:convertXmlValueResourcesForCommonMain
+> Task :app:libs:panoramaviewer:packageReleaseResources
+> Task :app:core:ui:copyNonXmlValueResourcesForCommonMain
+> Task :app:core:ui:prepareComposeResourcesTaskForCommonMain
+> Task :app:commonApp:convertXmlValueResourcesForCommonMain
+> Task :app:commonApp:copyNonXmlValueResourcesForCommonMain
+> Task :app:commonApp:prepareComposeResourcesTaskForCommonMain
+> Task :app:core:ui:generateResourceAccessorsForCommonMain
+> Task :app:commonApp:copyAndroidMainComposeResourcesToAndroidAssets
+> Task :app:commonApp:generateResourceAccessorsForCommonMain
+> Task :app:commonApp:generateActualResourceCollectorsForAndroidMain
+> Task :app:core:ui:generateActualResourceCollectorsForAndroidMain
+> Task :app:core:ui:generateComposeResClass
+> Task :app:core:ui:generateExpectResourceCollectorsForCommonMain
+> Task :app:core:ui:androidPreBuild UP-TO-DATE
+> Task :app:core:ui:preAndroidMainBuild UP-TO-DATE
+> Task :app:ml-models:androidPreBuild UP-TO-DATE
+> Task :app:ml-models:preAndroidMainBuild UP-TO-DATE
+> Task :app:feature:albums:kmpPartiallyResolvedDependenciesChecker
+> Task :app:feature:albums:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:feature:albums:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:albums:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:albums:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:feature:albums:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :app:feature:albums:convertXmlValueResourcesForCommonMain
+> Task :app:commonApp:packageAndroidMainResources
+> Task :app:feature:albums:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:feature:albums:prepareComposeResourcesTaskForCommonMain
+> Task :app:feature:albums:generateResourceAccessorsForCommonMain
+> Task :app:feature:albums:generateActualResourceCollectorsForAndroidMain
+> Task :app:feature:albums:generateComposeResClass
+> Task :app:feature:albums:generateExpectResourceCollectorsForCommonMain
+> Task :app:feature:albums:androidPreBuild UP-TO-DATE
+> Task :app:feature:albums:preAndroidMainBuild UP-TO-DATE
+> Task :app:feature:classifier:kmpPartiallyResolvedDependenciesChecker
+> Task :app:feature:classifier:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:feature:classifier:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:classifier:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:classifier:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:feature:classifier:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :app:feature:classifier:convertXmlValueResourcesForCommonMain
+> Task :app:feature:classifier:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:feature:classifier:prepareComposeResourcesTaskForCommonMain
+> Task :app:feature:classifier:generateResourceAccessorsForCommonMain
+> Task :app:feature:classifier:generateActualResourceCollectorsForAndroidMain
+> Task :app:libs:panoramaviewer:parseReleaseLocalResources
+> Task :app:feature:classifier:generateComposeResClass
+> Task :app:feature:classifier:generateExpectResourceCollectorsForCommonMain
+> Task :app:feature:classifier:androidPreBuild UP-TO-DATE
+> Task :app:feature:classifier:preAndroidMainBuild UP-TO-DATE
+> Task :app:feature:editor:kmpPartiallyResolvedDependenciesChecker
+> Task :app:feature:editor:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:feature:editor:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:editor:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:editor:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:feature:editor:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :app:commonApp:parseAndroidMainLocalResources
+> Task :app:feature:editor:convertXmlValueResourcesForCommonMain
+> Task :app:feature:editor:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:feature:editor:prepareComposeResourcesTaskForCommonMain
+> Task :app:feature:editor:generateResourceAccessorsForCommonMain
+> Task :app:feature:editor:generateActualResourceCollectorsForAndroidMain
+> Task :app:feature:editor:generateComposeResClass
+> Task :app:commonApp:generateAndroidMainRFile
+> Task :app:feature:editor:generateExpectResourceCollectorsForCommonMain
+> Task :app:feature:viewer:kmpPartiallyResolvedDependenciesChecker
+> Task :app:feature:viewer:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:libs:panoramaviewer:generateReleaseRFile
+> Task :app:feature:viewer:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:viewer:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:viewer:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:feature:viewer:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :app:feature:viewer:generateComposeResClass
+> Task :app:feature:viewer:generateExpectResourceCollectorsForCommonMain
+> Task :app:feature:viewer:androidPreBuild UP-TO-DATE
+> Task :app:feature:viewer:preAndroidMainBuild UP-TO-DATE
+> Task :app:feature:editor:androidPreBuild UP-TO-DATE
+> Task :app:feature:editor:preAndroidMainBuild UP-TO-DATE
+> Task :app:feature:exif:kmpPartiallyResolvedDependenciesChecker
+> Task :app:feature:exif:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:feature:exif:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:exif:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:exif:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:feature:exif:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :app:feature:exif:convertXmlValueResourcesForCommonMain
+> Task :app:feature:exif:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:feature:exif:prepareComposeResourcesTaskForCommonMain
+> Task :app:feature:exif:generateResourceAccessorsForCommonMain
+> Task :app:feature:viewer:convertXmlValueResourcesForCommonMain
+> Task :app:feature:exif:generateActualResourceCollectorsForAndroidMain
+> Task :app:feature:viewer:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:feature:exif:generateComposeResClass
+> Task :app:feature:viewer:prepareComposeResourcesTaskForCommonMain
+> Task :app:feature:exif:generateExpectResourceCollectorsForCommonMain
+> Task :app:feature:exif:androidPreBuild UP-TO-DATE
+> Task :app:feature:exif:preAndroidMainBuild UP-TO-DATE
+> Task :app:feature:help:kmpPartiallyResolvedDependenciesChecker
+> Task :app:feature:help:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:feature:help:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:help:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:help:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:feature:help:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :app:feature:viewer:generateResourceAccessorsForCommonMain
+> Task :app:feature:viewer:generateActualResourceCollectorsForAndroidMain
+> Task :app:feature:help:generateComposeResClass
+> Task :app:feature:help:generateExpectResourceCollectorsForCommonMain
+> Task :app:feature:help:androidPreBuild UP-TO-DATE
+> Task :app:feature:help:preAndroidMainBuild UP-TO-DATE
+> Task :app:feature:ignored:kmpPartiallyResolvedDependenciesChecker
+> Task :app:feature:ignored:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:feature:ignored:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:ignored:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:ignored:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:feature:ignored:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :app:feature:ignored:convertXmlValueResourcesForCommonMain
+> Task :app:feature:ignored:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:feature:ignored:prepareComposeResourcesTaskForCommonMain
+> Task :app:feature:ignored:generateResourceAccessorsForCommonMain
+> Task :app:feature:ignored:generateActualResourceCollectorsForAndroidMain
+> Task :app:feature:ignored:generateComposeResClass
+> Task :app:feature:ignored:generateExpectResourceCollectorsForCommonMain
+> Task :app:feature:ignored:androidPreBuild UP-TO-DATE
+> Task :app:feature:ignored:preAndroidMainBuild UP-TO-DATE
+> Task :app:feature:library:kmpPartiallyResolvedDependenciesChecker
+> Task :app:feature:library:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:feature:library:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:library:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:library:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:feature:library:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :app:feature:library:convertXmlValueResourcesForCommonMain
+> Task :app:feature:library:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:feature:library:prepareComposeResourcesTaskForCommonMain
+> Task :app:feature:library:generateResourceAccessorsForCommonMain
+> Task :app:feature:library:generateActualResourceCollectorsForAndroidMain
+> Task :app:feature:help:convertXmlValueResourcesForCommonMain
+> Task :app:feature:library:generateComposeResClass
+> Task :app:feature:help:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:feature:help:prepareComposeResourcesTaskForCommonMain
+> Task :app:feature:library:generateExpectResourceCollectorsForCommonMain
+> Task :app:feature:timeline:kmpPartiallyResolvedDependenciesChecker
+> Task :app:feature:timeline:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:feature:timeline:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:timeline:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:timeline:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:feature:timeline:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :app:feature:timeline:convertXmlValueResourcesForCommonMain
+> Task :app:feature:timeline:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:feature:timeline:prepareComposeResourcesTaskForCommonMain
+> Task :app:feature:timeline:generateResourceAccessorsForCommonMain
+> Task :app:feature:timeline:generateActualResourceCollectorsForAndroidMain
+> Task :app:feature:timeline:generateComposeResClass
+> Task :app:feature:timeline:generateExpectResourceCollectorsForCommonMain
+> Task :app:feature:timeline:androidPreBuild UP-TO-DATE
+> Task :app:feature:timeline:preAndroidMainBuild UP-TO-DATE
+> Task :app:feature:library:androidPreBuild UP-TO-DATE
+> Task :app:feature:library:preAndroidMainBuild UP-TO-DATE
+> Task :app:feature:picker:kmpPartiallyResolvedDependenciesChecker
+> Task :app:feature:picker:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:feature:picker:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:picker:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:picker:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:feature:picker:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :app:feature:picker:convertXmlValueResourcesForCommonMain
+> Task :app:feature:picker:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:feature:picker:prepareComposeResourcesTaskForCommonMain
+> Task :app:feature:picker:generateResourceAccessorsForCommonMain
+> Task :app:feature:picker:generateActualResourceCollectorsForAndroidMain
+> Task :app:feature:picker:generateComposeResClass
+> Task :app:feature:picker:generateExpectResourceCollectorsForCommonMain
+> Task :app:feature:picker:androidPreBuild UP-TO-DATE
+> Task :app:feature:picker:preAndroidMainBuild UP-TO-DATE
+> Task :app:feature:search:kmpPartiallyResolvedDependenciesChecker
+> Task :app:feature:search:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:feature:search:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:search:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:search:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:feature:search:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :app:feature:search:convertXmlValueResourcesForCommonMain
+> Task :app:feature:search:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:feature:search:prepareComposeResourcesTaskForCommonMain
+> Task :app:feature:search:generateResourceAccessorsForCommonMain
+> Task :app:feature:search:generateActualResourceCollectorsForAndroidMain
+> Task :app:feature:search:generateComposeResClass
+> Task :app:feature:search:generateExpectResourceCollectorsForCommonMain
+> Task :app:feature:search:androidPreBuild UP-TO-DATE
+> Task :app:feature:search:preAndroidMainBuild UP-TO-DATE
+> Task :app:feature:settings:kmpPartiallyResolvedDependenciesChecker
+> Task :app:feature:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:feature:settings:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:settings:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:settings:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:feature:settings:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :app:feature:settings:convertXmlValueResourcesForCommonMain
+> Task :app:feature:settings:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:feature:settings:prepareComposeResourcesTaskForCommonMain
+> Task :app:feature:settings:generateResourceAccessorsForCommonMain
+> Task :app:feature:settings:generateActualResourceCollectorsForAndroidMain
+> Task :app:feature:settings:generateComposeResClass
+> Task :app:feature:settings:generateExpectResourceCollectorsForCommonMain
+> Task :app:feature:settings:androidPreBuild UP-TO-DATE
+> Task :app:feature:settings:preAndroidMainBuild UP-TO-DATE
+> Task :app:feature:setup:kmpPartiallyResolvedDependenciesChecker
+> Task :app:feature:setup:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:feature:setup:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:setup:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:setup:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:feature:setup:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :app:feature:setup:convertXmlValueResourcesForCommonMain
+> Task :app:feature:setup:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:feature:setup:prepareComposeResourcesTaskForCommonMain
+> Task :app:feature:setup:generateResourceAccessorsForCommonMain
+> Task :app:feature:setup:generateActualResourceCollectorsForAndroidMain
+> Task :app:feature:setup:generateComposeResClass
+> Task :app:feature:setup:generateExpectResourceCollectorsForCommonMain
+> Task :app:feature:setup:androidPreBuild UP-TO-DATE
+> Task :app:feature:setup:preAndroidMainBuild UP-TO-DATE
+> Task :app:feature:vault:kmpPartiallyResolvedDependenciesChecker
+> Task :app:feature:vault:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:feature:vault:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:vault:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:feature:vault:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:feature:vault:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :app:feature:vault:convertXmlValueResourcesForCommonMain
+> Task :app:feature:vault:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:feature:vault:prepareComposeResourcesTaskForCommonMain
+> Task :app:feature:vault:generateResourceAccessorsForCommonMain
+> Task :app:feature:vault:generateActualResourceCollectorsForAndroidMain
+> Task :app:feature:vault:generateComposeResClass
+> Task :app:feature:vault:generateExpectResourceCollectorsForCommonMain
+> Task :app:feature:vault:androidPreBuild UP-TO-DATE
+> Task :app:feature:vault:preAndroidMainBuild UP-TO-DATE
+> Task :app:libs:cropper:kmpPartiallyResolvedDependenciesChecker
+> Task :app:libs:cropper:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:libs:cropper:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:libs:cropper:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:libs:cropper:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:libs:cropper:generateResourceAccessorsForAndroidMain SKIPPED
+> Task :app:libs:cropper:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:libs:cropper:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:libs:cropper:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :app:libs:cropper:generateResourceAccessorsForCommonMain SKIPPED
+> Task :app:libs:cropper:generateActualResourceCollectorsForAndroidMain SKIPPED
+> Task :app:libs:cropper:generateComposeResClass SKIPPED
+> Task :app:libs:cropper:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :app:libs:gesture:kmpPartiallyResolvedDependenciesChecker
+> Task :app:libs:gesture:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:libs:gesture:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:libs:gesture:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :app:libs:gesture:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :app:libs:gesture:generateResourceAccessorsForAndroidMain SKIPPED
+> Task :app:libs:gesture:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:libs:gesture:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :app:libs:gesture:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :app:libs:gesture:generateResourceAccessorsForCommonMain SKIPPED
+> Task :app:libs:gesture:generateActualResourceCollectorsForAndroidMain SKIPPED
+> Task :app:libs:gesture:generateComposeResClass SKIPPED
+> Task :app:libs:gesture:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :app:feature:help:generateResourceAccessorsForCommonMain
+> Task :app:feature:help:generateActualResourceCollectorsForAndroidMain
+> Task :app:libs:gesture:androidPreBuild UP-TO-DATE
+> Task :app:libs:gesture:preAndroidMainBuild UP-TO-DATE
+> Task :app:libs:cropper:androidPreBuild UP-TO-DATE
+> Task :app:libs:cropper:preAndroidMainBuild UP-TO-DATE
+> Task :app:commonApp:javaPreCompileAndroidMain FROM-CACHE
+> Task :app:commonApp:androidJar
+> Task :app:commonApp:preAndroidHostTestBuild UP-TO-DATE
+> Task :app:commonApp:compressAndroidHostTestJavaRes
+> Task :app:commonApp:generateAndroidHostTestAssets UP-TO-DATE
+> Task :app:commonApp:generateAndroidMainAssets UP-TO-DATE
+> Task :app:commonApp:mergeAndroidMainAssets
+> Task :app:libs:panoramaviewer:generateReleaseAssets UP-TO-DATE
+> Task :app:libs:panoramaviewer:mergeReleaseAssets
+> Task :app:commonApp:mergeAndroidHostTestAssets
+> Task :app:commonApp:writeAndroidMainAarMetadata
+> Task :app:ml-models:writeAndroidMainAarMetadata
+> Task :app:core:data:writeAndroidMainAarMetadata
+> Task :app:core:domain:writeAndroidMainAarMetadata
+> Task :app:core:ui:writeAndroidMainAarMetadata
+> Task :app:feature:albums:writeAndroidMainAarMetadata
+> Task :app:feature:classifier:writeAndroidMainAarMetadata
+> Task :app:feature:editor:writeAndroidMainAarMetadata
+> Task :app:feature:exif:writeAndroidMainAarMetadata
+> Task :app:feature:help:writeAndroidMainAarMetadata
+> Task :app:feature:ignored:writeAndroidMainAarMetadata
+> Task :app:feature:library:writeAndroidMainAarMetadata
+> Task :app:feature:picker:writeAndroidMainAarMetadata
+> Task :app:feature:search:writeAndroidMainAarMetadata
+> Task :app:feature:settings:writeAndroidMainAarMetadata
+> Task :app:feature:setup:writeAndroidMainAarMetadata
+> Task :app:feature:timeline:writeAndroidMainAarMetadata
+> Task :app:feature:vault:writeAndroidMainAarMetadata
+> Task :app:feature:viewer:writeAndroidMainAarMetadata
+> Task :app:libs:cropper:writeAndroidMainAarMetadata
+> Task :app:libs:gesture:writeAndroidMainAarMetadata
+> Task :app:libs:panoramaviewer:writeReleaseAarMetadata
+> Task :app:commonApp:checkAndroidHostTestAarMetadata
+> Task :app:commonApp:mapAndroidMainSourceSetPaths
+> Task :app:commonApp:compileAndroidMainLibraryResources
+> Task :app:commonApp:mapAndroidHostTestSourceSetPaths
+> Task :app:commonApp:generateAndroidHostTestResources
+> Task :app:ml-models:generateAndroidMainEmptyResourceFiles
+> Task :app:core:data:generateAndroidMainEmptyResourceFiles
+> Task :app:core:domain:generateAndroidMainEmptyResourceFiles
+> Task :app:core:ui:generateAndroidMainEmptyResourceFiles
+> Task :app:feature:albums:generateAndroidMainEmptyResourceFiles
+> Task :app:feature:classifier:generateAndroidMainEmptyResourceFiles
+> Task :app:feature:editor:generateAndroidMainEmptyResourceFiles
+> Task :app:feature:exif:generateAndroidMainEmptyResourceFiles
+> Task :app:feature:help:generateAndroidMainEmptyResourceFiles
+> Task :app:feature:ignored:generateAndroidMainEmptyResourceFiles
+> Task :app:feature:library:generateAndroidMainEmptyResourceFiles
+> Task :app:feature:picker:generateAndroidMainEmptyResourceFiles
+> Task :app:feature:search:generateAndroidMainEmptyResourceFiles
+> Task :app:feature:settings:generateAndroidMainEmptyResourceFiles
+> Task :app:feature:setup:generateAndroidMainEmptyResourceFiles
+> Task :app:feature:timeline:generateAndroidMainEmptyResourceFiles
+> Task :app:feature:vault:generateAndroidMainEmptyResourceFiles
+> Task :app:feature:viewer:generateAndroidMainEmptyResourceFiles
+> Task :app:libs:cropper:generateAndroidMainEmptyResourceFiles
+> Task :app:libs:gesture:generateAndroidMainEmptyResourceFiles
+> Task :app:commonApp:mergeAndroidHostTestResources
+> Task :app:commonApp:processAndroidMainManifest
+> Task :app:ml-models:processAndroidMainManifest
+> Task :app:core:data:processAndroidMainManifest
+> Task :app:core:domain:processAndroidMainManifest
+> Task :app:core:ui:processAndroidMainManifest
+> Task :app:feature:albums:processAndroidMainManifest
+> Task :app:feature:classifier:processAndroidMainManifest
+> Task :app:feature:editor:processAndroidMainManifest
+> Task :app:feature:exif:processAndroidMainManifest
+> Task :app:feature:help:processAndroidMainManifest
+> Task :app:feature:ignored:processAndroidMainManifest
+> Task :app:feature:library:processAndroidMainManifest
+> Task :app:feature:picker:processAndroidMainManifest
+> Task :app:feature:search:processAndroidMainManifest
+> Task :app:feature:settings:processAndroidMainManifest
+> Task :app:feature:setup:processAndroidMainManifest
+> Task :app:feature:timeline:processAndroidMainManifest
+> Task :app:feature:vault:processAndroidMainManifest
+> Task :app:feature:viewer:processAndroidMainManifest
+> Task :app:libs:cropper:processAndroidMainManifest
+> Task :app:libs:gesture:processAndroidMainManifest
+> Task :app:libs:panoramaviewer:extractDeepLinksRelease
+> Task :app:libs:panoramaviewer:processReleaseManifest
+> Task :app:commonApp:mergeAndroidHostTestManifest
+> Task :app:commonApp:processAndroidHostTestManifest
+> Task :app:libs:panoramaviewer:mapReleaseSourceSetPaths
+> Task :app:libs:panoramaviewer:compileReleaseLibraryResources
+> Task :app:libs:gesture:compileAndroidMain
+> Task :app:libs:panoramaviewer:compileReleaseKotlin
+> Task :app:libs:panoramaviewer:compileReleaseJavaWithJavac NO-SOURCE
+> Task :app:libs:panoramaviewer:bundleLibCompileToJarRelease
+> Task :app:commonApp:convertXmlValueResourcesForAndroidHostTest NO-SOURCE
+> Task :app:commonApp:copyNonXmlValueResourcesForAndroidHostTest NO-SOURCE
+> Task :app:commonApp:prepareComposeResourcesTaskForAndroidHostTest NO-SOURCE
+> Task :app:commonApp:generateResourceAccessorsForAndroidHostTest NO-SOURCE
+> Task :app:commonApp:convertXmlValueResourcesForCommonTest NO-SOURCE
+> Task :app:commonApp:copyNonXmlValueResourcesForCommonTest NO-SOURCE
+> Task :app:commonApp:prepareComposeResourcesTaskForCommonTest NO-SOURCE
+> Task :app:commonApp:generateResourceAccessorsForCommonTest NO-SOURCE
+> Task :app:commonApp:javaPreCompileAndroidHostTest FROM-CACHE
+> Task :app:commonApp:packageAndroidComposeResources
+> Task :app:commonApp:extractAndroidHostTestJavaRes
+> Task :app:core:ui:packageAndroidComposeResources
+> Task :app:feature:albums:packageAndroidComposeResources
+> Task :app:feature:classifier:packageAndroidComposeResources
+> Task :app:libs:gesture:bundleAndroidMainClassesToCompileJar
+> Task :app:feature:editor:packageAndroidComposeResources
+> Task :app:feature:exif:packageAndroidComposeResources
+> Task :app:feature:help:packageAndroidComposeResources
+> Task :app:feature:ignored:packageAndroidComposeResources
+> Task :app:feature:library:packageAndroidComposeResources
+> Task :app:feature:picker:packageAndroidComposeResources
+> Task :app:feature:search:packageAndroidComposeResources
+> Task :app:feature:settings:packageAndroidComposeResources
+> Task :app:feature:setup:packageAndroidComposeResources
+> Task :app:feature:timeline:packageAndroidComposeResources
+> Task :app:feature:vault:packageAndroidComposeResources
+> Task :app:feature:viewer:packageAndroidComposeResources
+> Task :app:libs:gesture:bundleAndroidMainClassesToRuntimeJar
+> Task :app:libs:gesture:compressAndroidMainJavaRes
+> Task :app:libs:panoramaviewer:bundleLibRuntimeToJarRelease
+> Task :app:libs:panoramaviewer:compressReleaseJavaRes
+> Task :app:commonApp:processAndroidHostTestResources
+> Task :app:commonApp:packageAndroidHostTestForUnitTest
+> Task :app:commonApp:generateAndroidHostTestConfig
+> Task :app:core:domain:compileAndroidMain
+> Task :app:libs:cropper:compileAndroidMain
+> Task :app:libs:cropper:compressAndroidMainJavaRes
+> Task :app:libs:cropper:bundleAndroidMainClassesToCompileJar
+> Task :app:libs:cropper:bundleAndroidMainClassesToRuntimeJar
+
+> Task :app:core:domain:compileAndroidMain
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/androidMain/kotlin/com/dot/gallery/core/decoder/HeifRegionDecoder.kt:508:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Gainmap'.
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/androidMain/kotlin/com/dot/gallery/core/decoder/HeifRegionDecoder.kt:509:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Gainmap'.
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/androidMain/kotlin/com/dot/gallery/core/decoder/SketchApngDecoder.kt:119:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ImageInfo'.
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/androidMain/kotlin/com/dot/gallery/core/decoder/SketchApngDecoder.kt:119:88 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ImageInfo'.
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/androidMain/kotlin/com/dot/gallery/core/decoder/SketchApngDecoder.kt:140:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ImageInfo'.
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/androidMain/kotlin/com/dot/gallery/core/decoder/SketchApngDecoder.kt:140:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ImageInfo'.
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/androidMain/kotlin/com/dot/gallery/core/decoder/SketchTiffDecoder.kt:84:63 No cast needed.
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/androidMain/kotlin/com/dot/gallery/core/image/thumbnail/ThumbnailTelemetry.kt:142:57 The corresponding parameter in the supertype 'Listener' is named 'error'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/androidMain/kotlin/com/dot/gallery/domain/annotation/Keep.android.kt:4:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/androidMain/kotlin/com/dot/gallery/domain/annotation/Synchronized.android.kt:4:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/androidMain/kotlin/com/dot/gallery/domain/parcel/Parcel.android.kt:9:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/androidMain/kotlin/com/dot/gallery/domain/parcel/Parcel.android.kt:11:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/androidMain/kotlin/com/dot/gallery/domain/parcel/Parcel.android.kt:13:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/androidMain/kotlin/com/dot/gallery/domain/settings/DataStoreSettingsStore.kt:45:58 No cast needed.
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/androidMain/kotlin/com/dot/gallery/domain/uri/Uri.android.kt:4:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/commonMain/kotlin/com/dot/gallery/domain/annotation/Keep.kt:6:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/commonMain/kotlin/com/dot/gallery/domain/annotation/Synchronized.kt:6:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/commonMain/kotlin/com/dot/gallery/domain/parcel/Parcel.kt:14:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/commonMain/kotlin/com/dot/gallery/domain/parcel/Parcel.kt:20:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/commonMain/kotlin/com/dot/gallery/domain/parcel/Parcel.kt:26:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///home/runner/work/galeria/galeria/app/core/domain/src/commonMain/kotlin/com/dot/gallery/domain/uri/Uri.kt:16:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+
+> Task :app:core:domain:compressAndroidMainJavaRes
+> Task :app:core:domain:bundleAndroidMainClassesToCompileJar
+> Task :app:core:domain:bundleAndroidMainClassesToRuntimeJar
+> Task :app:core:data:kspAndroidMain
+> Task :app:core:data:copyRoomSchemas NO-SOURCE
+
+> Task :app:core:data:compileAndroidMain
+w: file:///home/runner/work/galeria/galeria/app/core/data/build/generated/ksp/android/androidMain/kotlin/com/dot/gallery/data/InternalDatabaseConstructor.kt:5:8 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///home/runner/work/galeria/galeria/app/core/data/src/androidMain/kotlin/com/dot/gallery/core/presentation/util/ConnectivityUtils.kt:102:29 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/galeria/galeria/app/core/data/src/androidMain/kotlin/com/dot/gallery/core/sandbox/IsolatedMetadataService.kt:362:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MediaMetadataRetriever'.
+
+> Task :app:core:data:compressAndroidMainJavaRes
+> Task :app:core:data:bundleAndroidMainClassesToCompileJar
+> Task :app:core:data:bundleAndroidMainClassesToRuntimeJar
+
+> Task :app:core:ui:compileAndroidMain
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/logging/LogPresentation.kt:29:16 'typealias Instant = Instant' is deprecated. This type is deprecated in favor of `kotlin.time.Instant`.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/logging/LogPresentation.kt:36:16 'typealias Instant = Instant' is deprecated. This type is deprecated in favor of `kotlin.time.Instant`.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/logging/LogPresentation.kt:55:9 'fun LocalDateTime(year: Int, monthNumber: Int, dayOfMonth: Int, hour: Int, minute: Int, second: Int = ..., nanosecond: Int = ...): LocalDateTime' is deprecated. Use the constructor that accepts a 'month' and a 'day'.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/CutoutSaveChoiceSheet.kt:61:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/EmptyAlbum.kt:30:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/EmptyMedia.kt:77:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/ErrorComponent.kt:50:27 'interface ClipboardManager : Any' is deprecated. Use Clipboard instead, which supports suspend functions.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/ErrorComponent.kt:50:46 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/GalleryHomeTopBar.kt:114:57 Unnecessary non-null assertion (!!) on a non-null receiver of type 'GalleryHeaderRevealState'.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/GalleryHomeTopBar.kt:116:75 Unnecessary non-null assertion (!!) on a non-null receiver of type 'GalleryHeaderRevealState'.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/GalleryHomeTopBar.kt:120:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'GalleryHeaderRevealState'.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/GalleryHomeTopBar.kt:189:57 Unnecessary non-null assertion (!!) on a non-null receiver of type 'GalleryHeaderRevealState'.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/LoadingAlbum.kt:88:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/LoadingMedia.kt:156:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/MediaGridView.kt:140:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/MetadataCollectionStatus.kt:33:9 'fun ListItem(headlineContent: ComposableFunction0<Unit>, modifier: Modifier = ..., overlineContent: ComposableFunction0<Unit>? = ..., supportingContent: ComposableFunction0<Unit>? = ..., leadingContent: ComposableFunction0<Unit>? = ..., trailingContent: ComposableFunction0<Unit>? = ..., colors: ListItemColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ...): Unit' is deprecated. Use the overload where `headlineContent` is now a trailing `content` lambda.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/MosaicMediaGrid.kt:417:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/OptionLayout.kt:157:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/OptionLayout.kt:176:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/OptionLayout.kt:200:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/OverwriteFallbackSheet.kt:37:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/TimelineIndex.kt:54:35 'val monthNumber: Int' is deprecated. Use the 'month' property instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/TimelineIndex.kt:171:88 Redundant call of conversion method.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/TimelineScroller.kt:171:42 'val monthNumber: Int' is deprecated. Use the 'month' property instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/presentation/components/TrashDialog.kt:182:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/ui/components/PreferenceDetailScreen.kt:483:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ComposableFunction2<BoxScope, T (of fun <T> ChooserPreferenceDetailScreen), Unit>'.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/ui/components/SettingsItems.kt:354:13 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/ui/components/SettingsItems.kt:816:53 Unnecessary safe call on a non-null receiver of type 'Any'.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/ui/components/SettingsItems.kt:837:44 Unnecessary safe call on a non-null receiver of type 'Any'.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/ui/components/SettingsItems.kt:933:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/ui/components/SettingsItems.kt:951:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/ui/components/SettingsItems.kt:971:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/ui/components/SettingsItems.kt:990:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/ui/components/SettingsItems.kt:1010:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/ui/components/SettingsItems.kt:1028:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/ui/components/SettingsItems.kt:1046:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/ui/components/SettingsItems.kt:1064:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/ui/components/SettingsItems.kt:1083:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/ui/components/SettingsItems.kt:1101:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/core/ui/src/commonMain/kotlin/com/dot/gallery/core/ui/components/SettingsItems.kt:1158:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+
+> Task :app:core:ui:bundleAndroidMainClassesToRuntimeJar
+> Task :app:core:ui:bundleAndroidMainClassesToCompileJar
+> Task :app:core:ui:compressAndroidMainJavaRes
+
+> Task :app:feature:ignored:compileAndroidMain
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/IgnoredContent.kt:470:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/IgnoredContent.kt:483:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/IgnoredRuleSheet.kt:242:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/IgnoredSetupSheet.kt:168:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/IgnoredSetupSheet.kt:659:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/IgnoredSetupSheet.kt:674:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/IgnoredSetupSheet.kt:689:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/ConfirmationCard.kt:91:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/ConfirmationCard.kt:103:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/ConfirmationCard.kt:115:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/ConfirmationCard.kt:127:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/ConfirmationCard.kt:140:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/OptionItem.kt:62:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/OptionItem.kt:74:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/OptionItem.kt:86:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/RegexExample.kt:54:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/RegexExample.kt:65:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/RegexExample.kt:76:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/SectionHeader.kt:46:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/SectionHeader.kt:57:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/SelectableAlbumItem.kt:157:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/SelectableAlbumItem.kt:179:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/SelectableAlbumItem.kt:201:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/SelectableAlbumItem.kt:223:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/SelectedAlbumChip.kt:83:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/SelectedAlbumChip.kt:102:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/StepHeader.kt:82:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/StepHeader.kt:94:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/StepHeader.kt:113:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/TypeOptionCard.kt:93:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/TypeOptionCard.kt:106:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/ignored/src/commonMain/kotlin/com/dot/gallery/feature/ignored/ui/setup/components/TypeOptionCard.kt:119:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+
+> Task :app:feature:ignored:bundleAndroidMainClassesToCompileJar
+
+> Task :app:ml-models:compileAndroidMain
+w: file:///home/runner/work/galeria/galeria/app/ml-models/src/androidMain/kotlin/com/dot/gallery/app/presentation/search/tokenizer/GemmaTokenizer.kt:290:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///home/runner/work/galeria/galeria/app/ml-models/src/androidMain/kotlin/com/dot/gallery/core/ocr/decode/PlatformRegionOcrMediaSource.kt:104:93 Elvis operator (?:) always returns the left operand of non-nullable type 'BitmapRegionDecoder'.
+
+> Task :app:ml-models:bundleAndroidMainClassesToCompileJar
+
+> Task :app:feature:albums:compileAndroidMain
+w: file:///home/runner/work/galeria/galeria/app/feature/albums/src/commonMain/kotlin/com/dot/gallery/feature/albums/ui/AlbumsArrangeContent.kt:118:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/albums/src/commonMain/kotlin/com/dot/gallery/feature/albums/ui/components/AlbumComponent.kt:795:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+
+> Task :app:feature:albums:bundleAndroidMainClassesToCompileJar
+
+> Task :app:feature:timeline:compileAndroidMain
+w: file:///home/runner/work/galeria/galeria/app/feature/timeline/src/commonMain/kotlin/com/dot/gallery/feature/timeline/TimelineMediaContent.kt:374:9 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/timeline/src/commonMain/kotlin/com/dot/gallery/feature/timeline/TimelineMonthsOverview.kt:82:47 'val monthNumber: Int' is deprecated. Use the 'month' property instead.
+
+> Task :app:feature:exif:compileAndroidMain
+> Task :app:feature:exif:bundleAndroidMainClassesToCompileJar
+> Task :app:feature:timeline:bundleAndroidMainClassesToCompileJar
+
+> Task :app:feature:classifier:compileAndroidMain
+w: file:///home/runner/work/galeria/galeria/app/feature/classifier/src/commonMain/kotlin/com/dot/gallery/feature/classifier/ui/CategoriesContent.kt:695:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/galeria/galeria/app/feature/classifier/src/commonMain/kotlin/com/dot/gallery/feature/classifier/ui/CategoryEditorContent.kt:213:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/classifier/src/commonMain/kotlin/com/dot/gallery/feature/classifier/ui/components/CategoryCoverPickerSheet.kt:71:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/galeria/galeria/app/feature/classifier/src/commonMain/kotlin/com/dot/gallery/feature/classifier/ui/search/ImageSearchPickerSheet.kt:286:9 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/classifier/src/commonMain/kotlin/com/dot/gallery/feature/classifier/ui/search/SearchContent.kt:214:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+
+> Task :app:feature:classifier:bundleAndroidMainClassesToCompileJar
+
+> Task :app:feature:picker:compileAndroidMain
+w: file:///home/runner/work/galeria/galeria/app/feature/picker/src/commonMain/kotlin/com/dot/gallery/feature/picker/ui/PickerContent.kt:543:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/picker/src/commonMain/kotlin/com/dot/gallery/feature/picker/ui/PickerContent.kt:547:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/picker/src/commonMain/kotlin/com/dot/gallery/feature/picker/ui/PickerContent.kt:551:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/picker/src/commonMain/kotlin/com/dot/gallery/feature/picker/ui/PickerContent.kt:555:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/picker/src/commonMain/kotlin/com/dot/gallery/feature/picker/ui/PickerContent.kt:559:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/picker/src/commonMain/kotlin/com/dot/gallery/feature/picker/ui/PickerContent.kt:563:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/picker/src/commonMain/kotlin/com/dot/gallery/feature/picker/ui/PickerContent.kt:567:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+
+> Task :app:feature:picker:bundleAndroidMainClassesToCompileJar
+> Task :app:feature:help:compileAndroidMain
+
+> Task :app:feature:library:compileAndroidMain
+w: file:///home/runner/work/galeria/galeria/app/feature/library/src/commonMain/kotlin/com/dot/gallery/feature/library/ui/LibraryEditContent.kt:75:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/library/src/commonMain/kotlin/com/dot/gallery/feature/library/ui/components/EditableLibraryShortcutsGrid.kt:353:33 Unnecessary safe call on a non-null receiver of type 'ShortcutFold'.
+w: file:///home/runner/work/galeria/galeria/app/feature/library/src/commonMain/kotlin/com/dot/gallery/feature/library/ui/components/ShortcutTileContent.kt:148:30 Condition is always 'true'.
+
+> Task :app:feature:library:bundleAndroidMainClassesToCompileJar
+
+> Task :app:feature:viewer:compileAndroidMain
+w: file:///home/runner/work/galeria/galeria/app/feature/viewer/src/androidMain/kotlin/com/dot/gallery/feature/viewer/components/media/ZoomablePagerImage.kt:230:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/galeria/galeria/app/feature/viewer/src/androidMain/kotlin/com/dot/gallery/feature/viewer/components/media/ZoomablePagerImage.kt:1093:37 Unnecessary safe call on a non-null receiver of type 'TextSelectionHolder'.
+w: file:///home/runner/work/galeria/galeria/app/feature/viewer/src/androidMain/kotlin/com/dot/gallery/feature/viewer/components/media/ZoomablePagerImage.kt:1096:23 Unnecessary safe call on a non-null receiver of type 'TextSelectionHolder'.
+w: file:///home/runner/work/galeria/galeria/app/feature/viewer/src/commonMain/kotlin/com/dot/gallery/feature/viewer/MediaInfoRow.kt:43:27 'interface ClipboardManager : Any' is deprecated. Use Clipboard instead, which supports suspend functions.
+w: file:///home/runner/work/galeria/galeria/app/feature/viewer/src/commonMain/kotlin/com/dot/gallery/feature/viewer/MediaInfoRow.kt:43:46 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/galeria/galeria/app/feature/viewer/src/commonMain/kotlin/com/dot/gallery/feature/viewer/MediaViewAppBar.kt:246:29 There is more than one label with such a name in this scope.
+w: file:///home/runner/work/galeria/galeria/app/feature/viewer/src/commonMain/kotlin/com/dot/gallery/feature/viewer/VisualSearchConvertSheet.kt:71:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+
+> Task :app:feature:setup:compileAndroidMain
+w: file:///home/runner/work/galeria/galeria/app/feature/setup/src/commonMain/kotlin/com/dot/gallery/feature/setup/ui/SetupContent.kt:74:9 Expression is unused.
+w: file:///home/runner/work/galeria/galeria/app/feature/setup/src/commonMain/kotlin/com/dot/gallery/feature/setup/ui/SetupContent.kt:99:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/setup/src/commonMain/kotlin/com/dot/gallery/feature/setup/ui/SetupWizard.kt:221:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+
+> Task :app:feature:viewer:bundleAndroidMainClassesToCompileJar
+> Task :app:feature:setup:bundleAndroidMainClassesToCompileJar
+
+> Task :app:feature:vault:compileAndroidMain
+w: file:///home/runner/work/galeria/galeria/app/feature/vault/src/commonMain/kotlin/com/dot/gallery/feature/vault/ui/VaultContent.kt:756:33 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/vault/src/commonMain/kotlin/com/dot/gallery/feature/vault/ui/VaultContent.kt:886:9 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/vault/src/commonMain/kotlin/com/dot/gallery/feature/vault/ui/VaultContent.kt:891:9 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/vault/src/commonMain/kotlin/com/dot/gallery/feature/vault/ui/VaultGateSetupContent.kt:96:9 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/vault/src/commonMain/kotlin/com/dot/gallery/feature/vault/ui/components/VaultCreateSecretContent.kt:89:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+
+> Task :app:feature:vault:bundleAndroidMainClassesToCompileJar
+> Task :app:ml-models:bundleAndroidMainClassesToRuntimeJar
+> Task :app:ml-models:compressAndroidMainJavaRes
+> Task :app:feature:albums:bundleAndroidMainClassesToRuntimeJar
+> Task :app:feature:albums:compressAndroidMainJavaRes
+> Task :app:feature:classifier:bundleAndroidMainClassesToRuntimeJar
+> Task :app:feature:classifier:compressAndroidMainJavaRes
+> Task :app:feature:exif:bundleAndroidMainClassesToRuntimeJar
+> Task :app:feature:exif:compressAndroidMainJavaRes
+> Task :app:feature:ignored:bundleAndroidMainClassesToRuntimeJar
+> Task :app:feature:ignored:compressAndroidMainJavaRes
+> Task :app:feature:library:bundleAndroidMainClassesToRuntimeJar
+> Task :app:feature:library:compressAndroidMainJavaRes
+
+> Task :app:feature:editor:compileAndroidMain
+w: file:///home/runner/work/galeria/galeria/app/feature/editor/src/commonMain/kotlin/com/dot/gallery/feature/editor/components/core/HorizontalScrubber.kt:225:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/editor/src/commonMain/kotlin/com/dot/gallery/feature/editor/components/core/VerticalScrubber.kt:213:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/editor/src/commonMain/kotlin/com/dot/gallery/feature/editor/components/develop/RawExportSheet.kt:62:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/galeria/galeria/app/feature/editor/src/commonMain/kotlin/com/dot/gallery/feature/editor/util/StringExt.kt:3:1 Expected performance impact from inlining is insignificant. Inlining works best for functions with parameters of function types.
+
+> Task :app:feature:picker:bundleAndroidMainClassesToRuntimeJar
+> Task :app:feature:picker:compressAndroidMainJavaRes
+> Task :app:feature:setup:bundleAndroidMainClassesToRuntimeJar
+> Task :app:feature:setup:compressAndroidMainJavaRes
+> Task :app:feature:timeline:bundleAndroidMainClassesToRuntimeJar
+> Task :app:feature:timeline:compressAndroidMainJavaRes
+> Task :app:feature:vault:bundleAndroidMainClassesToRuntimeJar
+> Task :app:feature:vault:compressAndroidMainJavaRes
+> Task :app:feature:viewer:bundleAndroidMainClassesToRuntimeJar
+> Task :app:feature:viewer:compressAndroidMainJavaRes
+> Task :app:feature:editor:bundleAndroidMainClassesToCompileJar
+> Task :app:feature:editor:bundleAndroidMainClassesToRuntimeJar
+> Task :app:feature:editor:compressAndroidMainJavaRes
+
+> Task :app:feature:settings:compileAndroidMain
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/ColorPaletteContent.kt:228:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/ColorPaletteContent.kt:243:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/ColorPaletteContent.kt:255:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/ColorPaletteContent.kt:265:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/ColorPaletteContent.kt:275:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/ColorPaletteContent.kt:285:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/ColorPaletteContent.kt:299:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/ColorPaletteContent.kt:309:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/ColorPaletteContent.kt:321:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/ColorPaletteContent.kt:331:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/DateFormatContent.kt:746:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/DateFormatInfoSheet.kt:81:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/IntelligenceFeatureContent.kt:240:55 'val Icons.Outlined.CompareArrows: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.CompareArrows.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/PrivateFolderDetailScreen.kt:150:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SessionLogsContent.kt:199:52 'val Icons.Outlined.KeyboardArrowRight: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.KeyboardArrowRight.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsGeneralContent.kt:107:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsGeneralContent.kt:143:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsGeneralContent.kt:152:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsGeneralContent.kt:161:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsGeneralContent.kt:175:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsGeneralContent.kt:205:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsGesturesContent.kt:100:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsGesturesContent.kt:112:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsGesturesContent.kt:121:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsMediaViewerContent.kt:169:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsMediaViewerContent.kt:179:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsMediaViewerContent.kt:190:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsMediaViewerContent.kt:200:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsMediaViewerContent.kt:217:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsMediaViewerContent.kt:221:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsMediaViewerContent.kt:713:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsSecurityContent.kt:140:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsSecurityContent.kt:150:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsSecurityContent.kt:189:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsSecurityContent.kt:205:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsSecurityContent.kt:222:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsTimelineAlbumsContent.kt:351:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsTimelineAlbumsContent.kt:364:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsTimelineAlbumsContent.kt:390:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsTimelineAlbumsContent.kt:440:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsTimelineAlbumsContent.kt:450:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsTimelineAlbumsContent.kt:454:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsTimelineAlbumsContent.kt:464:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsTimelineAlbumsContent.kt:477:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsTimelineAlbumsContent.kt:481:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsTimelineAlbumsContent.kt:528:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsTimelineAlbumsContent.kt:575:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsTimelineAlbumsContent.kt:598:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsTimelineAlbumsContent.kt:609:13 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsTimelineAlbumsContent.kt:742:35 'val Icons.Outlined.Sort: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.Sort.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SettingsTimelineAlbumsContent.kt:841:35 'val Icons.Outlined.MergeType: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.MergeType.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/SmartScanDetailContent.kt:600:2 'annotation class Preview : Annotation' is deprecated. Use androidx.compose.ui.tooling.preview.Preview from org.jetbrains.compose.ui:ui-tooling-preview module instead.
+w: file:///home/runner/work/galeria/galeria/app/feature/settings/src/commonMain/kotlin/com/dot/gallery/feature/settings/ui/VideoPlaybackSettings.kt:109:5 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+
+> Task :app:feature:settings:compressAndroidMainJavaRes
+> Task :app:feature:settings:bundleAndroidMainClassesToRuntimeJar
+> Task :app:feature:settings:bundleAndroidMainClassesToCompileJar
+
+> Task :app:feature:help:compileAndroidMain
+w: file:///home/runner/work/galeria/galeria/app/feature/help/src/commonMain/kotlin/com/dot/gallery/feature/help/ui/SupportSheet.kt:73:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/galeria/galeria/app/feature/help/src/commonMain/kotlin/com/dot/gallery/feature/help/ui/SupportSheet.kt:127:9 'fun BackHandler(enabled: Boolean = ..., onBack: () -> Unit): Unit' is deprecated. Use NavigationEventHandler instead.
+
+> Task :app:feature:help:bundleAndroidMainClassesToCompileJar
+> Task :app:feature:help:bundleAndroidMainClassesToRuntimeJar
+> Task :app:feature:help:compressAndroidMainJavaRes
+> Task :app:feature:search:compileAndroidMain
+> Task :app:feature:search:bundleAndroidMainClassesToCompileJar
+> Task :app:feature:search:compressAndroidMainJavaRes
+> Task :app:feature:search:bundleAndroidMainClassesToRuntimeJar
+
+> Task :app:commonApp:kspAndroidMain
+w: [ksp] WorkerProcessor KSP is executing. Finding symbols...
+w: [ksp] WorkerProcessor KSP is executing. Finding symbols...
+
+> Task :app:commonApp:compileAndroidMain
+w: The argument '-Xcontext-parameters' is redundant for the current language version 2.4.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/app/presentation/albumtimeline/components/SlideshowOptionsSheet.kt:165:9 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/app/presentation/cast/components/CastPermissionsDialog.kt:74:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/app/presentation/cast/components/FCastDevicePickerDialog.kt:81:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/app/presentation/edit/components/develop/DevelopSection.kt:350:9 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/app/presentation/frameextract/ExtractedFrameWriter.kt:100:52 'static field LATITUDE: String' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/app/presentation/frameextract/ExtractedFrameWriter.kt:101:52 'static field LONGITUDE: String' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/app/presentation/frameextract/components/FrameExportFormatSheet.kt:44:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/app/presentation/main/CrashReportPrompt.kt:51:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/app/presentation/mediaview/MediaViewScreen.kt:2439:70 Unnecessary safe call on a non-null receiver of type 'SlideshowConfig'.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/app/presentation/monthhighlights/MonthHighlightsScreen.kt:262:26 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/app/presentation/settings/subsettings/DeveloperScreen.kt:59:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/app/presentation/settings/subsettings/SessionLogsScreen.kt:42:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/cloud/offline/CloudCacheInterceptor.kt:75:34 Elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/cloud/ui/CloudAccountsContent.kt:206:61 Unnecessary safe call on a non-null receiver of type 'String'.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/cloud/ui/destinations/CloudDestinationsContent.kt:222:26 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/cloud/ui/people/MergeReviewSheet.kt:57:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/cloud/ui/settings/CloudProviderSettingsContent.kt:263:62 Unnecessary safe call on a non-null receiver of type 'String'.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/cloud/ui/sharing/SharedLinksContent.kt:233:53 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/core/backup/BackupJobStore.kt:36:28 'class MasterKey : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/core/backup/BackupJobStore.kt:37:9 'class MasterKey : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/core/backup/BackupJobStore.kt:37:19 'constructor(p0: Context): MasterKey.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/core/backup/BackupJobStore.kt:38:27 'class MasterKey : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/core/backup/BackupJobStore.kt:38:37 'enum class KeyScheme : Enum<MasterKey.KeyScheme!>' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/core/backup/BackupJobStore.kt:79:13 'class EncryptedFile : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/core/backup/BackupJobStore.kt:79:27 'constructor(p0: Context, p1: File, p2: MasterKey, p3: EncryptedFile.FileEncryptionScheme): EncryptedFile.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/core/backup/BackupJobStore.kt:83:17 'class EncryptedFile : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/core/backup/BackupJobStore.kt:83:31 'enum class FileEncryptionScheme : Enum<EncryptedFile.FileEncryptionScheme!>' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/core/backup/BackupJobStore.kt:92:9 'class EncryptedFile : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/core/backup/BackupJobStore.kt:92:23 'constructor(p0: Context, p1: File, p2: MasterKey, p3: EncryptedFile.FileEncryptionScheme): EncryptedFile.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/core/backup/BackupJobStore.kt:96:13 'class EncryptedFile : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/core/backup/BackupJobStore.kt:96:27 'enum class FileEncryptionScheme : Enum<EncryptedFile.FileEncryptionScheme!>' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/core/workers/VaultOperationWorker.kt:167:93 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/dot/gallery/limpieza/Limpieza.kt:449:68 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/toby/galeria/subida/Destino.kt:261:31 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/toby/galeria/subida/Destino.kt:302:45 Elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidMain/kotlin/com/toby/galeria/subida/Destino.kt:348:31 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/immich/kotlin/com/dot/gallery/cloud/immich/ImmichProvider.kt:553:53 Unnecessary safe call on a non-null receiver of type 'ImmichUserDto'.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/immich/kotlin/com/dot/gallery/cloud/immich/ImmichProvider.kt:1059:43 Unnecessary safe call on a non-null receiver of type 'ImmichSearchAssetsDto'.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/maps/kotlin/com/dot/gallery/app/presentation/location/MapLocationsContent.kt:218:30 'fun currentWindowAdaptiveInfo(supportLargeAndXLargeWidth: Boolean = ...): WindowAdaptiveInfo' is deprecated. Please use V2 version of this function to support L and XL width size classes.
+
+> Task :app:commonApp:compileAndroidMainJavaWithJavac NO-SOURCE
+> Task :app:commonApp:bundleAndroidMainClassesToRuntimeJar
+> Task :app:commonApp:bundleAndroidMainClassesToCompileJar
+> Task :app:commonApp:compressAndroidMainJavaRes
+> Task :app:commonApp:kspAndroidHostTest
+
+> Task :app:commonApp:compileAndroidHostTest
+w: The argument '-Xcontext-parameters' is redundant for the current language version 2.4.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/java/com/dot/gallery/ComposeResourcesEscapeGuardTest.kt:26:24 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/java/com/dot/gallery/DefaultEventHandlerTest.kt:71:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/java/com/dot/gallery/DefaultEventHandlerTest.kt:72:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/java/com/dot/gallery/DefaultEventHandlerTest.kt:73:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/java/com/dot/gallery/core/decryption/VaultDecryptCacheTest.kt:178:11 Unnecessary non-null assertion (!!) on a non-null receiver of type 'VaultDecryptCache.Handle'.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/java/com/dot/gallery/core/decryption/VaultDecryptCacheTest.kt:179:11 Unnecessary non-null assertion (!!) on a non-null receiver of type 'VaultDecryptCache.Handle'.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/java/com/dot/gallery/core/ml/CategoryClassifierTest.kt:24:33 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'ClassLoader?'.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/java/com/dot/gallery/core/ml/ProbeTrainerTest.kt:19:33 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'ClassLoader?'.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/java/com/dot/gallery/core/util/MediaStoreForegroundRefreshTest.kt:34:19 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/java/com/dot/gallery/core/util/MediaStoreForegroundRefreshTest.kt:36:19 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/java/com/dot/gallery/core/util/MediaStoreForegroundRefreshTest.kt:44:19 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/java/com/dot/gallery/core/util/MediaStoreForegroundRefreshTest.kt:46:19 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/java/com/dot/gallery/core/util/MediaStoreForegroundRefreshTest.kt:54:19 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/java/com/dot/gallery/core/util/MediaStoreForegroundRefreshTest.kt:57:19 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/java/com/dot/gallery/core/util/MediaStoreForegroundRefreshTest.kt:60:19 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/java/com/dot/gallery/core/util/MediaStoreForegroundRefreshTest.kt:74:19 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/java/com/dot/gallery/core/util/MediaStoreForegroundRefreshTest.kt:77:19 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/kotlin/com/toby/galeria/busqueda/CapturasBusquedaTest.kt:44:19 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/galeria/galeria/app/commonApp/src/androidHostTest/kotlin/com/toby/galeria/subida/CapturasSubidaTest.kt:43:19 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+
+> Task :app:commonApp:compileAndroidHostTestJavaWithJavac NO-SOURCE
+> Task :app:commonApp:testAndroidHostTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797930756188.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/galeria/galeria/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 4m 47s
+336 actionable tasks: 326 executed, 2 from cache, 8 up-to-date
+Configuration cache entry stored.

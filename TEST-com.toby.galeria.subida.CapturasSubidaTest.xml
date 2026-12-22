@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.toby.galeria.subida.CapturasSubidaTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-22T09:17:17.598Z" hostname="ip-10-0-137-184" time="1.978">
+  <properties/>
+  <testcase name="soloR2EnLaLista" classname="com.toby.galeria.subida.CapturasSubidaTest" time="0.992"/>
+  <testcase name="subidaConR2Oscuro" classname="com.toby.galeria.subida.CapturasSubidaTest" time="0.262"/>
+  <testcase name="subidaConR2" classname="com.toby.galeria.subida.CapturasSubidaTest" time="0.225"/>
+  <testcase name="contrasenaSeMuestraYOculta" classname="com.toby.galeria.subida.CapturasSubidaTest" time="0.496"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
