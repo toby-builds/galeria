@@ -1268,9 +1268,9 @@ object Settings {
             if (!permissionGranted || isSetupNeeded(preferences)) {
                 Routes.SETUP
             } else {
-                preferences[LAST_SCREEN]?.let(::normalizeLaunchRoute).takeIf {
-                    it == Routes.TIMELINE || it == Routes.LIBRARY
-                } ?: Routes.TIMELINE
+                // La app abre siempre en la pantalla de inicio (Álbumes, Personas,
+                // Favoritos, Buscar); la biblioteca y las colecciones viven en el menú.
+                Routes.HOME
             }
 
         fun secureMode(preferences: Preferences): Boolean = preferences[SECURE_MODE] ?: false

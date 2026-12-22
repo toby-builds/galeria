@@ -14,6 +14,9 @@ import com.dot.gallery.domain.util.isVideo
 
 sealed class Screen(val route: String) {
     data object TimelineScreen : Screen(Routes.TIMELINE)
+
+    /** Pantalla de inicio: Álbumes, Personas, Favoritos y Buscar. */
+    data object HomeHubScreen : Screen(Routes.HOME)
     data object AlbumsScreen : Screen(Routes.ALBUMS)
 
     data object AlbumViewScreen : Screen("album_view_screen") {
