@@ -1268,9 +1268,8 @@ object Settings {
             if (!permissionGranted || isSetupNeeded(preferences)) {
                 Routes.SETUP
             } else {
-                // La app abre siempre en la pantalla de inicio (Álbumes, Personas,
-                // Favoritos, Buscar); la biblioteca y las colecciones viven en el menú.
-                Routes.HOME
+                // La app abre en el mosaico de fotos, que es el inicio.
+                Routes.TIMELINE
             }
 
         fun secureMode(preferences: Preferences): Boolean = preferences[SECURE_MODE] ?: false

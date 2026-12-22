@@ -205,30 +205,17 @@ fun TimelineScreen(
                 selectedMedia = selectedMediaList
             )
         },
-        topBar = { trailingIcon ->
-            val vista = when {
-                porAnio -> com.dot.gallery.app.presentation.main.VistaBiblioteca.ANIOS
-                porMes -> com.dot.gallery.app.presentation.main.VistaBiblioteca.MESES
-                else -> com.dot.gallery.app.presentation.main.VistaBiblioteca.DIAS
-            }
-            com.dot.gallery.app.presentation.main.GaleriaBarraSuperior(
-                titulo = org.jetbrains.compose.resources.stringResource(
-                    com.dot.gallery.generated.resources.Res.string.nav_timeline,
-                ),
-                isScrolling = isScrolling.value,
-                filtro = trailingIcon,
-                debajo = {
-                    com.dot.gallery.app.presentation.main.SelectorVista(
-                        vista = vista,
-                        onVista = { nueva ->
-                            porMes = nueva != com.dot.gallery.app.presentation.main.VistaBiblioteca.DIAS
-                            porAnio = nueva == com.dot.gallery.app.presentation.main.VistaBiblioteca.ANIOS
-                        },
-                    )
-                },
-            )
-        },
+        // Sin barra superior: el inicio es el mosaico, como en Ente.
+        topBar = { },
     )
+        com.dot.gallery.core.presentation.components.FloatingNavBar(
+            selected = 0,
+            onHome = { },
+            onAlbums = { eventHandler.navigate(Screen.LibraryScreen()) },
+            onFavorites = { eventHandler.navigate(Screen.FavoriteScreen()) },
+            onSearch = { eventHandler.navigate(Screen.SearchScreen()) },
+            modifier = androidx.compose.ui.Modifier.align(Alignment.BottomCenter)
+        )
     }
     if (enMesesOAnos) {
         androidx.compose.foundation.layout.Box(

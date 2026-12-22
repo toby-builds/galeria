@@ -79,7 +79,6 @@ import com.dot.gallery.feature.albums.ui.components.DeleteGroupSheet
 import com.dot.gallery.app.presentation.albums.AlbumGroupViewScreen
 import com.dot.gallery.feature.albums.ui.EditGroupContent
 import com.dot.gallery.app.presentation.albums.AlbumsScreen
-import com.dot.gallery.app.presentation.home.HomeHubScreen
 import com.dot.gallery.app.presentation.albumtimeline.AlbumTimelineScreen
 import com.dot.gallery.app.presentation.albumtimeline.albumViewerStateOwner
 import com.dot.gallery.app.presentation.cast.isCastAvailable
@@ -260,7 +259,9 @@ fun NavigationComp(
 
     LaunchedEffect(navBackStackEntry, isSelectionActive, libraryEditMode) {
         navBackStackEntry?.destination?.route?.let { route ->
-            bottomBarState.value = bottomNavEntries.any { it.route == route } && !isSelectionActive && !libraryEditMode
+            // El inicio lleva su propia barra flotante: la del sistema no sale ahí.
+            bottomBarState.value = route != Screen.TimelineScreen.route &&
+                bottomNavEntries.any { it.route == route } && !isSelectionActive && !libraryEditMode
             if (route != Screen.VaultScreen()) {
                 shouldSkipAuth.value = false
             }
@@ -348,50 +349,11 @@ fun NavigationComp(
                     permissionState = true
                     // Pop the wizard off the back stack so pressing back from the start
                     // screen exits the app instead of returning to setup.
-                    navController.navigate(Screen.HomeHubScreen()) {
+                    navController.navigate(Screen.TimelineScreen()) {
                         popUpTo(Screen.SetupScreen()) { inclusive = true }
                         launchSingleTop = true
                     }
                 }
-            }
-            composable(
-                route = Screen.HomeHubScreen()
-            ) {
-                HomeHubScreen(
-                    onOpenAlbums = {
-                        navController.navigate(Screen.AlbumsScreen()) { launchSingleTop = true }
-                    },
-                    onOpenPeople = {
-                        navController.navigate(Screen.PeopleListScreen()) { launchSingleTop = true }
-                    },
-                    onOpenFavorites = {
-                        navController.navigate(Screen.FavoriteScreen()) { launchSingleTop = true }
-                    },
-                    onOpenSearch = {
-                        navController.navigate(Screen.SearchScreen()) { launchSingleTop = true }
-                    },
-                    onOpenTimeline = {
-                        navController.navigate(Screen.TimelineScreen()) { launchSingleTop = true }
-                    },
-                    onOpenCollections = {
-                        navController.navigate(Screen.LibraryScreen()) { launchSingleTop = true }
-                    },
-                    onOpenCategories = {
-                        navController.navigate(Screen.CategoriesScreen()) { launchSingleTop = true }
-                    },
-                    onOpenLocations = {
-                        navController.navigate(Screen.LocationsScreen()) { launchSingleTop = true }
-                    },
-                    onOpenTrash = {
-                        navController.navigate(Screen.TrashedScreen()) { launchSingleTop = true }
-                    },
-                    onOpenVault = {
-                        navController.navigate(Screen.VaultScreen()) { launchSingleTop = true }
-                    },
-                    onOpenSettings = {
-                        navController.navigate(Screen.SettingsScreen()) { launchSingleTop = true }
-                    },
-                )
             }
             composable(
                 route = Screen.TimelineScreen()
