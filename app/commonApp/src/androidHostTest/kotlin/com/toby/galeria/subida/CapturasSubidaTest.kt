@@ -15,6 +15,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.dot.gallery.core.LocalEventHandler
+import com.dot.gallery.core.ui.settings.LocalSettingsStore
+import com.dot.gallery.domain.settings.MapSettingsStore
 import com.dot.gallery.domain.model.UIEvent
 import com.dot.gallery.domain.util.EventHandler
 import com.dot.gallery.ui.theme.GalleryTheme
@@ -65,7 +67,13 @@ class CapturasSubidaTest {
 
     private fun pintar(oscuro: Boolean) {
         compose.setContent {
-            CompositionLocalProvider(LocalEventHandler provides HandlerFalso()) {
+            // La pantalla lee preferencias (tema) y eso necesita un almacen de
+            // ajustes en la raiz; para dibujar basta uno en memoria.
+            val ajustes = MapSettingsStore()
+            CompositionLocalProvider(
+                LocalEventHandler provides HandlerFalso(),
+                LocalSettingsStore provides ajustes,
+            ) {
                 GalleryTheme(darkTheme = oscuro, dynamicColor = false) {
                     SubidaPantalla()
                 }
