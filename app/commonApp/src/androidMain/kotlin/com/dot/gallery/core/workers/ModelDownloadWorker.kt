@@ -59,6 +59,13 @@ class ModelDownloadWorker @Inject constructor(
                 val group = input.getString(KEY_GROUP)
                     ?.let { runCatching { ModelGroup.valueOf(it) }.getOrNull() }
                     ?: ModelGroup.SEARCH_CLIP
+                // Un modelo pesa 150-320 MB y bajarlo deja el telefono inmanejable: con el
+                // cargador desconectado no se empieza. La condicion del encolado ya espera al
+                // cargador; esto cubre que la tarea arranque igual y se corte al desconectar.
+                if (!isCharging(appContext)) {
+                    reportProgress(0f, "Waiting for charger")
+                    return@withContext WorkerResult.Retry(reason = "charging_required")
+                }
                 modelManager.ensureInitialized()
                 try {
                     reportProgress(0f, "Starting download...")
@@ -114,6 +121,14 @@ class ModelDownloadWorker @Inject constructor(
                         if (!currentCoroutineContext().isActive || env.isCancelled()) {
                             cleanupPartialFiles(filesToDownload)
                             return@withContext WorkerResult.Failure("cancelled")
+                        }
+
+                        // Se desconecto el cargador a mitad de la descarga: se corta aqui y
+                        // sigue cuando vuelva a estar puesto.
+                        if (!isCharging(appContext)) {
+                            cleanupPartialFiles(filesToDownload)
+                            reportProgress(0f, "Waiting for charger")
+                            return@withContext WorkerResult.Retry(reason = "charging_required")
                         }
 
                         val destFile = modelManager.getDestinationFile(fileName)
@@ -392,6 +407,8 @@ suspend fun BackgroundTaskScheduler.downloadModels(group: ModelGroup, wifiOnly: 
                 requiresNetwork = true,
                 // Un modelo pesa 150-320 MB: si el ajuste esta encendido, espera a Wi-Fi.
                 requiresUnmeteredNetwork = wifiOnly,
+                // Solo con el cargador puesto: descargar e indexar deja el telefono inmanejable.
+                requiresCharging = true,
                 isHeavyTask = true,
                 backoffPolicy = BackoffPolicy.EXPONENTIAL,
                 backoffDelayMs = 30_000,
@@ -411,3 +428,11 @@ suspend fun BackgroundTaskScheduler.downloadModels(group: ModelGroup, wifiOnly: 
 fun BackgroundTaskScheduler.cancelModelDownload(group: ModelGroup) {
     cancel(ModelDownloadWorker.workName(group))
 }
+
+
+/**
+ * Con el cargador puesto o no. La descarga de modelos y el escaneo inteligente solo corren con
+ * el cargador conectado: en bateria el telefono se vuelve inmanejable.
+ */
+private fun isCharging(context: Context): Boolean =
+    (context.getSystemService(Context.BATTERY_SERVICE) as? android.os.BatteryManager)?.isCharging ?: true

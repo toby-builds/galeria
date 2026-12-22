@@ -29,6 +29,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -72,6 +73,11 @@ class SmartScanWorker @Inject constructor(
         val initial = dao.getRun(runId)
             ?: return@withLogScope WorkerResult.Failure("run_not_found")
         userVisible = initial.userVisible
+        // En segundo plano, sin cargador no se indexa: el telefono se vuelve inmanejable.
+        // Los escaneos que el usuario pide a mano (userVisible) arrancan igual.
+        if (!userVisible && !isCharging(appContext)) {
+            return@withLogScope WorkerResult.Retry(reason = "charging_required")
+        }
         val now = System.currentTimeMillis()
         dao.recoverExpiredFeatureLeases(now)
         dao.recoverExpiredPhaseLeases(now)
@@ -236,10 +242,22 @@ class SmartScanWorker @Inject constructor(
         sourceSnapshot: String,
         fullRefresh: Boolean
     ): SmartScanPhaseResult = coroutineScope {
+        val scanScope = this
         val heartbeat = launch {
             while (isActive) {
                 delay(HEARTBEAT_MILLIS)
                 renewLeases(processor.phase)
+            }
+        }
+        // Al desconectar el cargador la fase se para sola: queda interrumpida y sigue cuando
+        // el cargador vuelva. Un escaneo pedido a mano (userVisible) no se corta.
+        val chargerWatch = launch {
+            while (isActive) {
+                delay(CHARGING_CHECK_MILLIS)
+                if (!userVisible && !isCharging(appContext)) {
+                    printWarn("smart.scan", "charger unplugged; pausing the scan")
+                    scanScope.cancel(CancellationException("charging_required"))
+                }
             }
         }
         try {
@@ -249,6 +267,7 @@ class SmartScanWorker @Inject constructor(
                 }
             )
         } finally {
+            chargerWatch.cancel()
             heartbeat.cancelAndJoin()
         }
     }
@@ -390,6 +409,7 @@ class SmartScanWorker @Inject constructor(
         private const val NOTIFICATION_ID = 0x5343414E
         private const val LEASE_MILLIS = 5 * 60 * 1000L
         private const val HEARTBEAT_MILLIS = 60 * 1000L
+        private const val CHARGING_CHECK_MILLIS = 15 * 1000L
         private const val FOREGROUND_PROGRESS_UPDATE_MILLIS = 1_500L
         private const val BACKGROUND_PROGRESS_UPDATE_MILLIS = 5_000L
         private val RUNNABLE_STATUSES = setOf(SmartScanStatus.QUEUED, SmartScanStatus.RUNNING)
@@ -403,3 +423,11 @@ class SmartScanWorkerAdapter : GalleryWorkerAdapter(SmartScanWorker.WORKER_NAME)
     override suspend fun run(input: WorkInput, env: WorkerEnvironment): WorkerResult =
         WorkComponentHolder.component.smartScanWorker.doWork(input, env)
 }
+
+
+/**
+ * Con el cargador puesto o no. El escaneo inteligente solo corre con el cargador conectado:
+ * en bateria el telefono se vuelve inmanejable.
+ */
+private fun isCharging(context: Context): Boolean =
+    (context.getSystemService(Context.BATTERY_SERVICE) as? android.os.BatteryManager)?.isCharging ?: true
