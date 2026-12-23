@@ -1,0 +1,195 @@
+name: Plan C - APK de prueba (Lumen)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [plan-c]
+    paths-ignore:
+      - "**.md"
+
+permissions:
+  contents: write
+
+jobs:
+  apk_arm64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      ABI: Arm64-v8a
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+          gradle-home-cache-cleanup: true
+      - name: Instalar CMake fijado
+        run: |
+          curl -fsSL "https://dl.google.com/android/repository/cmake-3.31.6-linux.zip" -o /tmp/cmake.zip
+          unzip -q /tmp/cmake.zip -d "$ANDROID_HOME/cmake/3.31.6"
+          rm /tmp/cmake.zip
+      - name: Ajustar Gradle
+        run: |
+          chmod +x ./gradlew
+          echo "org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8" >> gradle.properties
+          echo "org.gradle.caching=true" >> gradle.properties
+          echo "org.gradle.parallel=true" >> gradle.properties
+      - name: ccache para el codigo nativo
+        run: |
+          command -v ccache >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ccache; }
+          {
+            echo "CCACHE_DIR=$HOME/.ccache"
+            echo "CCACHE_COMPILERCHECK=%compiler% -v"
+            echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE"
+            echo "CMAKE_C_COMPILER_LAUNCHER=ccache"
+            echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache"
+          } >> "$GITHUB_ENV"
+      - name: Cache de ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-planc-arm64-${{ github.sha }}
+          restore-keys: |
+            ccache-planc-arm64-
+      - name: Compilar
+        run: ./gradlew --no-daemon --stacktrace :app:androidApp:assemble${ABI}NoMLDebug
+      - name: Validar el APK
+        run: |
+          set -e
+          apk=$(find app/androidApp/build/outputs -name '*.apk' | head -1)
+          test -n "$apk" || { echo "NO HAY APK COMPILADO"; exit 1; }
+          ls -l "$apk"
+          sha256sum "$apk" | tee /tmp/sha.txt
+          echo "APK_LISTO=[$apk]"
+      - name: Publicar el APK como Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          apk=$(find app/androidApp/build/outputs -name '*.apk' | head -1)
+          tag="plan-c-${{ github.run_number }}"
+          nombre="galeria-c-plan-c-${{ github.run_number }}.apk"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "Galeria plan C $tag" --notes "APK de prueba de la propuesta C (Lumen). Paquete com.dot.gallery.debug."
+          cp "$apk" "/tmp/$nombre"
+          gh release upload "$tag" "/tmp/$nombre" --clobber
+          echo "ENLACE_DIRECTO=https://github.com/toby-builds/galeria/releases/download/$tag/$nombre"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: apk-plan-c-arm64
+          path: app/androidApp/build/outputs/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  apk_x86_64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      ABI: X86_64
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+          gradle-home-cache-cleanup: true
+      - name: Instalar CMake fijado
+        run: |
+          curl -fsSL "https://dl.google.com/android/repository/cmake-3.31.6-linux.zip" -o /tmp/cmake.zip
+          unzip -q /tmp/cmake.zip -d "$ANDROID_HOME/cmake/3.31.6"
+          rm /tmp/cmake.zip
+      - name: Ajustar Gradle
+        run: |
+          chmod +x ./gradlew
+          echo "org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8" >> gradle.properties
+          echo "org.gradle.caching=true" >> gradle.properties
+          echo "org.gradle.parallel=true" >> gradle.properties
+      - name: ccache para el codigo nativo
+        run: |
+          command -v ccache >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ccache; }
+          {
+            echo "CCACHE_DIR=$HOME/.ccache"
+            echo "CCACHE_COMPILERCHECK=%compiler% -v"
+            echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE"
+            echo "CMAKE_C_COMPILER_LAUNCHER=ccache"
+            echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache"
+          } >> "$GITHUB_ENV"
+      - name: Cache de ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-planc-x86-${{ github.sha }}
+          restore-keys: |
+            ccache-planc-x86-
+      - name: Compilar
+        run: ./gradlew --no-daemon --stacktrace :app:androidApp:assemble${ABI}NoMLDebug
+      - name: Validar el APK
+        run: |
+          set -e
+          apk=$(find app/androidApp/build/outputs -name '*.apk' | head -1)
+          test -n "$apk" || { echo "NO HAY APK COMPILADO"; exit 1; }
+          ls -l "$apk"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: apk-plan-c-x86_64
+          path: app/androidApp/build/outputs/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  capturas:
+    needs: [apk_x86_64]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: APK para el emulador
+        uses: actions/download-artifact@v6
+        with:
+          name: apk-plan-c-x86_64
+          path: apk
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Instalar Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+      - name: Reiniciar adb antes del emulador
+        run: |
+          timeout 120 adb kill-server || true
+          timeout 120 adb start-server || true
+      - name: Emulador, fotos y capturas
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          OSCURO: "false"
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          emulator-boot-timeout: 300
+          emulator-build: 16970787
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -partition-size 6144
+          script: bash ci/capturas.sh
+      - name: Matar los procesos que cuelgan
+        if: always()
+        run: |
+          pkill -f crashpad_handler || true
+          pkill -f qemu-system || true
+          adb kill-server || true
+      - name: Guardar capturas
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: capturas-plan-c
+          path: capturas/
+          if-no-files-found: warn
+          retention-days: 14
