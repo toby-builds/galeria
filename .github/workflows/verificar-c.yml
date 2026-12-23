@@ -1,0 +1,86 @@
+name: Plan C - verificar APK (firma, paquete y que abra)
+
+on:
+  push:
+    branches: [verificar-c]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  revisar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Bajar los APK de la corrida
+        uses: actions/download-artifact@v6
+        with:
+          pattern: apk-plan-c-*
+          path: apks
+          run-id: 51208066783
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          merge-multiple: true
+
+      - name: Firma, paquete y version del APK arm64
+        run: |
+          set -e
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          ARM=$(find apks -name '*arm64*.apk' | head -1)
+          echo "APK arm64: $ARM"
+          ls -l "$ARM"
+          sha256sum "$ARM"
+          echo "--- firma ---"
+          "$BT/apksigner" verify --print-certs "$ARM"
+          echo "--- paquete y version ---"
+          "$BT/aapt2" dump badging "$ARM" | head -5
+
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Abrir la app en el emulador y ver que no se cierre
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          emulator-boot-timeout: 300
+          emulator-build: 16970787
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -partition-size: 6144
+          script: |
+            set -x
+            X86=$(find apks -name '*x86_64*.apk' | head -1)
+            echo "APK x86_64: $X86"
+            adb install -r "$X86" 2>&1 | tail -3
+            adb shell pm list packages | grep com.dot.gallery
+            adb shell dumpsys package com.dot.gallery.c | grep -E "versionName|versionCode" | head -3
+            adb logcat -c || true
+            adb shell am start -W -n com.dot.gallery.c/.Launcher_ReFra | tee /tmp/arranque.txt
+            sleep 25
+            PID=$(adb shell pidof com.dot.gallery.c | tr -d '\r')
+            echo "PID=$PID"
+            adb shell dumpsys activity activities | grep -i "mResumedActivity" | head -2
+            adb shell dumpsys window | grep -i "mCurrentFocus" | head -2
+            adb exec-out screencap -p > /tmp/pantalla.png || true
+            adb logcat -d -v brief | grep -iE "FATAL|AndroidRuntime|com.dot.gallery.c.*(Exception|crash)" | head -30 || true
+            if [ -z "$PID" ]; then echo "LA APP NO QUEDO ABIERTA"; exit 1; fi
+            echo "LA APP SIGUE ABIERTA CON PID $PID"
+
+      - name: Guardar prueba
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: prueba-plan-c
+          path: |
+            /tmp/arranque.txt
+            /tmp/pantalla.png
+          if-no-files-found: warn
+          retention-days: 7
