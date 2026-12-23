@@ -293,8 +293,9 @@ android {
 
         // Variante para presentar la propuesta de rediseno de DeepSeek (plan B): mismo
         // codigo y mismo motor, identidad propia (com.dot.gallery.planb) para que se
-        // instale al lado de la Galeria del dueno sin reemplazarla. Se firma con la
-        // misma llave que la release.
+        // instale al lado de la Galeria del dueno sin reemplazarla. Compila en release
+        // (minificada y con R8), pero firmada con la llave temporal del entorno, no con
+        // la llave permanente de sus apps.
         create("propuesta") {
             initWith(getByName("release"))
             matchingFallbacks += "release"
@@ -302,6 +303,7 @@ android {
             versionNameSuffix = "-planb"
             manifestPlaceholders["appProvider"] = "com.dot.gallery.planb.media_provider"
             buildConfigField("String", "CONTENT_AUTHORITY", "\"com.dot.gallery.planb.media_provider\"")
+            signingConfig = signingConfigs.getByName("debug")
         }
         create("staging") {
             initWith(getByName("release"))
