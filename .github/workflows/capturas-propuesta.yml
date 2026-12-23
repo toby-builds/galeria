@@ -23,7 +23,6 @@ on:
       run_id:
         description: "Corrida de la que se baja el APK x86_64"
         required: true
-        required: true
       oscuro:
         description: "Sacar tambien las capturas en modo oscuro"
         type: boolean
