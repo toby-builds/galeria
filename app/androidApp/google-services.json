@@ -24,6 +24,44 @@
           "other_platform_oauth_client": []
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:873968048743:android:f7fcae91e5f6622d5d52c2",
+        "android_client_info": {
+          "package_name": "com.dot.gallery.propuesta"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDOoqqg7WoJAsIrg-3t-IHCb1t-Ig4MuHU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:873968048743:android:f7fcae91e5f6622d5d52c2",
+        "android_client_info": {
+          "package_name": "com.dot.gallery.planb"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDOoqqg7WoJAsIrg-3t-IHCb1t-Ig4MuHU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
     }
   ]
 }
