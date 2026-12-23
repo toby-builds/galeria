@@ -1012,6 +1012,15 @@ fun NavigationComp(
                 DuplicatesScreen()
             }
 
+            composable(route = Screen.DetectedObjectsScreen()) {
+                com.dot.gallery.app.presentation.objects.DetectedObjectsScreen(
+                    paddingValues = paddingValues,
+                    onNavigateBack = { navController.popBackStack() },
+                    onOpenMedia = { media ->
+                        navHandler.navigate(Screen.MediaViewScreen.idAndAlbum(media.id, -1L))
+                    },
+                )
+            }
             composable(route = Screen.BlurryPhotosScreen()) {
                 com.dot.gallery.app.presentation.blurry.BlurryPhotosScreen(
                     paddingValues = paddingValues,
