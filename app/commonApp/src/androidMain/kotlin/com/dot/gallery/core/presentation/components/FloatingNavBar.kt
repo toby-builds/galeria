@@ -9,12 +9,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -34,12 +36,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
 /**
- * Barra flotante del inicio, calcada de la de Ente (mobile/apps/photos):
- * - barra de 70 de alto con esquinas muy redondeadas, separada de los bordes
- *   (home_bottom_nav_bar.dart:16, alto de la barra)
- * - cuatro iconos sin texto: casa, álbumes, corazón y lupa
- *   (home_bottom_nav_bar.dart:164-184 y 229, donde el texto va vacío)
- * - el icono activo va sobre un cuadro relleno, como en sus capturas
+ * Barra flotante del inicio, propuesta B (DeepSeek, especificacion del 22 dic 2026):
+ * - barra de 64 de alto, radio 28 (pildora), margen lateral de 16 y 16 por debajo
+ *   mas el inset de la barra de navegacion
+ * - cuatro iconos de 24 sin texto repartidos con SpaceEvenly: casa, albumes,
+ *   corazon y lupa
+ * - la pestaña activa NO va en cuadro relleno: el icono va en el acento verde y
+ *   debajo lleva un punto de 4 del mismo color; las inactivas van al 70% de blanco
+ * - sin sombra ni elevacion: la separacion la da el contraste del relleno
  */
 @Composable
 fun FloatingNavBar(
@@ -54,13 +58,14 @@ fun FloatingNavBar(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .height(70.dp)
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 16.dp)
+            .height(64.dp)
             .background(
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.96f),
-                shape = RoundedCornerShape(35.dp)
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                shape = RoundedCornerShape(28.dp)
             )
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
@@ -103,21 +108,29 @@ private fun NavIcon(
     description: String,
     onClick: () -> Unit,
 ) {
-    Box(
+    val accent = MaterialTheme.colorScheme.primary
+    val idle = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(
         modifier = Modifier
-            .size(52.dp)
-            .background(
-                color = if (selected) MaterialTheme.colorScheme.surface else androidx.compose.ui.graphics.Color.Transparent,
-                shape = RoundedCornerShape(18.dp)
-            )
+            .size(width = 56.dp, height = 52.dp)
             .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(
             imageVector = if (selected) activeIcon else idleIcon,
             contentDescription = description,
             modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = if (selected) accent else idle
+        )
+        Box(
+            modifier = Modifier
+                .padding(top = 4.dp)
+                .size(4.dp)
+                .background(
+                    color = if (selected) accent else androidx.compose.ui.graphics.Color.Transparent,
+                    shape = CircleShape
+                )
         )
     }
 }
