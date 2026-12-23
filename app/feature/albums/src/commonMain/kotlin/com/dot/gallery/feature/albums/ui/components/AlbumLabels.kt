@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.dot.gallery.feature.albums.generated.resources.Res
+import com.dot.gallery.feature.albums.generated.resources.item_count
 import com.dot.gallery.feature.albums.ui.util.formatSizeShort
 import org.jetbrains.compose.resources.pluralStringResource
 
