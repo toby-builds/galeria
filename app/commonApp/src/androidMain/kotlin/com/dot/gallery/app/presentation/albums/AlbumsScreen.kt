@@ -161,7 +161,7 @@ fun AlbumsScreen(
                             onDismissRequest = { menuAbierto = false },
                         ) {
                             androidx.compose.material3.DropdownMenuItem(
-                                text = { androidx.compose.material3.Text("Borrosas") },
+                                text = { androidx.compose.material3.Text("Fotos poco nítidas") },
                                 leadingIcon = { androidx.compose.material3.Icon(Icons.Outlined.BlurOn, null) },
                                 onClick = { menuAbierto = false; navHandler.navigate(Screen.BlurryPhotosScreen()) },
                             )

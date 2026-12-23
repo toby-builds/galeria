@@ -69,6 +69,7 @@ object SmartScanPlan {
                 add(SmartScanPhase.FACE_CLUSTER)
             }
             if (expanded and SmartScanFeature.TEXT.bit != 0) add(SmartScanPhase.OCR_INDEX)
+            if (expanded and SmartScanFeature.BLUR.bit != 0) add(SmartScanPhase.BLUR_INDEX)
         }
     }
 
@@ -83,6 +84,8 @@ object SmartScanPlan {
                 // models beside them.
                 if (SmartScanPhase.OCR_INDEX in phases) add(SmartScanPhase.OCR_INDEX)
             }.takeIf { it.isNotEmpty() },
+            // Las fotos poco nitidas se miden solas: no necesitan modelos ni acompanan a otra fase.
+            listOf(SmartScanPhase.BLUR_INDEX).takeIf { SmartScanPhase.BLUR_INDEX in phases },
             buildList {
                 if (SmartScanPhase.FACE_INDEX in phases) add(SmartScanPhase.FACE_INDEX)
                 if (SmartScanPhase.FACE_CLUSTER in phases) add(SmartScanPhase.FACE_CLUSTER)

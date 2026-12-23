@@ -152,6 +152,18 @@ fun LazyListScope.intelligenceHubItems(
             )
         }
     }
+    item(key = "hub_feature_blur") {
+        SettingsItem(
+            item = SettingsEntity.SwitchPreference(
+                icon = Icons.Outlined.BlurOn,
+                title = stringResource(Res.string.option_blur_title),
+                summary = stringResource(Res.string.option_blur_summary),
+                isChecked = state.blurIndexEnabled,
+                onCheck = actions.onBlurIndexChange,
+                screenPosition = positionOf(rowCount, rowCount),
+            )
+        )
+    }
     if (textRecognition != null) {
         item(key = "hub_feature_text_recognition") {
             TextRecognitionRow(
