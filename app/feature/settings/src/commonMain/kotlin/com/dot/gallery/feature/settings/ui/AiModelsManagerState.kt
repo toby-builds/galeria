@@ -24,6 +24,8 @@ data class AiModelsManagerState(
     val scanOnlyWhileCharging: Boolean = true,
     /** "Download models only on Wi-Fi": the download waits for an unmetered network. */
     val modelsWifiOnly: Boolean = true,
+    /** Medir la nitidez de cada foto mientras carga, para listar las poco nitidas. */
+    val blurIndexEnabled: Boolean = true,
     /** "Skip hidden albums" — the inverse of the include-ignored-albums setting. */
     val skipHiddenAlbums: Boolean = true,
     /**

@@ -39,6 +39,7 @@ import androidx.compose.material.icons.outlined.ImageSearch
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PersonSearch
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -318,6 +319,18 @@ fun IntelligenceFeatureContent(
                             summary = stringResource(Res.string.option_models_wifi_summary),
                             isChecked = state.modelsWifiOnly,
                             onCheck = actions.onModelsWifiOnlyChange,
+                            screenPosition = Position.Middle,
+                        )
+                    )
+                }
+                item(key = "option_blur") {
+                    SettingsItem(
+                        item = SettingsEntity.SwitchPreference(
+                            icon = Icons.Outlined.BlurOn,
+                            title = stringResource(Res.string.option_blur_title),
+                            summary = stringResource(Res.string.option_blur_summary),
+                            isChecked = state.blurIndexEnabled,
+                            onCheck = actions.onBlurIndexChange,
                             screenPosition = Position.Middle,
                         )
                     )

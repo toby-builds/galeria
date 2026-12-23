@@ -20,6 +20,7 @@ data class AiModelsManagerActions(
     val onSelectFaceModel: (FaceModel) -> Unit = {},
     val onScanOnlyWhileChargingChange: (Boolean) -> Unit = {},
     val onModelsWifiOnlyChange: (Boolean) -> Unit = {},
+    val onBlurIndexChange: (Boolean) -> Unit = {},
     val onSkipHiddenAlbumsChange: (Boolean) -> Unit = {},
     /** Opens a feature's preview page from the hub. */
     val onOpenFeature: (IntelligenceFeature) -> Unit = {},

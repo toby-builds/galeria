@@ -12,6 +12,7 @@ import com.dot.gallery.cloud.core.ProviderCapability
 import com.dot.gallery.cloud.core.ProviderType
 import com.dot.gallery.data.dao.CloudServerConfigDao
 import com.dot.gallery.core.Settings
+import com.dot.gallery.core.activeDataStore
 import com.dot.gallery.core.ml.DownloadInfo
 import com.dot.gallery.core.ml.FaceModel
 import com.dot.gallery.core.ml.ModelFileInfo
@@ -118,6 +119,24 @@ class SmartFeaturesViewModel @Inject constructor(
 
     fun setModelsWifiOnly(enabled: Boolean) {
         viewModelScope.launch { Settings.SmartFeatures.setModelsWifiOnly(context, enabled) }
+    }
+
+    /** Medir la nitidez de las fotos con el telefono cargando. */
+    val blurIndexEnabled: StateFlow<Boolean> =
+        com.dot.gallery.domain.settings.DataStoreSettingsStore(
+            context.activeDataStore
+        ).observe(com.dot.gallery.domain.settings.SettingsKeys.blurIndexEnabled).stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = true
+        )
+
+    fun setBlurIndexEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            com.dot.gallery.domain.settings.DataStoreSettingsStore(
+                context.activeDataStore
+            ).put(com.dot.gallery.domain.settings.SettingsKeys.blurIndexEnabled, enabled)
+        }
     }
 
     fun installedSize(group: ModelGroup): Long = modelManager.getInstalledSize(group)

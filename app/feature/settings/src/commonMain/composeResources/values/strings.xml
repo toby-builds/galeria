@@ -999,4 +999,6 @@
     <string name="settings_diagnostico_summary">Records stalls so we can see where it hangs</string>
     <string name="settings_subida">Upload</string>
     <string name="settings_subida_summary">Copies your photos to your own destination. Off by default: nothing leaves the phone until you turn it on</string>
+    <string name="option_blur_title">Find photos that are not sharp</string>
+    <string name="option_blur_summary">Measures each photo's detail while the phone charges, and lists the ones below the threshold.</string>
 </resources>
