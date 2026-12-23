@@ -29,7 +29,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 jobs:
@@ -125,3 +125,20 @@ jobs:
           path: capturas/
           if-no-files-found: warn
           retention-days: 14
+
+      # Las capturas tambien salen como release publico: asi se pueden ver sin
+      # descargar artefactos (que piden sesion).
+      - name: Publicar las capturas
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="capturas-propuesta-${{ inputs.run_id }}"
+          gh release view "$tag" >/dev/null 2>&1 || \
+            gh release create "$tag" --title "Capturas de la propuesta $tag" \
+              --notes "Capturas del emulador: recorrido, y en vivo al pasar el telefono a oscuro."
+          for f in capturas/*.png; do
+            [ -e "$f" ] || continue
+            gh release upload "$tag" "$f" --clobber
+          done
+          echo "CAPTURAS=https://github.com/toby-builds/galeria/releases/tag/$tag"
