@@ -33,6 +33,14 @@ appId: com.dot.gallery.propuesta
           optional: true
       - waitForAnimationToEnd
 - takeScreenshot: p00-inicio
+# Fotos con una seleccion activa: la barra de acciones tiene que quedar POR ENCIMA de
+# los botones del telefono y con fondo opaco (antes se metia debajo y sin contraste).
+- longPressOn:
+    point: "16%,42%"
+- waitForAnimationToEnd
+- takeScreenshot: p00b-seleccion
+- pressKey: Back
+- waitForAnimationToEnd
 # Albumes.
 - tapOn:
     text: "Álbumes"
