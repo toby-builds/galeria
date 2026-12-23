@@ -15,7 +15,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -125,6 +128,10 @@ fun EnteSearchContent(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            // Ente mete esta pantalla en SafeArea(bottom: false)
+            // (search_tab.dart:154): el campo de buscar y su barra arrancan
+            // debajo de la barra de estado, no encima.
+            .windowInsetsPadding(WindowInsets.statusBars)
             .padding(
                 top = paddingValues.calculateTopPadding(),
             ),
