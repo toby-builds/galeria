@@ -1017,7 +1017,7 @@ fun NavigationComp(
                     paddingValues = paddingValues,
                     onNavigateBack = { navController.popBackStack() },
                     onOpenMedia = { media ->
-                        navHandler.navigate(Screen.MediaViewScreen.idAndAlbum(media.id, -1L))
+                        navController.navigate(Screen.MediaViewScreen.idAndAlbum(media.id, -1L))
                     },
                 )
             }

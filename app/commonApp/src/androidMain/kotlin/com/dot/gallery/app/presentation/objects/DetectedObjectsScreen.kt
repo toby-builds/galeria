@@ -60,7 +60,7 @@ fun DetectedObjectsScreen(
         (context.applicationContext as? ComponentOwner)?.component
     }
     val distributor = LocalMediaDistributor.current
-    val mediaState by distributor.timelineMediaFlow.collectAsState()
+    val mediaState by distributor.timelineMediaFlow.collectAsState(initial = com.dot.gallery.domain.model.MediaState(isLoading = true))
     val mediaById = remember(mediaState.media) { mediaState.media.associateBy { it.id } }
 
     var selectedLabel by remember { mutableStateOf<String?>(null) }

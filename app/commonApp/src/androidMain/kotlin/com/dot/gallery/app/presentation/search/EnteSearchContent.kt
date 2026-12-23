@@ -70,41 +70,25 @@ fun EnteSearchContent(
     var media by remember { mutableStateOf<List<UriMedia>>(emptyList()) }
     var query by remember { mutableStateOf("") }
 
+    val trimmed = query.trim()
+
     val people by remember(component) {
-        component?.database?.getPersonDao()?.observeAll()
+        component?.database?.getPersonDao()?.getAll()
             ?: kotlinx.coroutines.flow.flowOf(emptyList<PersonEntity>())
     }.collectAsState(initial = emptyList())
 
-    val clusters by remember(component) {
-        component?.database?.getDetectedFaceDao()?.observeClusters()
-            ?: kotlinx.coroutines.flow.flowOf(emptyList())
-    }.collectAsState(initial = emptyList())
-
-    LaunchedEffect(distributor) {
-        distributor.timelineMediaFlow.collect { state ->
-            media = state.media
-        }
-    }
-
-    val trimmed = query.trim()
-    val mediaById = remember(media) { media.associateBy { it.id } }
-
-    val matchingPeopleMedia = remember(trimmed, people, clusters, mediaById) {
+    val matchingPeopleMedia = remember(trimmed, people, media) {
         if (trimmed.isEmpty()) emptyList()
         else {
-            val matchedPersonIds = people
+            val byId = media.associateBy { it.id }
+            people
                 .asSequence()
                 .filter { person ->
                     !person.hidden &&
-                        !person.name.isNullOrBlank() &&
-                        person.name!!.contains(trimmed, ignoreCase = true)
+                        person.name.isNotBlank() &&
+                        person.name.contains(trimmed, ignoreCase = true)
                 }
-                .map { it.id }
-                .toSet()
-            clusters
-                .asSequence()
-                .filter { it.personId in matchedPersonIds }
-                .mapNotNull { mediaById[it.mediaId] }
+                .mapNotNull { person -> person.thumbnailMediaId?.let { byId[it] } }
                 .distinctBy { it.id }
                 .toList()
         }

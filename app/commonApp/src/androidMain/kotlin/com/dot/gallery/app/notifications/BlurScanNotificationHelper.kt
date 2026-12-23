@@ -16,7 +16,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.dot.gallery.app.MainActivity
+import com.dot.gallery.app.presentation.main.MainActivity
 
 object BlurScanNotificationHelper {
 
