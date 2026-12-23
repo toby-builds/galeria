@@ -63,13 +63,6 @@ enum class ModelGroup(
         subDir = "face_recog_accurate",
         files = listOf("face_recognition_sface_2021dec.onnx"),
         bundled = false
-    ),
-
-    /** YOLOv8n object detector — download-only, feeds the Objects scan phase. */
-    OBJECT_DETECTION(
-        subDir = "yolo_objects",
-        files = listOf("yolov8n.onnx"),
-        bundled = false
     );
 
     companion object {
