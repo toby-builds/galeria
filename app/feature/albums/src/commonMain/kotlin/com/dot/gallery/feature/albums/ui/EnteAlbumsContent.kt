@@ -1,3 +1,4 @@
+
 /*
  * SPDX-FileCopyrightText: 2026 IacobIacob01
  * SPDX-License-Identifier: Apache-2.0
@@ -40,12 +41,20 @@ import com.dot.gallery.feature.albums.generated.resources.item_count
 import org.jetbrains.compose.resources.pluralStringResource
 
 /**
- * Pantalla de Álbumes calcada de Ente (`ui/collections/collection_list_page.dart` y
- * `ui/collections/album/row_item.dart`):
+ * Ente-style album grid.
  *
- * - Rejilla con tantas columnas como quepan a 224 dp de ancho, mínimo 3.
- * - 8 dp de margen lateral, 8 dp entre columnas y 24 dp entre filas.
- * - Portada cuadrada con radio 20, y debajo el nombre (14) y el número de elementos (12).
+ * Measurements based on:
+ * ui/collections/collection_list_page.dart
+ * ui/collections/album/row_item.dart
+ *
+ * - Minimum 3 columns.
+ * - Target thumbnail width: 224 dp.
+ * - Horizontal margins: 8 dp.
+ * - Horizontal spacing: 8 dp.
+ * - Vertical spacing: 24 dp.
+ * - Square cover with 20 dp corner radius.
+ * - Album name: 14 sp.
+ * - Item count: 12 sp.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -55,12 +64,22 @@ fun EnteAlbumsContent(
     onAlbumLongClick: (Album) -> Unit,
     topBar: @Composable () -> Unit = {},
 ) {
-    val albumsState by LocalMediaDistributor.current.albumsFlow.collectAsState()
-    Column(modifier = Modifier.fillMaxSize()) {
+    // Capture CompositionLocal before collecting the flow.
+    val distributor = LocalMediaDistributor.current
+    val albumsState by distributor.albumsFlow.collectAsState()
+
+    Column(
+        modifier = Modifier.fillMaxSize(),
+    ) {
         topBar()
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val columns = (maxWidth.value / EnteAlbumMaxThumbnailWidth).toInt()
-                .coerceAtLeast(EnteAlbumMinColumns)
+
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            val columns = (
+                maxWidth.value / EnteAlbumMaxThumbnailWidth
+            ).toInt().coerceAtLeast(EnteAlbumMinColumns)
+
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
                 modifier = Modifier.fillMaxSize(),
@@ -70,14 +89,25 @@ fun EnteAlbumsContent(
                     top = 16.dp,
                     bottom = paddingValues.calculateBottomPadding() + 96.dp,
                 ),
-                verticalArrangement = Arrangement.spacedBy(EnteAlbumRowSpacing),
-                horizontalArrangement = Arrangement.spacedBy(EnteAlbumColumnSpacing),
+                verticalArrangement = Arrangement.spacedBy(
+                    EnteAlbumRowSpacing,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(
+                    EnteAlbumColumnSpacing,
+                ),
             ) {
-                items(albumsState.albums, key = { it.id }) { album ->
+                items(
+                    items = albumsState.albums,
+                    key = { album -> album.id },
+                ) { album ->
                     EnteAlbumTile(
                         album = album,
-                        onClick = { onAlbumClick(album) },
-                        onLongClick = { onAlbumLongClick(album) },
+                        onClick = {
+                            onAlbumClick(album)
+                        },
+                        onLongClick = {
+                            onAlbumLongClick(album)
+                        },
                     )
                 }
             }
@@ -92,22 +122,38 @@ private fun EnteAlbumTile(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
+    // Capture the renderer in the composable body.
+    val imageRenderer = LocalMediaImageRenderer.current
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+            ),
     ) {
-        LocalMediaImageRenderer.current.RenderImage(
+        imageRenderer.RenderImage(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(EnteAlbumCornerRadius)),
+                .clip(
+                    RoundedCornerShape(
+                        EnteAlbumCornerRadius,
+                    ),
+                ),
             contentScale = ContentScale.Crop,
             model = album.uri,
             contentDescription = album.label,
             signature = album,
         )
-        Spacer(Modifier.height(EnteAlbumCoverToTextSpacing))
+
+        Spacer(
+            modifier = Modifier.height(
+                EnteAlbumCoverToTextSpacing,
+            ),
+        )
+
         Text(
             text = album.label,
             fontSize = 14.sp,
@@ -116,9 +162,17 @@ private fun EnteAlbumTile(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Spacer(Modifier.height(2.dp))
+
+        Spacer(
+            modifier = Modifier.height(2.dp),
+        )
+
         Text(
-            text = pluralStringResource(Res.plurals.item_count, album.count.toInt(), album.count),
+            text = pluralStringResource(
+                Res.plurals.item_count,
+                album.count.toInt(),
+                album.count,
+            ),
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -127,9 +181,10 @@ private fun EnteAlbumTile(
     }
 }
 
-/** Medidas tomadas del código de Ente. */
+/** Ente measurements. */
 private const val EnteAlbumMaxThumbnailWidth = 224f
 private const val EnteAlbumMinColumns = 3
+
 private val EnteAlbumSidePadding = 8.dp
 private val EnteAlbumColumnSpacing = 8.dp
 private val EnteAlbumRowSpacing = 24.dp

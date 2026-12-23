@@ -1,3 +1,4 @@
+
 /*
  * SPDX-FileCopyrightText: 2023-2026 IacobIacob01
  * SPDX-License-Identifier: Apache-2.0
@@ -5,16 +6,6 @@
 
 package com.dot.gallery.app.presentation.albums
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.ContentCopy
-import com.dot.gallery.core.navigate
-import androidx.compose.material.icons.rounded.DragIndicator
-import com.dot.gallery.core.ui.generated.resources.arrange_albums
-import org.jetbrains.compose.resources.stringResource
-import com.dot.gallery.core.ui.generated.resources.Res as UiRes
 import android.content.ContentUris
 import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,6 +15,11 @@ import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -32,37 +28,34 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.unit.Dp
 import androidx.core.net.toUri
-import com.dot.gallery.cloud.ui.descriptor.ProviderBrandIcon
+import com.dot.gallery.app.presentation.main.GaleriaBarraSuperior
+import com.dot.gallery.app.presentation.picker.PickerActivityContract
 import com.dot.gallery.core.LocalMediaHandler
+import com.dot.gallery.core.navigate
 import com.dot.gallery.core.presentation.components.FilterOption
 import com.dot.gallery.core.presentation.components.OptionItem
-import com.dot.gallery.generated.resources.library
-import com.dot.gallery.core.Settings.Album.rememberAlbumGridSize
+import com.dot.gallery.core.presentation.util.Screen
 import com.dot.gallery.core.startup.LocalStartupWorkGate
-import com.dot.gallery.core.startup.StartupContentEffect
+import com.dot.gallery.core.ui.generated.resources.library
 import com.dot.gallery.core.util.SdkCompat
 import com.dot.gallery.domain.model.Album
 import com.dot.gallery.domain.model.AlbumGroupWithAlbums
 import com.dot.gallery.domain.model.AlbumSectionWithAlbums
 import com.dot.gallery.domain.model.CollectionWithCount
 import com.dot.gallery.feature.albums.ui.AlbumThumbnailActions
-import com.dot.gallery.feature.albums.ui.AlbumsContent
 import com.dot.gallery.feature.albums.ui.EnteAlbumsContent
 import com.dot.gallery.feature.albums.ui.collections.CollectionThumbnailModel
-import com.dot.gallery.app.presentation.picker.PickerActivityContract
-import com.dot.gallery.app.presentation.main.MainScreenTopBar
-import com.dot.gallery.core.presentation.util.Screen
+import com.dot.gallery.generated.resources.Res
 import com.dot.gallery.core.ui.util.rememberActivityResult
-import kotlinx.coroutines.launch
 import com.dot.gallery.core.logging.printError
-import com.dot.gallery.feature.albums.ui.AlbumsStartupGate
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 /**
- * App-side shell for the album grid of the Library tab, delegating
- * all content to `:feature:albums` ([AlbumsContent]). Platform seams bridged
- * here: the search-bar slot, the MediaStore trash launcher, the startup gate,
- * the custom-album-cover picker flow, provider brand icons and the
- * MediaStore-based collection thumbnail model.
+ * App-side shell for the album grid.
+ *
+ * EnteAlbumsContent handles the visual album grid.
+ * Platform-specific functionality remains in this file.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -101,57 +94,45 @@ fun AlbumsScreen(
 ) {
     val trashResult = rememberActivityResult()
     val startupGate = LocalStartupWorkGate.current
-    // Se lee aqui, en contexto composable: dentro de los onClick no se puede.
+
+    // CompositionLocal is captured here, not inside menu callbacks.
     val navHandler = com.dot.gallery.core.LocalEventHandler.current
-    // Pantalla de Álbumes calcada de Ente. La rejilla vieja (colecciones, recuerdos,
-    // secciones y cabeceras) queda fuera de esta ruta.
+
     EnteAlbumsContent(
         paddingValues = paddingValues,
         onAlbumClick = onAlbumClick,
         onAlbumLongClick = onAlbumLongClick,
         topBar = {
-            com.dot.gallery.app.presentation.main.GaleriaBarraSuperior(
-                titulo = org.jetbrains.compose.resources.stringResource(
-                    com.dot.gallery.generated.resources.Res.string.library,
-                ),
+            GaleriaBarraSuperior(
+                titulo = stringResource(Res.string.library),
                 isScrolling = isScrolling.value,
-                // Ente no lleva estas cuatro en la pantalla de Álbumes; aquí viven en su
-                // menú para no perderlas.
                 menuItems = menuItems + listOf(
-                    com.dot.gallery.core.presentation.components.OptionItem(
-                        icon = androidx.compose.material.icons.Icons.Rounded.Delete,
+                    OptionItem(
+                        icon = Icons.Rounded.Delete,
                         text = "Papelera",
                         onClick = {
-                            navHandler.navigate(
-                                com.dot.gallery.core.presentation.util.Screen.TrashedScreen(),
-                            )
+                            navHandler.navigate(Screen.TrashedScreen())
                         },
                     ),
-                    com.dot.gallery.core.presentation.components.OptionItem(
-                        icon = androidx.compose.material.icons.Icons.Rounded.Lock,
+                    OptionItem(
+                        icon = Icons.Rounded.Lock,
                         text = "Caja fuerte",
                         onClick = {
-                            navHandler.navigate(
-                                com.dot.gallery.core.presentation.util.Screen.VaultScreen(),
-                            )
+                            navHandler.navigate(Screen.VaultScreen())
                         },
                     ),
-                    com.dot.gallery.core.presentation.components.OptionItem(
-                        icon = androidx.compose.material.icons.Icons.Rounded.VisibilityOff,
+                    OptionItem(
+                        icon = Icons.Rounded.VisibilityOff,
                         text = "Ocultos",
                         onClick = {
-                            navHandler.navigate(
-                                com.dot.gallery.core.presentation.util.Screen.IgnoredScreen(),
-                            )
+                            navHandler.navigate(Screen.IgnoredScreen())
                         },
                     ),
-                    com.dot.gallery.core.presentation.components.OptionItem(
-                        icon = androidx.compose.material.icons.Icons.Rounded.ContentCopy,
+                    OptionItem(
+                        icon = Icons.Rounded.ContentCopy,
                         text = "Duplicados",
                         onClick = {
-                            navHandler.navigate(
-                                com.dot.gallery.core.presentation.util.Screen.DuplicatesScreen(),
-                            )
+                            navHandler.navigate(Screen.DuplicatesScreen())
                         },
                     ),
                 ),
@@ -160,48 +141,71 @@ fun AlbumsScreen(
     )
 }
 
-/** MediaStore files URI model for collection cover thumbnails. */
+/**
+ * MediaStore files URI model for collection cover thumbnails.
+ */
 private val collectionThumbnailModel: CollectionThumbnailModel = { thumbnailMediaId ->
-    ContentUris.withAppendedId(MediaStore.Files.getContentUri("external"), thumbnailMediaId)
+    ContentUris.withAppendedId(
+        MediaStore.Files.getContentUri("external"),
+        thumbnailMediaId,
+    )
 }
 
 /**
- * App-side [AlbumThumbnailActions]: wires the "custom album cover" flow to
- * [com.dot.gallery.core.MediaHandler] and the in-app image picker. One picker
- * launcher is shared per call site; the target album is tracked until the
- * picker result arrives.
+ * App-side AlbumThumbnailActions.
+ *
+ * Connects the custom album cover flow to MediaHandler
+ * and the in-app image picker.
  */
 @Composable
 internal fun rememberAlbumThumbnailActions(): AlbumThumbnailActions {
     val handler = LocalMediaHandler.current
     val scope = rememberCoroutineScope()
-    val pendingThumbnailAlbum = remember { mutableStateOf<Album?>(null) }
+
+    val pendingThumbnailAlbum = remember {
+        mutableStateOf<Album?>(null)
+    }
+
     val pickerLauncher = rememberLauncherForActivityResult(
-        PickerActivityContract(
+        contract = PickerActivityContract(
             allowMultiple = false,
-            mediaType = "image/*"
-        )
+            mediaType = "image/*",
+        ),
     ) { uriList ->
         val album = pendingThumbnailAlbum.value
         pendingThumbnailAlbum.value = null
+
         scope.launch {
-            val newThumbnailUri = uriList.map { it.toUri() }.firstOrNull()
+            val newThumbnailUri = uriList
+                .map { it.toUri() }
+                .firstOrNull()
+
             if (album != null && newThumbnailUri != null) {
-                handler.updateAlbumThumbnail(album.id, newThumbnailUri)
+                handler.updateAlbumThumbnail(
+                    album.id,
+                    newThumbnailUri,
+                )
             } else if (album != null) {
-                printError("No thumbnail selected for album: ${album.label}")
+                printError(
+                    "No thumbnail selected for album: ${album.label}",
+                )
             }
         }
     }
+
     return remember(handler) {
         AlbumThumbnailActions(
-            hasThumbnail = { albumId -> handler.hasAlbumThumbnail(albumId) },
+            hasThumbnail = { albumId ->
+                handler.hasAlbumThumbnail(albumId)
+            },
             onPickThumbnail = { album ->
                 pendingThumbnailAlbum.value = album
                 pickerLauncher.launch(Unit)
             },
             onDeleteThumbnail = { albumId ->
-                scope.launch { handler.deleteAlbumThumbnail(albumId) }
+                scope.launch {
+                    handler.deleteAlbumThumbnail(albumId)
+                }
             },
         )
     }

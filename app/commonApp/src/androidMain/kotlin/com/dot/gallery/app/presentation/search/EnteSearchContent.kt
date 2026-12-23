@@ -1,3 +1,4 @@
+
 /*
  * SPDX-FileCopyrightText: 2026 IacobIacob01
  * SPDX-License-Identifier: Apache-2.0
@@ -5,6 +6,7 @@
 
 package com.dot.gallery.app.presentation.search
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -49,23 +51,29 @@ import com.dot.gallery.core.presentation.components.LocalMediaImageRenderer
 import com.dot.gallery.domain.model.UriMedia
 
 /**
- * Pantalla de Búsqueda calcada de Ente (`ui/viewer/search_tab/search_tab.dart`,
- * `search_tab/section_header.dart` y las secciones de `search_tab/`):
+ * Ente-style search screen.
  *
- * - Buscador redondeado arriba, con su lupa y su placeholder.
- * - Debajo, secciones con su título, su flecha a la derecha y una fila de
- *   miniaturas en horizontal.
+ * - Rounded search field with magnifying glass.
+ * - Sections with title and trailing arrow.
+ * - Horizontal thumbnail rows.
  *
- * Las secciones que Ente saca de su nube (personas, contactos, "magic") no
- * tienen datos aquí; se muestran las que sí: fotos, vídeos y favoritos.
+ * Available local sections:
+ * Photos, videos and favorites.
  */
 @Composable
 fun EnteSearchContent(
     paddingValues: PaddingValues,
     onOpenMedia: (UriMedia) -> Unit,
 ) {
-    var media by remember { mutableStateOf<List<UriMedia>>(emptyList()) }
-    var query by remember { mutableStateOf("") }
+    var media by remember {
+        mutableStateOf<List<UriMedia>>(emptyList())
+    }
+
+    var query by remember {
+        mutableStateOf("")
+    }
+
+    // Read the CompositionLocal in the composable body.
     val distributor = LocalMediaDistributor.current
 
     LaunchedEffect(distributor) {
@@ -74,40 +82,85 @@ fun EnteSearchContent(
         }
     }
 
-    val photos = remember(media) { media.filter { it.mimeType.startsWith("image/") } }
-    val videos = remember(media) { media.filter { it.mimeType.startsWith("video/") } }
-    val favorites = remember(media) { media.filter { it.favorite == 1 } }
+    val photos = remember(media) {
+        media.filter {
+            it.mimeType.startsWith("image/")
+        }
+    }
 
-    fun matches(item: UriMedia) =
-        query.isBlank() || item.label.contains(query, ignoreCase = true)
+    val videos = remember(media) {
+        media.filter {
+            it.mimeType.startsWith("video/")
+        }
+    }
+
+    val favorites = remember(media) {
+        media.filter {
+            it.favorite == 1
+        }
+    }
+
+    val filteredPhotos = remember(photos, query) {
+        photos.filter { item ->
+            query.isBlank() ||
+                item.label.contains(query, ignoreCase = true)
+        }
+    }
+
+    val filteredVideos = remember(videos, query) {
+        videos.filter { item ->
+            query.isBlank() ||
+                item.label.contains(query, ignoreCase = true)
+        }
+    }
+
+    val filteredFavorites = remember(favorites, query) {
+        favorites.filter { item ->
+            query.isBlank() ||
+                item.label.contains(query, ignoreCase = true)
+        }
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(top = paddingValues.calculateTopPadding()),
+            .padding(
+                top = paddingValues.calculateTopPadding(),
+            ),
     ) {
         EnteSearchField(
             query = query,
-            onQueryChange = { query = it },
+            onQueryChange = { newQuery ->
+                query = newQuery
+            },
         )
-        Spacer(Modifier.height(12.dp))
+
+        Spacer(
+            modifier = Modifier.height(12.dp),
+        )
+
         EnteSearchSection(
             title = "Fotos",
-            items = photos.filter(::matches),
+            items = filteredPhotos,
             onOpenMedia = onOpenMedia,
         )
+
         EnteSearchSection(
             title = "Vídeos",
-            items = videos.filter(::matches),
+            items = filteredVideos,
             onOpenMedia = onOpenMedia,
         )
+
         EnteSearchSection(
             title = "Favoritos",
-            items = favorites.filter(::matches),
+            items = filteredFavorites,
             onOpenMedia = onOpenMedia,
         )
-        Spacer(Modifier.height(124.dp))
+
+        Spacer(
+            modifier = Modifier.height(124.dp),
+        )
     }
 }
 
@@ -119,7 +172,9 @@ private fun EnteSearchField(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = EnteSearchHorizontalPadding),
+            .padding(
+                horizontal = EnteSearchHorizontalPadding,
+            ),
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
@@ -136,7 +191,11 @@ private fun EnteSearchField(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
             )
-            Spacer(Modifier.size(12.dp))
+
+            Spacer(
+                modifier = Modifier.size(12.dp),
+            )
+
             BasicTextField(
                 value = query,
                 onValueChange = onQueryChange,
@@ -145,9 +204,11 @@ private fun EnteSearchField(
                     fontSize = 15.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                 ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                cursorBrush = SolidColor(
+                    MaterialTheme.colorScheme.primary,
+                ),
                 modifier = Modifier.fillMaxWidth(),
-                decorationBox = { inner ->
+                decorationBox = { innerTextField ->
                     if (query.isEmpty()) {
                         Text(
                             text = "Buscar",
@@ -155,7 +216,8 @@ private fun EnteSearchField(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    inner()
+
+                    innerTextField()
                 },
             )
         }
@@ -169,12 +231,20 @@ private fun EnteSearchSection(
     onOpenMedia: (UriMedia) -> Unit,
 ) {
     if (items.isEmpty()) return
-    Column(modifier = Modifier.padding(top = 8.dp)) {
+
+    // Capture the renderer before entering the LazyRow item lambda.
+    val imageRenderer = LocalMediaImageRenderer.current
+
+    Column(
+        modifier = Modifier.padding(top = 8.dp),
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(38.dp)
-                .padding(horizontal = EnteSearchHorizontalPadding),
+                .padding(
+                    horizontal = EnteSearchHorizontalPadding,
+                ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -186,6 +256,7 @@ private fun EnteSearchSection(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+
             Icon(
                 imageVector = Icons.Rounded.ChevronRight,
                 contentDescription = null,
@@ -193,16 +264,27 @@ private fun EnteSearchSection(
                 modifier = Modifier.size(22.dp),
             )
         }
+
         LazyRow(
-            contentPadding = PaddingValues(horizontal = EnteSearchHorizontalPadding),
+            contentPadding = PaddingValues(
+                horizontal = EnteSearchHorizontalPadding,
+            ),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(top = 8.dp),
         ) {
-            items(items.take(24), key = { it.id }) { item ->
-                LocalMediaImageRenderer.current.RenderImage(
+            items(
+                items = items.take(24),
+                key = { item -> item.id },
+            ) { item ->
+                imageRenderer.RenderImage(
                     modifier = Modifier
                         .size(112.dp)
-                        .clip(RoundedCornerShape(12.dp)),
+                        .clip(
+                            RoundedCornerShape(12.dp),
+                        )
+                        .clickable {
+                            onOpenMedia(item)
+                        },
                     contentScale = ContentScale.Crop,
                     model = item.uri,
                     contentDescription = item.label,
