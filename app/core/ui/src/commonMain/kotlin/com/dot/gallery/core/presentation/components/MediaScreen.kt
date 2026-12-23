@@ -267,18 +267,8 @@ fun <T: Media> MediaScreen(
                             onMediaClick = onMediaClick,
                         )
                     }
-                    if (allowHeaders) {
-                        MosaicFloatingDate(
-                            gridState = mosaicGridState,
-                            displayItems = rememberMosaicDisplayItems(
-                                mappedData = mappedData,
-                                columns = currentColumns,
-                                allowHeaders = true,
-                            ),
-                            topPadding = mosaicPaddingValues.calculateTopPadding(),
-                            scrubState = scrub,
-                        )
-                    }
+                    // Ente no lleva la píldora flotante con la fecha: el día va en su
+                    // cabecera, dentro de la rejilla.
                 }
                 if (showSearchBar) {
                     val hideSearchBarSetting by rememberPreference(SettingsKeys.autoHideSearchBar)

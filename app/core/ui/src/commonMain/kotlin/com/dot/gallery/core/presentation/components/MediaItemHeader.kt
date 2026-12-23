@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dot.gallery.core.LocalMediaSelector
 import com.dot.gallery.core.ui.util.rememberedDerivedState
@@ -52,11 +53,12 @@ fun MediaItemHeader(
     onChecked: (() -> Unit)? = null
 ) {
     val isCheckVisible by LocalMediaSelector.current.isSelectionActive.collectAsStateWithLifecycle()
+    // Medidas de Ente para la cabecera de día: 12 de margen y 12 arriba y abajo.
     val smallModifier = remember(modifier) {
         modifier
             .padding(
-                horizontal = 16.dp,
-                vertical = 20.dp
+                horizontal = 12.dp,
+                vertical = 12.dp
             )
             .fillMaxWidth()
     }
@@ -68,7 +70,11 @@ fun MediaItemHeader(
     val bigTextStyle = MaterialTheme.typography.headlineMedium.copy(
         fontWeight = FontWeight.Bold
     )
-    val smallTextStyle = MaterialTheme.typography.labelLarge
+    // Ente usa el estilo de cuerpo (14) y lo apaga salvo en el día de hoy.
+    val smallTextStyle = MaterialTheme.typography.bodyMedium.copy(
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Normal,
+    )
     val headerModifier by rememberedDerivedState(showAsBig) {
         if (showAsBig) bigModifier else smallModifier
     }
@@ -87,7 +93,11 @@ fun MediaItemHeader(
             Text(
                 text = date,
                 style = headerTextStyle,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = if (showAsBig || date == stringResource(Res.string.header_today)) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
                 modifier = Modifier.then(
                     if (!showAsBig) Modifier.combinedClickable(
                         interactionSource = remember { MutableInteractionSource() },
