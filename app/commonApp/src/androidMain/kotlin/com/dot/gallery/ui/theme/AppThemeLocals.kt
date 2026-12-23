@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -31,57 +32,24 @@ import com.dot.gallery.BuildConfig
 import com.dot.gallery.core.ui.settings.rememberPreference
 
 /**
- * El modo oscuro del telefono, leido del sistema y refrescado en vivo.
+ * El modo oscuro del telefono, leido del sistema.
  *
- * Es el mismo mecanismo de Notas, donde el tema se decide en un solo sitio y se vuelve a
- * aplicar cuando el telefono cambia:
- *  - `nativeDark()` alli pregunta al sistema (`AndroidBridge.isDark()`); aqui se lee
- *    `Configuration.uiMode` del contexto de la aplicacion, que es lo que el sistema
- *    mantiene al dia y no depende de la actividad.
- *  - `matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme)`
- *    alli avisa del cambio; aqui lo avisa `onConfigurationChanged`, y de paso se relee al
- *    volver a la app (como el `applyTheme()` del arranque).
- *
- * Sin esto, el tema se quedaba con el valor del arranque: si el telefono pasaba a oscuro
- * con la app abierta, la app seguia en claro hasta cerrarla y abrirla.
+ * Es la misma idea que en Notas, donde el tema se decide en un solo sitio y se vuelve a
+ * aplicar cuando el telefono cambia: `nativeDark()` pregunta al sistema y
+ * `matchMedia('(prefers-color-scheme: dark)')` avisa del cambio. Aqui se lee
+ * `Configuration.uiMode` de la ACTIVIDAD, que es lo que el sistema actualiza al cambiar de
+ * modo y lo que Compose vuelve a leer cuando la actividad se recrea (no se maneja `uiMode`
+ * en `configChanges`, igual que en Recordatorio).
  */
 @Composable
 fun rememberSystemDarkMode(): Boolean {
-    val context = LocalContext.current
-    val appContext = context.applicationContext
-
-    fun oscuroAhora(): Boolean {
-        val modo = appContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        return modo == Configuration.UI_MODE_NIGHT_YES
-    }
-
-    var oscuro by remember(appContext) { mutableStateOf(oscuroAhora()) }
-
-    DisposableEffect(appContext) {
-        val aviso = object : ComponentCallbacks {
-            override fun onConfigurationChanged(newConfig: Configuration) {
-                // Se lee la configuracion que llega en el aviso: el contexto de la
-                // aplicacion puede seguir con la vieja cuando la actividad maneja el cambio.
-                oscuro = (newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                    Configuration.UI_MODE_NIGHT_YES
-            }
-
-            override fun onLowMemory() = Unit
-        }
-        appContext.registerComponentCallbacks(aviso)
-        onDispose { appContext.unregisterComponentCallbacks(aviso) }
-    }
-
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) oscuro = oscuroAhora()
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    return oscuro
+    // La configuracion de la ACTIVIDAD, que es la que cambia de verdad cuando el telefono
+    // pasa de oscuro a claro y la que AppCompat mantiene al dia. Antes se leia la del
+    // contexto de la aplicacion, que se puede quedar con el valor viejo: por eso la app
+    // entraba en oscuro pero no volvia a claro.
+    val configuracion = LocalConfiguration.current
+    return (configuracion.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+        Configuration.UI_MODE_NIGHT_YES
 }
 
 /**
@@ -105,13 +73,16 @@ fun AppThemeLocals(
     // opciones. "Automatico" es MODE_NIGHT_FOLLOW_SYSTEM, que es lo que hace que el tema
     // siga al telefono, tambien cuando cambia con la app abierta.
     LaunchedEffect(forceTheme, isDarkMode) {
-        AppCompatDelegate.setDefaultNightMode(
-            when {
-                !forceTheme -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-                isDarkMode -> AppCompatDelegate.MODE_NIGHT_YES
-                else -> AppCompatDelegate.MODE_NIGHT_NO
-            }
-        )
+        val modo = when {
+            !forceTheme -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            isDarkMode -> AppCompatDelegate.MODE_NIGHT_YES
+            else -> AppCompatDelegate.MODE_NIGHT_NO
+        }
+        // Solo si de verdad cambia: repetir la llamada en cada recomposicion hacia que
+        // AppCompat volviera a aplicar el modo anterior.
+        if (AppCompatDelegate.getDefaultNightMode() != modo) {
+            AppCompatDelegate.setDefaultNightMode(modo)
+        }
     }
     CompositionLocalProvider(
         LocalThemePreferences provides ThemePreferences(
