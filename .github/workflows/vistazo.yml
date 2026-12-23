@@ -9,6 +9,14 @@ on:
       run_id:
         description: "Corrida de la que se baja el APK x86_64"
         required: true
+      paquete:
+        description: "Paquete a abrir"
+        required: false
+        default: "com.dot.gallery"
+      actividad:
+        description: "Actividad de arranque"
+        required: false
+        default: "Launcher_ReFra"
 
 permissions:
   contents: read
@@ -52,6 +60,9 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -partition-size 6144
           script: bash ci/vistazo.sh
+        env:
+          PAQUETE: ${{ inputs.paquete }}
+          ACTIVIDAD: ${{ inputs.actividad }}
 
       - name: Matar los procesos que cuelgan
         if: always()

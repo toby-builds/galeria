@@ -3,6 +3,8 @@
 # y sin esperar a MediaStore. Es el camino corto para mirar la app con los ojos.
 set -x
 
+PAQUETE="${PAQUETE:-com.dot.gallery}"
+ACTIVIDAD="${ACTIVIDAD:-Launcher_ReFra}"
 TOPE=300
 ESPERA=180
 
@@ -28,7 +30,7 @@ servicios_listos() {
 almacenamiento_listo() {
   adbq shell 'touch /sdcard/.prueba-escritura && rm -f /sdcard/.prueba-escritura && echo ok' 2>/dev/null | grep -q ok
 }
-vista_lista() { adbq shell pidof com.dot.gallery 2>/dev/null | grep -q "[0-9]"; }
+vista_lista() { adbq shell pidof $PAQUETE 2>/dev/null | grep -q "[0-9]"; }
 
 adbq root || true
 adbq shell "setprop persist.sys.locale es-ES; setprop persist.sys.language es; setprop persist.sys.country ES; setprop ctl.restart zygote" || true
@@ -45,12 +47,12 @@ adbq shell content call --uri content://media/ --method scan_volume --arg extern
 APK=$(find apk -name "*.apk" | head -1)
 echo "APK: $APK"
 adbq install -r "$APK" || morir offline 76
-adbq shell pm grant com.dot.gallery android.permission.READ_MEDIA_IMAGES || true
-adbq shell pm grant com.dot.gallery android.permission.READ_MEDIA_VIDEO || true
-adbq shell pm grant com.dot.gallery android.permission.ACCESS_MEDIA_LOCATION || true
+adbq shell pm grant $PAQUETE android.permission.READ_MEDIA_IMAGES || true
+adbq shell pm grant $PAQUETE android.permission.READ_MEDIA_VIDEO || true
+adbq shell pm grant $PAQUETE android.permission.ACCESS_MEDIA_LOCATION || true
 
 adbq logcat -c || true
-adbq shell am start -W -n com.dot.gallery/.Launcher_ReFra || true
+adbq shell am start -W -n $PAQUETE/.$ACTIVIDAD || true
 esperar_condicion "la app en pantalla" vista_lista || morir timeout 75
 sleep 5
 
