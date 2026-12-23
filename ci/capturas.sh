@@ -129,9 +129,11 @@ for intento in 1 2 3; do
     [ -n "$FOTO" ] || FOTO=$(ls ci/fotos/*.jpg | head -1)
     # Dos fotos por carpeta: 12 fotos en 6 carpetas.
     SEGUNDA=$(ls ci/fotos/*.jpg | sed -n "$((i + 6))p")
-    SALIDA="$SALIDA$(adbq push "$FOTO" "/sdcard/$CARPETA/" 2>&1)"
+    # Destino con nombre de archivo explicito: el adb nuevo falla con "remote couldn't
+    # create file: Is a directory" cuando el destino termina en barra.
+    SALIDA="$SALIDA$(adbq push "$FOTO" "/sdcard/$CARPETA/$(basename "$FOTO")" 2>&1)"
     if [ -n "$SEGUNDA" ]; then
-      SALIDA="$SALIDA$(adbq push "$SEGUNDA" "/sdcard/$CARPETA/" 2>&1)"
+      SALIDA="$SALIDA$(adbq push "$SEGUNDA" "/sdcard/$CARPETA/$(basename "$SEGUNDA")" 2>&1)"
     fi
   done
   revisar_offline "$SALIDA"
