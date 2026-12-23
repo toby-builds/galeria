@@ -116,11 +116,7 @@ private fun PinnedAlbumCard(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = pluralStringResource(
-                    Res.plurals.item_count,
-                    album.count.toInt(),
-                    album.count
-                ),
+                text = (if (album.count.toInt() == 1) "1 elemento" else "${album.count} elementos"),
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.White,
                 maxLines = 1,

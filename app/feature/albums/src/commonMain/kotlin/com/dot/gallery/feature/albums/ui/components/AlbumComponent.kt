@@ -441,11 +441,7 @@ fun AlbumRowComponent(
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
-                text = pluralStringResource(
-                    Res.plurals.item_count,
-                    album.count.toInt(),
-                    album.count
-                ) + if (album.size > 0) " (${formatSize(album.size)})" else "",
+                text = (if (album.count.toInt() == 1) "1 elemento" else "${album.count} elementos") + if (album.size > 0) " (${formatSize(album.size)})" else "",
                 style = MaterialTheme.typography.labelMedium,
                 maxLines = 1
             )

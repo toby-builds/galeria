@@ -193,7 +193,7 @@ fun AlbumBelowLabel(
         )
         if (count != null) {
             Text(
-                text = pluralStringResource(Res.plurals.item_count, count.toInt(), count),
+                text = (if (count.toInt() == 1) "1 elemento" else "$count elementos"),
                 modifier = Modifier.padding(top = 2.dp).testTag(AlbumLabelCountTag),
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
