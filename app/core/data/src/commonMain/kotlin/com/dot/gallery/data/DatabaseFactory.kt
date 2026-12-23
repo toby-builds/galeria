@@ -8,6 +8,7 @@ package com.dot.gallery.data
 import androidx.room3.RoomDatabase
 import androidx.room3.migration.Migration
 import com.dot.gallery.data.migration.MIGRATION_12_13
+import com.dot.gallery.data.migration.MIGRATION_61_62
 import com.dot.gallery.data.migration.MIGRATION_33_34
 import com.dot.gallery.data.migration.MIGRATION_35_36
 import com.dot.gallery.data.migration.MIGRATION_36_37
@@ -38,6 +39,7 @@ val DATABASE_MIGRATIONS: List<Migration> = listOf(
     MIGRATION_46_47,
     MIGRATION_53_54,
     MIGRATION_56_57,
+    MIGRATION_61_62,
 )
 
 /**

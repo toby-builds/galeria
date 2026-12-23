@@ -225,7 +225,6 @@ import com.dot.gallery.data.Converters
         AutoMigration(from = 58, to = 59), // media_content_hash (exact duplicate detection)
         AutoMigration(from = 59, to = 60), // category_excluded_media (removals from a category, negative feedback)
         AutoMigration(from = 60, to = 61), // blur_scores (sharpness of each photo)
-        AutoMigration(from = 61, to = 62), // detected_objects (what each photo shows)
     ]
 )
 @ColumnTypeConverters(Converters::class, CloudConverters::class, SmartScanConverters::class)
