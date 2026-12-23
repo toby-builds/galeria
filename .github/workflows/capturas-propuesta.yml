@@ -1,0 +1,128 @@
+name: Galeria - capturas de la propuesta
+
+# Solo capturas de la propuesta (com.dot.gallery.propuesta): baja el APK x86_64
+# de una corrida de propuesta.yml y comprueba en el emulador que la lupa, el
+# engranaje y los atajos de arriba responden a un toque. No compila nada.
+#
+# Reglas de esta version (medidas, no supuestas):
+# - Cada comando de adb y de Maestro lleva tope de shell (300 s): un maestro
+#   colgado se corta ahi y no al tope del trabajo.
+# - Antes de Maestro se esperan los servicios de verdad ("adb shell service
+#   check input" y "adb shell pm path android"), no solo sys.boot_completed:
+#   ese era el origen de "Can't find service: input" en una de cada tres corridas.
+# - adb se reinicia ANTES de lanzar el emulador, no solo al final.
+# - Tope del trabajo: 30 minutos.
+# - Reintento automatico SOLO si el intento murio por tiempo o por
+#   "device offline"; nunca por un fallo de la app (seria un falso verde).
+# - Maestro corre una vez. El modo oscuro es opcional (input "oscuro").
+# - Sin cache del AVD: ahorra segundos y a veces rompe el arranque.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Corrida de la que se baja el APK x86_64"
+        required: true
+        required: true
+      oscuro:
+        description: "Sacar tambien las capturas en modo oscuro"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  capturas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: APK para el emulador
+        uses: actions/download-artifact@v6
+        with:
+          name: apk-galeria-X86_64
+          path: apk
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Instalar Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+
+      - name: Reiniciar adb antes del emulador
+        run: |
+          timeout 120 adb kill-server || true
+          timeout 120 adb start-server || true
+
+      - name: Emulador, fotos y capturas (intento 1)
+        id: intento1
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          OSCURO: ${{ inputs.oscuro }}
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          emulator-boot-timeout: 300
+          # Version fijada: las actualizaciones del emulador rompen el arranque.
+          emulator-build: 16970787
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -partition-size 6144
+          script: PAQUETE=com.dot.gallery.propuesta FLUJO=ci/capturas-propuesta.yaml bash ci/capturas.sh
+
+      - name: Decidir si se reintenta
+        id: reintento
+        if: always() && steps.intento1.outcome == 'failure'
+        run: |
+          motivo=$(head -1 capturas/motivo.txt 2>/dev/null)
+          echo "motivo: $motivo"
+          if [ "$motivo" = "timeout" ] || [ "$motivo" = "offline" ]; then
+            echo "reintentar=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "reintentar=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Emulador, fotos y capturas (intento 2)
+        if: always() && steps.reintento.outputs.reintentar == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          OSCURO: ${{ inputs.oscuro }}
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          emulator-boot-timeout: 300
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: PAQUETE=com.dot.gallery.propuesta FLUJO=ci/capturas-propuesta.yaml bash ci/capturas.sh
+
+      - name: Matar los procesos que cuelgan
+        if: always()
+        run: |
+          # crashpad_handler es el que deja el trabajo esperando para siempre
+          pkill -f crashpad_handler || true
+          pkill -f qemu-system || true
+          adb kill-server || true
+          sleep 2
+          ps -eo pid,etime,cmd | grep -E 'crashpad|emulator|qemu' | grep -v grep || true
+
+      - name: Guardar capturas
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: capturas
+          path: capturas/
+          if-no-files-found: warn
+          retention-days: 14
