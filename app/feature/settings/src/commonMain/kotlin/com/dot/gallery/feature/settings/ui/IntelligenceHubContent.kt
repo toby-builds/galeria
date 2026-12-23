@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.ImageSearch
@@ -50,6 +51,8 @@ import com.dot.gallery.core.ml.ModelStatus
 import com.dot.gallery.core.presentation.components.GalleryPageTopBar
 import com.dot.gallery.core.ui.components.SettingsHeaderDescription
 import com.dot.gallery.core.ui.components.SettingsItem
+import com.dot.gallery.feature.settings.generated.resources.option_blur_summary
+import com.dot.gallery.feature.settings.generated.resources.option_blur_title
 import com.dot.gallery.feature.settings.generated.resources.Res
 import com.dot.gallery.feature.settings.generated.resources.ai_models_manager
 import com.dot.gallery.feature.settings.generated.resources.feature_cutout_summary
