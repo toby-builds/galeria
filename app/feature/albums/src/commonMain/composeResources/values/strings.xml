@@ -95,4 +95,8 @@
     <string name="group_add_albums">Add albums</string>
     <string name="detail_rename">Rename</string>
     <string name="detail_slideshow">Slideshow</string>
+    <plurals name="item_count">
+        <item quantity="one">%1$s item</item>
+        <item quantity="other">%1$s items</item>
+    </plurals>
 </resources>
