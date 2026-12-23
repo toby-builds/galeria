@@ -14,6 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -58,7 +60,10 @@ fun rememberSystemDarkMode(): Boolean {
     DisposableEffect(appContext) {
         val aviso = object : ComponentCallbacks {
             override fun onConfigurationChanged(newConfig: Configuration) {
-                oscuro = oscuroAhora()
+                // Se lee la configuracion que llega en el aviso: el contexto de la
+                // aplicacion puede seguir con la vieja cuando la actividad maneja el cambio.
+                oscuro = (newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                    Configuration.UI_MODE_NIGHT_YES
             }
 
             override fun onLowMemory() = Unit
@@ -95,6 +100,19 @@ fun AppThemeLocals(
     val themeColorSeed by rememberPreference(SettingsKeys.themeColorSeed)
     val useSystemFont by rememberPreference(SettingsKeys.useSystemFont)
     val systemDark = rememberSystemDarkMode()
+
+    // Igual que Recordatorio (Tasks.org): el modo lo fija AppCompat, con las mismas tres
+    // opciones. "Automatico" es MODE_NIGHT_FOLLOW_SYSTEM, que es lo que hace que el tema
+    // siga al telefono, tambien cuando cambia con la app abierta.
+    LaunchedEffect(forceTheme, isDarkMode) {
+        AppCompatDelegate.setDefaultNightMode(
+            when {
+                !forceTheme -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                isDarkMode -> AppCompatDelegate.MODE_NIGHT_YES
+                else -> AppCompatDelegate.MODE_NIGHT_NO
+            }
+        )
+    }
     CompositionLocalProvider(
         LocalThemePreferences provides ThemePreferences(
             forceTheme = forceTheme,
