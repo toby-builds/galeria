@@ -6,6 +6,12 @@ name: Galeria - propuesta arm64
 
 on:
   workflow_dispatch:
+    inputs:
+      incluir_x86_64:
+        description: "Compilar tambien la del emulador (x86_64). Para Toby, solo arm64."
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -99,6 +105,8 @@ jobs:
           retention-days: 14
 
   propuesta_x86_64:
+    # Solo cuando hace falta el APK del emulador. Para probar en el telefono basta arm64.
+    if: ${{ inputs.incluir_x86_64 }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
     env:
