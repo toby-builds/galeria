@@ -36,7 +36,6 @@ import com.dot.gallery.core.presentation.components.FilterOption
 import com.dot.gallery.core.presentation.components.OptionItem
 import com.dot.gallery.core.presentation.util.Screen
 import com.dot.gallery.core.startup.LocalStartupWorkGate
-import com.dot.gallery.core.ui.generated.resources.library
 import com.dot.gallery.core.util.SdkCompat
 import com.dot.gallery.domain.model.Album
 import com.dot.gallery.domain.model.AlbumGroupWithAlbums
