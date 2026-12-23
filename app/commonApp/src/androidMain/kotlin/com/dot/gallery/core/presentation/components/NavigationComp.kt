@@ -1012,6 +1012,13 @@ fun NavigationComp(
                 DuplicatesScreen()
             }
 
+            composable(route = Screen.BlurryPhotosScreen()) {
+                com.dot.gallery.app.presentation.blurry.BlurryPhotosScreen(
+                    paddingValues = paddingValues,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+
             composable(route = Screen.DuplicateSettingsScreen()) {
                 DuplicateSettingsScreen()
             }

@@ -155,6 +155,9 @@ sealed class Screen(val route: String) {
 
     data object IgnoredScreen : Screen("ignored_screen")
 
+    /** Fotos movidas: medida de nitidez a 1024 px, como en la app de iOS. */
+    data object BlurryPhotosScreen : Screen("blurry_photos_screen")
+
     data object DuplicatesScreen : Screen("duplicates_screen")
 
     data object DuplicateSettingsScreen : Screen("duplicate_settings_screen")

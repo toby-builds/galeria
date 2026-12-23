@@ -51,6 +51,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.runtime.getValue
@@ -159,6 +160,11 @@ fun AlbumsScreen(
                             expanded = menuAbierto,
                             onDismissRequest = { menuAbierto = false },
                         ) {
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { androidx.compose.material3.Text("Borrosas") },
+                                leadingIcon = { androidx.compose.material3.Icon(Icons.Outlined.BlurOn, null) },
+                                onClick = { menuAbierto = false; navHandler.navigate(Screen.BlurryPhotosScreen()) },
+                            )
                             androidx.compose.material3.DropdownMenuItem(
                                 text = { androidx.compose.material3.Text("Papelera") },
                                 leadingIcon = { androidx.compose.material3.Icon(Icons.Rounded.Delete, null) },
