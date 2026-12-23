@@ -85,7 +85,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.ViewCompat
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.foundation.layout.WindowInsets
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.stringResource as resStringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -802,11 +801,15 @@ fun <T : Media> BoxScope.SelectionSheet(
         // que la barra quedaba debajo de los botones del sistema.
         val view = LocalView.current
         val density = LocalDensity.current
-        val navBars = WindowInsets.navigationBars
-        val navBarBottom = remember(view, navBars) {
+        val context = LocalContext.current
+        val navBarBottom = remember(view, context) {
             with(density) {
-                (ViewCompat.getRootWindowInsets(view)
-                    ?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0).toDp()
+                val deLaVentana = ViewCompat.getRootWindowInsets(view)
+                    ?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+                val delSistema = context.resources
+                    .getIdentifier("navigation_bar_height", "dimen", "android")
+                    .let { id -> if (id > 0) context.resources.getDimensionPixelSize(id) else 0 }
+                (if (deLaVentana > 0) deLaVentana else delSistema).toDp()
             }
         }
         Column(
