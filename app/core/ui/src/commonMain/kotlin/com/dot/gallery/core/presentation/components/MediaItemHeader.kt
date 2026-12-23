@@ -34,6 +34,7 @@ import com.dot.gallery.core.ui.util.rememberedDerivedState
 import com.dot.gallery.core.Constants.Animation.enterAnimation
 import com.dot.gallery.core.Constants.Animation.exitAnimation
 import com.dot.gallery.core.ui.generated.resources.Res
+import com.dot.gallery.core.ui.generated.resources.header_today
 import com.dot.gallery.core.ui.generated.resources.timeline_open_place
 import org.jetbrains.compose.resources.stringResource
 
