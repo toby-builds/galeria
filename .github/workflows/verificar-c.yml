@@ -65,23 +65,18 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -partition-size 6144
           script: |
-            set -x
-            X86=/tmp/apk-x86.apk
-            ls -l "$X86"
-            adb install -r "$X86" 2>&1 | tail -3
+            adb install -r /tmp/apk-x86.apk
             adb shell pm list packages | grep com.dot.gallery
             adb shell dumpsys package com.dot.gallery.c | grep -E "versionName|versionCode" | head -3
-            adb logcat -c || true
-            adb shell am start -W -n com.dot.gallery.c/.Launcher_ReFra | tee /tmp/arranque.txt
-            sleep 25
-            PID=$(adb shell pidof com.dot.gallery.c | tr -d '\r')
-            echo "PID=$PID"
-            adb shell dumpsys activity activities | grep -i "mResumedActivity" | head -2
-            adb shell dumpsys window | grep -i "mCurrentFocus" | head -2
-            adb exec-out screencap -p > /tmp/pantalla.png || true
-            adb logcat -d -v brief | grep -iE "FATAL|AndroidRuntime|com.dot.gallery.c.*(Exception|crash)" | head -30 || true
-            if [ -z "$PID" ]; then echo "LA APP NO QUEDO ABIERTA"; exit 1; fi
-            echo "LA APP SIGUE ABIERTA CON PID $PID"
+            adb logcat -c
+            adb shell am start -W -n com.dot.gallery.c/.Launcher_ReFra
+            sleep 30
+            adb shell pidof com.dot.gallery.c
+            adb shell dumpsys activity activities | grep -i mResumedActivity | head -2
+            adb shell dumpsys window | grep -i mCurrentFocus | head -2
+            adb exec-out screencap -p > /tmp/pantalla.png
+            adb logcat -d -v brief | grep -iE "FATAL|AndroidRuntime" | head -30
+            test -n "$(adb shell pidof com.dot.gallery.c | tr -d '\r')" && echo "LA APP SIGUE ABIERTA" || (echo "LA APP NO QUEDO ABIERTA"; exit 1)
 
       - name: Guardar prueba
         if: always()
