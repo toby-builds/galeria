@@ -50,19 +50,22 @@ fun FloatingNavBar(
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Medidas de la barra flotante de la app iOS Gallery (galeria-ios-es, DockPill):
+    // boton de 56, separacion de 10, relleno interior de 12, radio de pildora 30,
+    // radio del boton 17 e icono de 25.
     Row(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 12.dp)
-            .height(70.dp)
+            .height(80.dp)
             .background(
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.96f),
-                shape = RoundedCornerShape(35.dp)
+                shape = RoundedCornerShape(30.dp)
             )
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceEvenly
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)
     ) {
         NavIcon(
             selected = selected == 0,
@@ -105,10 +108,10 @@ private fun NavIcon(
 ) {
     Box(
         modifier = Modifier
-            .size(52.dp)
+            .size(56.dp)
             .background(
                 color = if (selected) MaterialTheme.colorScheme.surface else androidx.compose.ui.graphics.Color.Transparent,
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(17.dp)
             )
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
@@ -116,7 +119,7 @@ private fun NavIcon(
         Icon(
             imageVector = if (selected) activeIcon else idleIcon,
             contentDescription = description,
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(25.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
