@@ -5,6 +5,11 @@
 
 package com.dot.gallery.app.presentation.blurry
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.compose.runtime.LaunchedEffect
+import androidx.core.content.ContextCompat
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -95,6 +100,20 @@ fun BlurryPhotosScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
+    // El aviso solo sale si la app puede notificar: se pide al entrar a esta pantalla, porque el
+    // analisis corre en segundo plano y ahi no hay donde pedir el permiso.
+    val notificationPermission = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { }
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
     val distributor = LocalMediaDistributor.current
     val eventHandler = LocalEventHandler.current
     val scope = rememberCoroutineScope()

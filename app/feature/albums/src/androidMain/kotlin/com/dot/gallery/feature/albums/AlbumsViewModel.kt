@@ -112,6 +112,47 @@ class AlbumsViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Trash every selected album in a single system request. The per-album method launches one
+     * confirmation dialog per album, and Android only keeps the last one, so selecting several
+     * albums deleted just one of them.
+     */
+    fun moveAlbumsToTrash(
+        result: ActivityResultLauncher<IntentSenderRequest>,
+        albums: List<Album>,
+    ) {
+        if (albums.isEmpty()) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val (cloudAlbums, localAlbums) = albums.partition { it.relativePath.startsWith("cloud/") }
+            cloudAlbums.forEach { album ->
+                val providerName = album.relativePath.removePrefix("cloud/").split("/").firstOrNull() ?: return@forEach
+                val providerType = try { ProviderType.valueOf(providerName) } catch (_: Exception) { return@forEach }
+                val cloudMedia = cloudMediaDao.getByProvider(providerType).firstOrNull() ?: emptyList()
+                cloudMedia
+                    .filter { it.relativePath.contains(album.label) }
+                    .forEach { entity ->
+                        val provider = providerRegistry.getByConfigId(entity.serverConfigId) as? RemoteMediaProvider
+                            ?: return@forEach
+                        if (provider.deleteAsset(entity.remoteId).isSuccess) {
+                            cloudMediaDao.delete(entity.remoteId, providerType, entity.serverConfigId)
+                        }
+                    }
+            }
+            if (localAlbums.isEmpty()) return@launch
+            val albumIds = localAlbums.flatMap { it.sourceAlbumIds }.toSet()
+            if (albumIds.isEmpty()) return@launch
+            val response = repository.getMediaByAlbumIds(albumIds, skipBatching = true).firstOrNull()
+            val data = response?.data ?: emptyList()
+            if (data.isEmpty()) return@launch
+            val trashEnabled = getTrashEnabled(context).firstOrNull() ?: SdkCompat.supportsTrash
+            if (trashEnabled && SdkCompat.supportsTrash) {
+                repository.trashMedia(result, data, true)
+            } else {
+                repository.deleteMedia(result, data)
+            }
+        }
+    }
+
     fun moveAlbumToTrash(result: ActivityResultLauncher<IntentSenderRequest>, album: Album) {
         viewModelScope.launch(Dispatchers.IO) {
             if (album.relativePath.startsWith("cloud/")) {

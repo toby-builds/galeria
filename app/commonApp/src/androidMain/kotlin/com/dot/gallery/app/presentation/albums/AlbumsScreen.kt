@@ -84,6 +84,7 @@ fun AlbumsScreen(
     onAlbumClick: (Album) -> Unit,
     onAlbumLongClick: (Album) -> Unit,
     onMoveAlbumToTrash: (ActivityResultLauncher<IntentSenderRequest>, Album) -> Unit,
+    onMoveAlbumsToTrash: ((ActivityResultLauncher<IntentSenderRequest>, List<Album>) -> Unit)? = null,
     onIgnoreAlbum: (Album) -> Unit,
     onLockAlbum: (Album) -> Unit,
     onGroupClick: (AlbumGroupWithAlbums) -> Unit = {},
@@ -142,12 +143,12 @@ fun AlbumsScreen(
                     onClick = {
                         val targets = pendingBulkTrashAlbums
                         pendingBulkTrashAlbums = emptyList()
-                        selectedAlbumIds = emptySet()
-                        scope.launch {
-                            targets.forEach { album ->
-                                onMoveAlbumToTrash(trashResult, album)
-                            }
+                        if (onMoveAlbumsToTrash != null) {
+                            onMoveAlbumsToTrash(trashResult, targets)
+                        } else {
+                            targets.forEach { album -> onMoveAlbumToTrash(trashResult, album) }
                         }
+                        selectedAlbumIds = emptySet()
                     }
                 ) {
                     Text("Mover", color = MaterialTheme.colorScheme.error)
