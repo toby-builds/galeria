@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.PauseCircle
+import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -340,6 +341,7 @@ private fun SmartScanPhase.icon(): ImageVector = when (this) {
     SmartScanPhase.FACE_INDEX -> Icons.Outlined.Face
     SmartScanPhase.FACE_CLUSTER -> Icons.Outlined.Groups
     SmartScanPhase.OCR_INDEX -> Icons.Outlined.TextFields
+    SmartScanPhase.BLUR_INDEX -> Icons.Outlined.BlurOn
 }
 
 @Composable

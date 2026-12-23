@@ -1008,4 +1008,5 @@
     <string name="settings_subida_summary">Copia tus fotos a tu destino propio. Apagado por defecto: nada sale del teléfono hasta que lo enciendas</string>
     <string name="option_blur_title">Fotos poco nítidas</string>
     <string name="option_blur_summary">Mide el detalle de cada foto mientras el teléfono carga y lista las que quedan por debajo del umbral. Se mide el detalle fino, no el movimiento.</string>
+    <string name="smart_scan_phase_blur">Fotos poco nítidas</string>
 </resources>

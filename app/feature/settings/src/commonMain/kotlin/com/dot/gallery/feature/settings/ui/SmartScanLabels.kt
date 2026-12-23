@@ -52,6 +52,7 @@ fun SmartScanPhase.label(): String = stringResource(
         SmartScanPhase.FACE_INDEX -> Res.string.smart_scan_phase_people
         SmartScanPhase.FACE_CLUSTER -> Res.string.smart_scan_phase_people_grouping
         SmartScanPhase.OCR_INDEX -> Res.string.smart_scan_phase_text
+        SmartScanPhase.BLUR_INDEX -> Res.string.smart_scan_phase_blur
     }
 )
 
