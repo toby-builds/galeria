@@ -42,6 +42,7 @@ import com.dot.gallery.domain.model.AlbumSectionWithAlbums
 import com.dot.gallery.domain.model.CollectionWithCount
 import com.dot.gallery.feature.albums.ui.AlbumThumbnailActions
 import com.dot.gallery.feature.albums.ui.AlbumsContent
+import com.dot.gallery.feature.albums.ui.EnteAlbumsContent
 import com.dot.gallery.feature.albums.ui.collections.CollectionThumbnailModel
 import com.dot.gallery.app.presentation.picker.PickerActivityContract
 import com.dot.gallery.app.presentation.main.MainScreenTopBar
@@ -95,75 +96,21 @@ fun AlbumsScreen(
 ) {
     val trashResult = rememberActivityResult()
     val startupGate = LocalStartupWorkGate.current
-    AlbumsContent(
+    // Pantalla de Álbumes calcada de Ente. La rejilla vieja (colecciones, recuerdos,
+    // secciones y cabeceras) queda fuera de esta ruta.
+    EnteAlbumsContent(
         paddingValues = paddingValues,
-        filterOptions = filterOptions,
-        isScrolling = isScrolling,
-        gridSizeIndex = rememberAlbumGridSize(),
-        scrollToTopRoute = Screen.LibraryScreen.route,
-        topBar = { onArrange ->
+        onAlbumClick = onAlbumClick,
+        onAlbumLongClick = onAlbumLongClick,
+        topBar = {
             com.dot.gallery.app.presentation.main.GaleriaBarraSuperior(
                 titulo = org.jetbrains.compose.resources.stringResource(
                     com.dot.gallery.generated.resources.Res.string.library,
                 ),
                 isScrolling = isScrolling.value,
-                menuItems = menuItems + (onArrange?.let { arrange ->
-                    listOf(
-                        OptionItem(
-                            icon = Icons.Rounded.DragIndicator,
-                            text = stringResource(UiRes.string.arrange_albums),
-                            onClick = { arrange() },
-                        ),
-                    )
-                } ?: emptyList()),
+                menuItems = menuItems,
             )
         },
-        header = header,
-        minCellWidth = minCellWidth,
-        onAlbumClick = onAlbumClick,
-        onAlbumLongClick = onAlbumLongClick,
-        onMoveAlbumToTrash = { album -> onMoveAlbumToTrash(trashResult, album) },
-        onIgnoreAlbum = onIgnoreAlbum,
-        onLockAlbum = onLockAlbum,
-        onGroupClick = onGroupClick,
-        onRenameGroup = onRenameGroup,
-        onDeleteGroup = onDeleteGroup,
-        onEditGroup = onEditGroup,
-        onAddToGroup = onAddToGroup,
-        onAddToCollection = onAddToCollection,
-        onToggleMergeSubfolders = onToggleMergeSubfolders,
-        onMergeParentSubfolders = onMergeParentSubfolders,
-        onToggleMergedSubfolderDisplayMode = onToggleMergedSubfolderDisplayMode,
-        onCollectionClick = onCollectionClick,
-        onCollectionRename = onCollectionRename,
-        onCollectionDelete = onCollectionDelete,
-        onCollectionTogglePin = onCollectionTogglePin,
-        onCollectionEditAlbums = onCollectionEditAlbums,
-        onCreateCollection = onCreateCollection,
-        onMoveToSection = onMoveToSection,
-        onToggleSectionExpanded = onToggleSectionExpanded,
-        startupGate = startupGate?.let { gate ->
-            AlbumsStartupGate { gate.awaitFirstContent() }
-        },
-        startupReadyEffect = { ready ->
-            StartupContentEffect(
-                route = Screen.LibraryScreen(),
-                ready = ready,
-                onContentDrawn = onContentDrawn,
-            )
-        },
-        supportsTrash = SdkCompat.supportsTrash,
-        thumbnailActions = rememberAlbumThumbnailActions(),
-        providerIcon = { providerType, tint, modifier ->
-            ProviderBrandIcon(
-                providerType = providerType,
-                tint = tint,
-                modifier = modifier
-            )
-        },
-        collectionThumbnailModel = collectionThumbnailModel,
-        sharedTransitionScope = sharedTransitionScope,
-        animatedContentScope = animatedContentScope,
     )
 }
 
