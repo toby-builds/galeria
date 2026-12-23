@@ -280,11 +280,7 @@ private fun EditGroupAlbumItem(
                 modifier = Modifier
                     .padding(top = 2.dp, bottom = 16.dp)
                     .padding(horizontal = 16.dp),
-                text = pluralStringResource(
-                    Res.plurals.item_count,
-                    album.count.toInt(),
-                    album.count
-                ) + " (${formatSize(album.size)})",
+                text = (if (album.count.toInt() == 1) "1 elemento" else "${album.count} elementos") + " (${formatSize(album.size)})",
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1,
                 style = MaterialTheme.typography.labelMedium,
