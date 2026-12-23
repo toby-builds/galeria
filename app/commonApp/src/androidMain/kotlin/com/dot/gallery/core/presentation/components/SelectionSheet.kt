@@ -81,6 +81,11 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.ViewCompat
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.WindowInsets
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.stringResource as resStringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -784,24 +789,31 @@ fun <T : Media> BoxScope.SelectionSheet(
         enter = slideInVertically { it * 2 },
         exit = slideOutVertically { it * 2 }
     ) {
-        val allowBlur by rememberAllowBlur()
         val surfaceColor = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp)
-        val backgroundModifier = remember(allowBlur) {
-            if (!allowBlur) {
-                Modifier.background(
-                    color = surfaceColor,
-                    shape = Shapes.extraLarge
-                )
-            } else {
-                Modifier
+        // Fondo opaco siempre: con el vidrio encendido la pildora se quedaba sin fondo y el
+        // texto de "Eliminar" se leia sobre la foto, sin contraste.
+        val backgroundModifier = Modifier.background(
+            color = surfaceColor,
+            shape = Shapes.extraLarge
+        )
+        val shape = Shapes.extraLarge
+        // La barra de navegacion del telefono, medida en la ventana de verdad: dentro del
+        // Scaffold los insets ya vienen consumidos y navigationBarsPadding() daba cero, asi
+        // que la barra quedaba debajo de los botones del sistema.
+        val view = LocalView.current
+        val density = LocalDensity.current
+        val navBars = WindowInsets.navigationBars
+        val navBarBottom = remember(view, navBars) {
+            with(density) {
+                (ViewCompat.getRootWindowInsets(view)
+                    ?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0).toDp()
             }
         }
-        val shape = Shapes.extraLarge
         Column(
             modifier = Modifier
                 .reportSelectionBarHeight()
                 .padding(horizontal = 32.dp)
-                .navigationBarsPadding()
+                .padding(bottom = navBarBottom)
                 .then(sizeModifier)
                 .wrapContentHeight()
                 .clip(shape)
