@@ -479,7 +479,8 @@ fun AlbumsContent(
                                 top = innerPaddingValues.calculateTopPadding(),
                                 bottom = bottomBarInset + 16.dp + 64.dp
                             ),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            // Medidas de Ente: 8 de separacion lateral y 24 entre filas.
+                            verticalArrangement = Arrangement.spacedBy(24.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (header != null) {

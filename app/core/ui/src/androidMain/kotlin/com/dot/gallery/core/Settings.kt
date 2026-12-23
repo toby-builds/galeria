@@ -153,7 +153,8 @@ object Settings {
                     GridCells.Fixed(
                         when (windowSizeClass?.widthSizeClass) {
                             WindowWidthSizeClass.Expanded -> 5
-                            else -> 2
+                            // Regla de Ente: minimo 3 columnas en el telefono.
+                            else -> 3
                         }
                     )
                 )

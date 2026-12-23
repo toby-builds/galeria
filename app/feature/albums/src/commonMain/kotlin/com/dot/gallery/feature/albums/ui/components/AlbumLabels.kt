@@ -77,7 +77,7 @@ fun albumCoverLabelMetrics(coverWidth: Dp): AlbumCoverLabelMetrics {
 internal fun albumCornerRadius(interactionSource: InteractionSource): Dp {
     val pressed by interactionSource.collectIsPressedAsState()
     val radius by animateDpAsState(
-        targetValue = if (pressed) 22.dp else 14.dp,
+        targetValue = if (pressed) 28.dp else 20.dp,
         label = "cornerRadius",
     )
     return radius
