@@ -33,7 +33,9 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.dot.gallery.feature.albums.generated.resources.Res
 import com.dot.gallery.feature.albums.ui.util.formatSizeShort
+import org.jetbrains.compose.resources.pluralStringResource
 
 const val AlbumCoverLabelTag = "Album.CoverLabel"
 const val AlbumLabelNameTag = "Album.LabelName"
@@ -177,19 +179,33 @@ fun AlbumBelowLabel(
     Column(
         modifier = Modifier
             .padding(horizontal = metrics.horizontalPadding)
-            .padding(top = 12.dp, bottom = 16.dp),
+            .padding(top = 10.dp, bottom = 14.dp),
     ) {
+        // Nombre en su linea y el numero de elementos debajo, como en la referencia aprobada.
         AlbumNameRow(
             name = name,
-            count = count,
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = metrics.nameSize),
+            count = null,
+            style = MaterialTheme.typography.titleSmall.copy(
+                fontSize = 14.5.sp,
+                fontWeight = FontWeight.SemiBold,
+            ),
             color = MaterialTheme.colorScheme.onSurface,
         )
-        if (sizeBytes > 0) {
+        if (count != null) {
+            Text(
+                text = pluralStringResource(Res.plurals.item_count, count.toInt(), count),
+                modifier = Modifier.padding(top = 2.dp).testTag(AlbumLabelCountTag),
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        } else if (sizeBytes > 0) {
             Text(
                 text = formatSizeShort(sizeBytes),
                 modifier = Modifier.padding(top = 2.dp).testTag(AlbumLabelSizeTag),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
