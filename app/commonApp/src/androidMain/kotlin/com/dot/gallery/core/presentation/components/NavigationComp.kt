@@ -766,7 +766,6 @@ fun NavigationComp(
                     },
                     onAlbumLongClick = albumsViewModel.onAlbumLongClick,
                     onMoveAlbumToTrash = albumsViewModel::moveAlbumToTrash,
-                    onMoveAlbumsToTrash = albumsViewModel::moveAlbumsToTrash,
                     onIgnoreAlbum = albumsViewModel::addAlbumToIgnored,
                     onRemoveFromGroup = { album ->
                         albumsViewModel.removeAlbumFromGroup(groupId, album.id)
