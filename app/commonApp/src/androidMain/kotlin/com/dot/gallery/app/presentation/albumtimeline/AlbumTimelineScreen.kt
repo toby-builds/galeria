@@ -215,7 +215,7 @@ fun AlbumTimelineScreen(
     val hayAlbumes = albumsState.albums.isNotEmpty() || albumsState.albumsWithBlacklisted.isNotEmpty()
     LaunchedEffect(hayAlbumes, currentAlbum, albumId) {
         if (hayAlbumes && currentAlbum == null && !isSubGallery) {
-            eventHandler.navigate(Screen.AlbumsScreen.route)
+            eventHandler.navigate(Screen.LibraryScreen.route)
         }
     }
     val mergedAlbumIds = currentAlbum?.sourceAlbumIds ?: emptyList()
