@@ -108,7 +108,46 @@ fun AlbumsScreen(
                     com.dot.gallery.generated.resources.Res.string.library,
                 ),
                 isScrolling = isScrolling.value,
-                menuItems = menuItems,
+                // Ente no lleva estas cuatro en la pantalla de Álbumes; aquí viven en su
+                // menú para no perderlas.
+                menuItems = menuItems + listOf(
+                    com.dot.gallery.core.presentation.components.OptionItem(
+                        icon = androidx.compose.material.icons.Icons.Rounded.Delete,
+                        text = "Papelera",
+                        onClick = {
+                            com.dot.gallery.core.LocalEventHandler.current.navigate(
+                                com.dot.gallery.core.presentation.util.Screen.TrashedScreen(),
+                            )
+                        },
+                    ),
+                    com.dot.gallery.core.presentation.components.OptionItem(
+                        icon = androidx.compose.material.icons.Icons.Rounded.Lock,
+                        text = "Caja fuerte",
+                        onClick = {
+                            com.dot.gallery.core.LocalEventHandler.current.navigate(
+                                com.dot.gallery.core.presentation.util.Screen.VaultScreen(),
+                            )
+                        },
+                    ),
+                    com.dot.gallery.core.presentation.components.OptionItem(
+                        icon = androidx.compose.material.icons.Icons.Rounded.VisibilityOff,
+                        text = "Ocultos",
+                        onClick = {
+                            com.dot.gallery.core.LocalEventHandler.current.navigate(
+                                com.dot.gallery.core.presentation.util.Screen.IgnoredScreen(),
+                            )
+                        },
+                    ),
+                    com.dot.gallery.core.presentation.components.OptionItem(
+                        icon = androidx.compose.material.icons.Icons.Rounded.ContentCopy,
+                        text = "Duplicados",
+                        onClick = {
+                            com.dot.gallery.core.LocalEventHandler.current.navigate(
+                                com.dot.gallery.core.presentation.util.Screen.DuplicatesScreen(),
+                            )
+                        },
+                    ),
+                ),
             )
         },
     )
