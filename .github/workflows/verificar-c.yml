@@ -57,8 +57,10 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -partition-size 6144
           script: |
             set -x
-            X86=$(find apks -name '*x86_64*.apk' | head -1)
+            echo "APK encontrados:"; find apks -name '*.apk' | sed 's/^/  /'
+            X86=$(find apks -name '*.apk' | grep -iv arm64 | head -1)
             echo "APK x86_64: $X86"
+            test -n "$X86" || { echo "NO HAY APK x86_64"; exit 1; }
             adb install -r "$X86" 2>&1 | tail -3
             adb shell pm list packages | grep com.dot.gallery
             adb shell dumpsys package com.dot.gallery.c | grep -E "versionName|versionCode" | head -3
