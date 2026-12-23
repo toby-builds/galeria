@@ -176,6 +176,19 @@ timeout "$TOPE_MAESTRO" maestro test "$FLUJO"; RC=$?
 [ $RC -ne 0 ] && echo "maestro devolvio $RC (se siguen recogiendo las capturas)"
 
 # 5. Modo oscuro: solo si se pide a mano.
+#    a) EN VIVO, con cualquier recorrido: el telefono pasa a oscuro con la app ABIERTA,
+#       sin cerrarla ni relanzarla, y se captura la misma pantalla. Es la prueba de que
+#       la app sigue al telefono: antes se quedaba en claro hasta cerrarla y abrirla.
+if [ "$OSCURO" = "true" ]; then
+  adbq shell cmd uimode night yes || true
+  esperar_condicion "modo oscuro" modo_oscuro_listo || morir timeout 75
+  sleep 3
+  adbq exec-out screencap -p > capturas/p06-oscuro-en-vivo.png || true
+  adbq shell cmd uimode night no || true
+  sleep 3
+  adbq exec-out screencap -p > capturas/p07-claro-otra-vez.png || true
+fi
+#    b) Recorrido completo en oscuro (arranque nuevo), solo para el recorrido del dueno.
 if [ "$OSCURO" = "true" ] && [ "$FLUJO" = "ci/capturas.yaml" ]; then
   adbq shell cmd uimode night yes || true
   esperar_condicion "modo oscuro" modo_oscuro_listo || morir timeout 75
