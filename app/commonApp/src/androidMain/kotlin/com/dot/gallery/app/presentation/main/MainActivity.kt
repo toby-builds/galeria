@@ -227,9 +227,9 @@ class MainActivity : AppCompatActivity() {
                         // (AppThemeLocals lo refresca en vivo): las barras del sistema
                         // siguen al tema, como el syncBars() de Notas.
                         val systemDarkTheme = LocalSystemDark.current ?: isSystemInDarkTheme()
-                        val darkTheme by remember(forcedTheme, localDarkTheme, systemDarkTheme) {
-                            mutableStateOf(if (forcedTheme) localDarkTheme else systemDarkTheme)
-                        }
+                        // Calculado, no guardado: un estado con remember se quedaba con el
+                        // valor viejo cuando el telefono cambiaba de modo.
+                        val darkTheme = if (forcedTheme) localDarkTheme else systemDarkTheme
                         LaunchedEffect(eventHandler, navController, mediaViewerOverlayController) {
                             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                                 val navigateAction: (String) -> Unit = { route ->
