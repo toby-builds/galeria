@@ -123,20 +123,14 @@ class SmartFeaturesViewModel @Inject constructor(
 
     /** Medir la nitidez de las fotos con el telefono cargando. */
     val blurIndexEnabled: StateFlow<Boolean> =
-        com.dot.gallery.domain.settings.DataStoreSettingsStore(
-            context.activeDataStore
-        ).observe(com.dot.gallery.domain.settings.SettingsKeys.blurIndexEnabled).stateIn(
+        Settings.SmartFeatures.blurIndexEnabled(context).stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = true
         )
 
     fun setBlurIndexEnabled(enabled: Boolean) {
-        viewModelScope.launch {
-            com.dot.gallery.domain.settings.DataStoreSettingsStore(
-                context.activeDataStore
-            ).put(com.dot.gallery.domain.settings.SettingsKeys.blurIndexEnabled, enabled)
-        }
+        viewModelScope.launch { Settings.SmartFeatures.setBlurIndexEnabled(context, enabled) }
     }
 
     fun installedSize(group: ModelGroup): Long = modelManager.getInstalledSize(group)

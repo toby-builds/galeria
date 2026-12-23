@@ -27,6 +27,7 @@ import com.dot.gallery.feature.settings.generated.resources.smart_scan_status_fa
 import com.dot.gallery.feature.settings.generated.resources.smart_scan_status_interrupted
 import com.dot.gallery.feature.settings.generated.resources.smart_scan_status_partial
 import com.dot.gallery.feature.settings.generated.resources.smart_scan_status_queued
+import com.dot.gallery.feature.settings.generated.resources.smart_scan_phase_blur
 import com.dot.gallery.feature.settings.generated.resources.smart_scan_status_running
 
 @Composable

@@ -118,6 +118,8 @@ import com.dot.gallery.feature.settings.generated.resources.feature_status_unava
 import com.dot.gallery.feature.settings.generated.resources.option_charging_summary
 import com.dot.gallery.feature.settings.generated.resources.option_charging_title
 import com.dot.gallery.feature.settings.generated.resources.option_hidden_summary
+import com.dot.gallery.feature.settings.generated.resources.option_blur_title
+import com.dot.gallery.feature.settings.generated.resources.option_blur_summary
 import com.dot.gallery.feature.settings.generated.resources.option_hidden_title
 import com.dot.gallery.feature.settings.generated.resources.option_models_wifi_summary
 import com.dot.gallery.feature.settings.generated.resources.option_models_wifi_title

@@ -453,6 +453,16 @@ object Settings {
             context.activeDataStore.edit { it[SCAN_ONLY_WHILE_CHARGING] = enabled }
         }
 
+        private val BLUR_INDEX_ENABLED = booleanPreferencesKey("blur_index_enabled")
+
+        /** Medir la nitidez de cada foto con el telefono cargando. */
+        fun blurIndexEnabled(context: Context): Flow<Boolean> =
+            context.activeDataStore.data.map { it[BLUR_INDEX_ENABLED] ?: true }
+
+        suspend fun setBlurIndexEnabled(context: Context, enabled: Boolean) {
+            context.activeDataStore.edit { it[BLUR_INDEX_ENABLED] = enabled }
+        }
+
         private val MODELS_WIFI_ONLY = booleanPreferencesKey("smart_features_models_wifi_only")
 
         /**
