@@ -50,6 +50,12 @@ import com.dot.gallery.core.ui.util.rememberActivityResult
 import com.dot.gallery.core.logging.printError
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * App-side shell for the album grid.
@@ -98,48 +104,77 @@ fun AlbumsScreen(
     // CompositionLocal is captured here, not inside menu callbacks.
     val navHandler = com.dot.gallery.core.LocalEventHandler.current
 
-    EnteAlbumsContent(
-        paddingValues = paddingValues,
-        onAlbumClick = onAlbumClick,
-        onAlbumLongClick = onAlbumLongClick,
-        topBar = {
-            GaleriaBarraSuperior(
-                titulo = stringResource(Res.string.library),
-                isScrolling = isScrolling.value,
-                menuItems = menuItems + listOf(
-                    OptionItem(
-                        icon = Icons.Rounded.Delete,
-                        text = "Papelera",
-                        onClick = {
-                            navHandler.navigate(Screen.TrashedScreen())
-                        },
-                    ),
-                    OptionItem(
-                        icon = Icons.Rounded.Lock,
-                        text = "Caja fuerte",
-                        onClick = {
-                            navHandler.navigate(Screen.VaultScreen())
-                        },
-                    ),
-                    OptionItem(
-                        icon = Icons.Rounded.VisibilityOff,
-                        text = "Ocultos",
-                        onClick = {
-                            navHandler.navigate(Screen.IgnoredScreen())
-                        },
-                    ),
-                    OptionItem(
-                        icon = Icons.Rounded.ContentCopy,
-                        text = "Duplicados",
-                        onClick = {
-                            navHandler.navigate(Screen.DuplicatesScreen())
-                        },
-                    ),
-                ),
-            )
-        },
-    )
+    var menuAbierto by remember { mutableStateOf(false) }
+    androidx.compose.foundation.layout.Box(modifier = androidx.compose.ui.Modifier.fillMaxSize()) {
+        EnteAlbumsContent(
+            paddingValues = paddingValues,
+            onAlbumClick = onAlbumClick,
+            onAlbumLongClick = onAlbumLongClick,
+            topBar = {
+                // Titulo grande de Ente, sin recortar, con el menu de las cuatro
+                // pantallas que antes vivian en la barra de arriba.
+                androidx.compose.foundation.layout.Row(
+                    modifier = androidx.compose.ui.Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 4.dp, top = 12.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    androidx.compose.material3.Text(
+                        text = stringResource(Res.string.library),
+                        modifier = androidx.compose.ui.Modifier.weight(1f),
+                        fontSize = 28.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        maxLines = 1,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+                    )
+                    androidx.compose.foundation.layout.Box {
+                        androidx.compose.material3.IconButton(onClick = { menuAbierto = true }) {
+                            androidx.compose.material3.Icon(
+                                imageVector = Icons.Rounded.MoreVert,
+                                contentDescription = "Mas",
+                            )
+                        }
+                        androidx.compose.material3.DropdownMenu(
+                            expanded = menuAbierto,
+                            onDismissRequest = { menuAbierto = false },
+                        ) {
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { androidx.compose.material3.Text("Papelera") },
+                                leadingIcon = { androidx.compose.material3.Icon(Icons.Rounded.Delete, null) },
+                                onClick = { menuAbierto = false; navHandler.navigate(Screen.TrashedScreen()) },
+                            )
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { androidx.compose.material3.Text("Caja fuerte") },
+                                leadingIcon = { androidx.compose.material3.Icon(Icons.Rounded.Lock, null) },
+                                onClick = { menuAbierto = false; navHandler.navigate(Screen.VaultScreen()) },
+                            )
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { androidx.compose.material3.Text("Ocultos") },
+                                leadingIcon = { androidx.compose.material3.Icon(Icons.Rounded.VisibilityOff, null) },
+                                onClick = { menuAbierto = false; navHandler.navigate(Screen.IgnoredScreen()) },
+                            )
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { androidx.compose.material3.Text("Duplicados") },
+                                leadingIcon = { androidx.compose.material3.Icon(Icons.Rounded.ContentCopy, null) },
+                                onClick = { menuAbierto = false; navHandler.navigate(Screen.DuplicatesScreen()) },
+                            )
+                        }
+                    }
+                }
+            },
+        )
+        // La misma barra flotante que la vista de fotos, con Albumes activo.
+        com.dot.gallery.core.presentation.components.FloatingNavBar(
+            selected = 1,
+            onHome = { navHandler.navigate(Screen.TimelineScreen()) },
+            onAlbums = { },
+            onFavorites = { navHandler.navigate(Screen.FavoriteScreen()) },
+            onSearch = { navHandler.navigate(Screen.SearchScreen()) },
+            modifier = androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.BottomCenter),
+        )
+    }
 }
+
 
 /**
  * MediaStore files URI model for collection cover thumbnails.
