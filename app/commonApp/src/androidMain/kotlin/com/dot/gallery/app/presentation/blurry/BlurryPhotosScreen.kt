@@ -152,7 +152,7 @@ fun BlurryPhotosScreen(
                     )
                 }
                 Text(
-                    text = "Fotos borrosas",
+                    text = "Fotos poco nítidas",
                     modifier = Modifier.weight(1f),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -228,7 +228,7 @@ fun BlurryPhotosScreen(
             movidas.isEmpty() -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        text = "No hay fotos movidas.\nSe midieron ${fotos.size} fotos.",
+                        text = "No hay fotos poco nítidas.\nSe midieron ${fotos.size} fotos.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 15.sp,
                         textAlign = TextAlign.Center,
@@ -258,13 +258,14 @@ fun BlurryPhotosScreen(
                                 .padding(start = 6.dp, top = 4.dp, bottom = 8.dp)
                         ) {
                             Text(
-                                text = if (movidas.size == 1) "1 foto movida" else "${movidas.size} fotos movidas",
+                                text = if (movidas.size == 1) "1 foto poco nítida" else "${movidas.size} fotos poco nítidas",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
                             )
                             Text(
-                                text = "De ${fotos.size} medidas · el número es la nitidez (bajo 80 = movida)",
+                                text = "De ${fotos.size} medidas · el número es la nitidez (bajo 50 = poco nítida). " +
+                                    "Se mide el detalle fino, no el movimiento.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 11.sp,
                             )

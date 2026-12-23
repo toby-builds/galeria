@@ -41,9 +41,13 @@ import javax.inject.Inject
  */
 object BlurSharpness {
     const val ANALYSIS_PX = 1024
-    const val THRESHOLD = 0.08
+    const val THRESHOLD = 0.05
     /** Cambia cuando cambia la formula: obliga a volver a medir. */
-    const val REVISION = "blur-v1"
+    const val REVISION = "blur-v2"
+    /** Por debajo de un megapixel la foto llega ya comprimida y siempre da bajo. */
+    const val MIN_PIXELS = 1_000_000L
+    /** Brillo medio por debajo del cual la foto es de noche o a oscuras: no se mide. */
+    const val MIN_MEAN_GRAY = 20.0
 
     suspend fun measure(context: Context, uri: Uri): Double? = withContext(Dispatchers.IO) {
         runCatching {
@@ -52,6 +56,9 @@ object BlurSharpness {
                 BitmapFactory.decodeStream(it, null, bounds)
             }
             if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
+            // Las fotos chicas (las que llegan comprimidas de WhatsApp y compania) dan
+            // bajo siempre: no se miden.
+            if (bounds.outWidth.toLong() * bounds.outHeight < MIN_PIXELS) return@runCatching null
             var sample = 1
             while (bounds.outWidth / sample > ANALYSIS_PX || bounds.outHeight / sample > ANALYSIS_PX) sample *= 2
             val opts = BitmapFactory.Options().apply {
@@ -94,6 +101,8 @@ object BlurSharpness {
             var grayMean = 0.0
             for (v in gray) grayMean += v
             grayMean /= gray.size
+            // Una foto muy oscura tiene poco detalle por definicion: no esta movida.
+            if (grayMean < MIN_MEAN_GRAY) return@runCatching null
             var grayVar = 0.0
             for (v in gray) {
                 val d = v - grayMean
