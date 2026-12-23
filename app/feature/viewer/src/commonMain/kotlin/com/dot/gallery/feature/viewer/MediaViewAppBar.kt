@@ -157,8 +157,16 @@ fun MediaViewAppBar(
             Box(
                 modifier = Modifier
                     .background(
+                        // Degradado de Ente (viewer_app_bar.dart): opaco arriba y
+                        // desaparece del todo al final.
                         Brush.verticalGradient(
-                            colors = listOf(gradientColor, Color.Transparent)
+                            colorStops = arrayOf(
+                                0.0f to gradientColor.copy(alpha = 0.72f),
+                                0.2f to gradientColor.copy(alpha = 0.60f),
+                                0.9f to gradientColor.copy(alpha = 0.05f),
+                                0.95f to gradientColor.copy(alpha = 0.025f),
+                                1.0f to Color.Transparent,
+                            )
                         )
                     )
                     .padding(top = paddingValues.calculateTopPadding())
@@ -177,16 +185,15 @@ fun MediaViewAppBar(
                     animationSpec = colorSpec,
                     label = "AppBarSurfaceContainer"
                 )
-                val backgroundModifier = if (!visualPolicy.allowBlur) {
-                    Modifier.background(
-                        color = surfaceContainer,
-                        shape = CircleShape
-                    )
-                } else Modifier
+                // Ente no pone pastillas detrás de los botones: van sueltos sobre el
+                // degradado, con el icono en blanco.
+                val backgroundModifier = Modifier
+                // Como Ente: los iconos del visor van en blanco sobre el degradado,
+                // salvo cuando el contraste automatico pide negro.
                 val contentColor by animateColorAsState(
                     targetValue = when {
-                        autoContrast -> if (isImageDark) Color.White else Color.Black
-                        followTheme -> MaterialTheme.colorScheme.onSurface
+                        autoContrast && isImageDark -> Color.White
+                        autoContrast -> Color.Black
                         else -> Color.White
                     },
                     animationSpec = colorSpec,
