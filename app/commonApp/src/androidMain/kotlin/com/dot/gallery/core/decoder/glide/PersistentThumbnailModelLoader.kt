@@ -79,7 +79,7 @@ class PersistentThumbnailModelLoader(
         // classifies instead and declines non-heavy files so Glide falls through to the next
         // loader; disk-cache hits never classify at all.
         return LoadData(
-            ObjectKey("persistent-thumb-v1:$model"),
+            ObjectKey("persistent-thumb-v2:$model:${width}x$height"),
             PersistentThumbnailFetcher(context, model)
         )
     }

@@ -292,6 +292,18 @@ android {
             buildConfigField("Boolean", "ENABLE_INDEXING", "true")
             buildConfigField("Boolean", "ALLOW_INSECURE_TLS", "true")
         }
+
+        // Variante para presentar la propuesta de rediseno: mismo codigo, identidad propia
+        // (com.dot.gallery.propuesta) para que se instale al lado de la Galeria del dueno
+        // sin reemplazarla. Se firma con la misma llave que la release.
+        create("propuesta") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            applicationIdSuffix = ".propuesta"
+            versionNameSuffix = "-propuesta"
+            manifestPlaceholders["appProvider"] = "com.dot.gallery.propuesta.media_provider"
+            buildConfigField("String", "CONTENT_AUTHORITY", "\"com.dot.gallery.propuesta.media_provider\"")
+        }
         create("staging") {
             initWith(getByName("release"))
             matchingFallbacks += "release"

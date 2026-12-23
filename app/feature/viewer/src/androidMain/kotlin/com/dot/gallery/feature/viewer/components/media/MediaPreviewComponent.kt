@@ -132,7 +132,7 @@ fun <T : Media> MediaPreviewComponent(
         Box(modifier = Modifier.fillMaxSize()) {
             // Non-translating blurred background: a sibling of the offset content box, so it
             // stays pinned to the screen while the media rides the dismiss drag offset.
-            if ((!media!!.isVideo || storyActive) && !showPanorama && renderBackground) {
+            if ((!media!!.isVideo || storyActive) && !showPanorama && renderBackground && backdropGestureAlpha > 0.05f) {
                 BlurredMediaBackground(
                     media = media,
                     uiEnabled = uiEnabled,

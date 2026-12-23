@@ -1,0 +1,110 @@
+name: Galeria - propuesta arm64
+
+# Compila la variante "propuesta": mismo codigo, paquete propio
+# (com.dot.gallery.propuesta) para instalarse al lado de la Galeria del dueno.
+# Solo manual: no compila en cada push.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: propuesta-galeria-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  propuesta_arm64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      TAREA: assembleArm64-v8aNoMLPropuesta
+      NOMBRE_APK: galeria-propuesta-arm64
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+          gradle-home-cache-cleanup: true
+
+      - name: Instalar CMake fijado
+        run: |
+          curl -fsSL "https://dl.google.com/android/repository/cmake-3.31.6-linux.zip" -o /tmp/cmake.zip
+          unzip -q /tmp/cmake.zip -d "$ANDROID_HOME/cmake/3.31.6"
+          rm /tmp/cmake.zip
+          "$ANDROID_HOME/cmake/3.31.6/bin/cmake" --version | head -n 1
+
+      - name: Cache del SDK y de CMake
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.android
+            /usr/local/lib/android/sdk/cmake/3.31.6
+            /usr/local/lib/android/sdk/ndk
+          key: sdk-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', '**/build.gradle.kts') }}
+          restore-keys: |
+            sdk-${{ runner.os }}-
+
+      - name: Liberar disco
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/powershell || true
+
+      - name: Ajustar Gradle
+        run: |
+          chmod +x ./gradlew
+          echo "org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8" >> gradle.properties
+          echo "org.gradle.caching=true" >> gradle.properties
+          echo "org.gradle.parallel=true" >> gradle.properties
+
+      - name: Llave de firma
+        run: |
+          mkdir -p app/androidApp
+          echo "${{ secrets.SIGNING_KEY }}" | base64 -d > app/androidApp/release_key.jks
+          ls -l app/androidApp/release_key.jks
+
+      - name: Compilar
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew --no-daemon --stacktrace :app:androidApp:${TAREA}
+
+      - name: Validar el APK
+        run: |
+          set -e
+          apk=$(find app/androidApp/build/outputs -name '*.apk' | head -1)
+          test -n "$apk" || { echo "NO HAY APK COMPILADO"; exit 1; }
+          ls -l "$apk"
+          file "$apk"
+          unzip -p "$apk" AndroidManifest.xml | strings -e l | grep -m3 -E 'com\.dot\.gallery' || true
+          sha256sum "$apk"
+
+      - name: Publicar el APK como Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          apk=$(find app/androidApp/build/outputs -name '*.apk' | head -1)
+          test -n "$apk" || { echo "NO HAY APK PARA PUBLICAR"; exit 1; }
+          tag="propuesta-${{ github.run_number }}"
+          nombre="${{ env.NOMBRE_APK }}.apk"
+          gh release view "$tag" >/dev/null 2>&1 || \
+            gh release create "$tag" --title "Galeria propuesta $tag" \
+              --notes "APK de la propuesta de rediseno (paquete com.dot.gallery.propuesta)."
+          cp "$apk" "/tmp/$nombre"
+          gh release upload "$tag" "/tmp/$nombre" --clobber
+          echo "ENLACE_DIRECTO=https://github.com/toby-builds/galeria/releases/download/$tag/$nombre"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ env.NOMBRE_APK }}
+          path: |
+            app/androidApp/build/outputs/**/*.apk
+          if-no-files-found: error
+          retention-days: 14

@@ -70,7 +70,7 @@ class MediaStoreThumbnailModelLoader(
         val allowUpscale = options.get(ThumbnailOptions.ALLOW_UPSCALE) == true
         // Key by uri + exact size so distinct tiers cache independently and stay stable. v3: the
         // fetcher now rejects thumbnails that would be stretched, so v2 entries may be soft.
-        val key = ObjectKey("mediastore-thumb-v3:$model:${width}x$height")
+        val key = ObjectKey("mediastore-thumb-v4:$model:${width}x$height:$allowUpscale")
         return ModelLoader.LoadData(
             key,
             MediaStoreThumbnailFetcher(
@@ -79,7 +79,7 @@ class MediaStoreThumbnailModelLoader(
                 width = width,
                 height = height,
                 allowUpscale = allowUpscale,
-                shouldBypass = { shouldBypassPlatformThumbnail(model) },
+                shouldBypass = { !allowUpscale && shouldBypassPlatformThumbnail(model) },
             )
         )
     }
@@ -213,7 +213,7 @@ class MediaStoreThumbnailModelLoader(
         private const val MIN_MAX_DIMENSION = 512
 
         /** Largest stretch accepted before a thumbnail counts as too small (10%). */
-        private const val UPSCALE_TOLERANCE = 1.1f
+        private const val UPSCALE_TOLERANCE = 1.35f
 
         /**
          * Edge of the box MediaProvider caches thumbnails in: half the display's short edge
