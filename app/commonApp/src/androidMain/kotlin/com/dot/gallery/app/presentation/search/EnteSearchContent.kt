@@ -52,54 +52,29 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dot.gallery.core.LocalMediaDistributor
 import com.dot.gallery.core.presentation.components.LocalMediaImageRenderer
-import com.dot.gallery.data.entity.PersonEntity
 import com.dot.gallery.domain.model.UriMedia
+import com.dot.gallery.feature.classifier.ui.search.SearchResultsState
 import com.dot.gallery.injection.ComponentOwner
 
 @Composable
 fun EnteSearchContent(
     paddingValues: PaddingValues,
+    state: SearchResultsState,
+    query: String,
+    onQueryChange: (String) -> Unit,
     onOpenMedia: (UriMedia) -> Unit,
 ) {
-    val context = LocalContext.current
-    val component = remember(context) {
-        (context.applicationContext as? ComponentOwner)?.component
-    }
-    val distributor = LocalMediaDistributor.current
-
-    var media by remember { mutableStateOf<List<UriMedia>>(emptyList()) }
-    var query by remember { mutableStateOf("") }
-
     val trimmed = query.trim()
 
-    val people by remember(component) {
-        component?.database?.getPersonDao()?.getAll()
-            ?: kotlinx.coroutines.flow.flowOf(emptyList<PersonEntity>())
-    }.collectAsState(initial = emptyList())
-
-    val matchingPeopleMedia = remember(trimmed, people, media) {
-        if (trimmed.isEmpty()) emptyList()
-        else {
-            val byId = media.associateBy { it.id }
-            people
-                .asSequence()
-                .filter { person ->
-                    !person.hidden &&
-                        person.name.isNotBlank() &&
-                        person.name.contains(trimmed, ignoreCase = true)
-                }
-                .mapNotNull { person -> person.thumbnailMediaId?.let { byId[it] } }
-                .distinctBy { it.id }
-                .toList()
-        }
+    val peopleMedia = remember(state.peopleMatches) {
+        state.peopleMatches.flatMap { it.media }.distinctBy { it.id }
     }
-
-    val matchingTextMedia = remember(trimmed, media) {
-        if (trimmed.isEmpty()) media.filter { it.mimeType.startsWith("image/") }
-        else media.filter { item ->
-            item.label.contains(trimmed, ignoreCase = true) ||
-                item.relativePath.contains(trimmed, ignoreCase = true)
-        }
+    val textMedia = remember(state.textMatches) {
+        state.textMatches.map { it.media }.distinctBy { it.id }
+    }
+    val gridMedia = remember(state.results.media, peopleMedia, textMedia) {
+        val already = (peopleMedia + textMedia).mapTo(HashSet()) { it.id }
+        state.results.media.filterNot { it.id in already }
     }
 
     Column(
@@ -111,39 +86,35 @@ fun EnteSearchContent(
     ) {
         EnteSearchField(
             query = query,
-            onQueryChange = { query = it },
+            onQueryChange = onQueryChange,
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
         if (trimmed.isNotEmpty()) {
-            EnteSearchSection(
-                title = "Personas",
-                items = matchingPeopleMedia,
-                onOpenMedia = onOpenMedia,
-            )
+            if (peopleMedia.isNotEmpty()) {
+                EnteSearchSection(
+                    title = "Personas",
+                    items = peopleMedia,
+                    onOpenMedia = onOpenMedia,
+                )
+            }
 
-            EnteSearchSection(
-                title = "Textos",
-                items = matchingTextMedia,
-                onOpenMedia = onOpenMedia,
-            )
-        } else {
-            EnteSearchSection(
-                title = "Fotos",
-                items = media.filter { it.mimeType.startsWith("image/") },
-                onOpenMedia = onOpenMedia,
-            )
-            EnteSearchSection(
-                title = "Vídeos",
-                items = media.filter { it.mimeType.startsWith("video/") },
-                onOpenMedia = onOpenMedia,
-            )
-            EnteSearchSection(
-                title = "Favoritos",
-                items = media.filter { it.favorite == 1 },
-                onOpenMedia = onOpenMedia,
-            )
+            if (textMedia.isNotEmpty()) {
+                EnteSearchSection(
+                    title = "Textos",
+                    items = textMedia,
+                    onOpenMedia = onOpenMedia,
+                )
+            }
+
+            if (gridMedia.isNotEmpty()) {
+                EnteSearchSection(
+                    title = "Resultados",
+                    items = gridMedia,
+                    onOpenMedia = onOpenMedia,
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(124.dp))

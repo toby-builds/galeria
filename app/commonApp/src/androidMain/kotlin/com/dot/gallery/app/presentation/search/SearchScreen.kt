@@ -85,8 +85,13 @@ fun SearchScreen(
     // Pantalla de Búsqueda calcada de Ente. Las sugerencias, tipos de contenido,
     // modelos de cámara y agrupaciones de la pantalla vieja quedan fuera de esta ruta.
     val navHandler = com.dot.gallery.core.LocalEventHandler.current
+    val enteState by viewModel.searchResultsState.collectAsStateWithLifecycle()
+    val enteQuery by viewModel.query.collectAsStateWithLifecycle()
     EnteSearchContent(
         paddingValues = androidx.compose.foundation.layout.PaddingValues(0.dp),
+        state = enteState,
+        query = enteQuery,
+        onQueryChange = { viewModel.setQuery(it) },
         onOpenMedia = { media ->
             navHandler.navigate(
                 com.dot.gallery.core.presentation.util.Screen.MediaViewScreen.idAndAlbum(media.id, -1L),
@@ -94,10 +99,11 @@ fun SearchScreen(
         },
     )
     return
+    @Suppress("UNREACHABLE_CODE")
+    val query = enteQuery
+    val searchResults = enteState
     com.dot.gallery.diagnostico.Diagnostico.pantalla = "Buscar"
     val eventHandler = LocalEventHandler.current
-    val searchResults by viewModel.searchResultsState.collectAsStateWithLifecycle()
-    val query by viewModel.query.collectAsStateWithLifecycle()
     val tipResults by viewModel.tipResults.collectAsStateWithLifecycle()
     val selectedImageMedia by viewModel.selectedImageMedia.collectAsStateWithLifecycle()
     val isModelAvailable by viewModel.isModelAvailable.collectAsStateWithLifecycle()
