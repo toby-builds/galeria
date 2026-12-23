@@ -84,10 +84,11 @@ fun SearchScreen(
 ) {
     // Pantalla de Búsqueda calcada de Ente. Las sugerencias, tipos de contenido,
     // modelos de cámara y agrupaciones de la pantalla vieja quedan fuera de esta ruta.
+    val navHandler = com.dot.gallery.core.LocalEventHandler.current
     EnteSearchContent(
         paddingValues = androidx.compose.foundation.layout.PaddingValues(0.dp),
         onOpenMedia = { media ->
-            com.dot.gallery.core.LocalEventHandler.current.navigate(
+            navHandler.navigate(
                 com.dot.gallery.core.presentation.util.Screen.MediaViewScreen.idAndAlbum(media.id, -1L),
             )
         },

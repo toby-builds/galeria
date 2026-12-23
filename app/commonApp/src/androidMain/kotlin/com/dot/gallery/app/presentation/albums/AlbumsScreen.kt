@@ -6,6 +6,11 @@
 package com.dot.gallery.app.presentation.albums
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.ContentCopy
+import com.dot.gallery.core.navigate
 import androidx.compose.material.icons.rounded.DragIndicator
 import com.dot.gallery.core.ui.generated.resources.arrange_albums
 import org.jetbrains.compose.resources.stringResource
