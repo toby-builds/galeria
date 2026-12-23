@@ -10,7 +10,7 @@ import com.github.panpf.sketch.asBitmapOrNull
 import com.github.panpf.sketch.request.ImageRequest
 import com.github.panpf.sketch.sketch
 import com.dot.gallery.BuildConfig
-import com.dot.gallery.app.presentation.search.helpers.SearchHelper
+import com.dot.gallery.feature.classifier.ui.search.SearchHelper
 import com.dot.gallery.core.Settings
 import com.dot.gallery.core.logging.printWarn
 import com.dot.gallery.data.InternalDatabase
