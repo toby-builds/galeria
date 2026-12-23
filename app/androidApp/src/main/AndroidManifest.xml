@@ -184,10 +184,13 @@
             </intent-filter>
         </receiver>
 
+        <!-- Sin uiMode en configChanges: al cambiar el tema del telefono la actividad se
+             recrea con la configuracion nueva, que es como lo hace Recordatorio
+             (Tasks.org) y lo que hace que el tema claro/oscuro entre de verdad. -->
         <activity
             android:name="com.dot.gallery.app.presentation.main.MainActivity"
             android:exported="true"
-            android:configChanges="orientation|keyboard|keyboardHidden|screenSize|screenLayout|smallestScreenSize|uiMode"
+            android:configChanges="orientation|keyboard|keyboardHidden|screenSize|screenLayout|smallestScreenSize"
             android:launchMode="singleTop"
             android:theme="@style/Theme.Gallery.Splash">
         </activity>
