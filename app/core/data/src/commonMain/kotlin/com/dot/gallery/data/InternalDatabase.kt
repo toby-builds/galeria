@@ -36,6 +36,8 @@ import com.dot.gallery.data.entity.FaceClusterEntity
 import com.dot.gallery.data.entity.FaceExclusionEntity
 import com.dot.gallery.data.entity.FaceLinkEntity
 import com.dot.gallery.data.entity.FaceSuppressionEntity
+import com.dot.gallery.data.dao.BlurScoreDao
+import com.dot.gallery.data.entity.BlurScoreEntity
 import com.dot.gallery.data.entity.OcrResultEntity
 import com.dot.gallery.data.entity.OcrSearchEntity
 import com.dot.gallery.data.dao.OcrResultDao
@@ -137,6 +139,7 @@ import com.dot.gallery.data.Converters
         FaceLinkEntity::class,
         FaceSuppressionEntity::class,
         OcrResultEntity::class,
+        BlurScoreEntity::class,
         OcrSearchEntity::class,
         SyncStateEntity::class,
         CloudAlbumSyncEntity::class,
@@ -153,7 +156,7 @@ import com.dot.gallery.data.Converters
         CloudTagEntity::class,
         CloudMediaTagEntity::class
     ],
-    version = 60,
+    version = 61,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -218,6 +221,7 @@ import com.dot.gallery.data.Converters
         AutoMigration(from = 57, to = 58), // smart_scan_runs.fullRefreshFeatures (per-feature full refresh)
         AutoMigration(from = 58, to = 59), // media_content_hash (exact duplicate detection)
         AutoMigration(from = 59, to = 60), // category_excluded_media (removals from a category, negative feedback)
+        AutoMigration(from = 60, to = 61), // blur_scores (sharpness of each photo)
     ]
 )
 @ColumnTypeConverters(Converters::class, CloudConverters::class, SmartScanConverters::class)
@@ -285,6 +289,8 @@ abstract class InternalDatabase : RoomDatabase() {
     abstract fun getCloudTagDao(): CloudTagDao
 
     abstract fun getOcrResultDao(): OcrResultDao
+
+    abstract fun getBlurScoreDao(): BlurScoreDao
 
     companion object {
         const val NAME = "internal_db"

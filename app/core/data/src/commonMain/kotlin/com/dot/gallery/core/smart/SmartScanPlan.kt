@@ -21,7 +21,8 @@ object SmartScanPlan {
         SmartScanPhase.CATEGORY_CLASSIFICATION,
         SmartScanPhase.OCR_INDEX,
         SmartScanPhase.FACE_INDEX,
-        SmartScanPhase.FACE_CLUSTER
+        SmartScanPhase.FACE_CLUSTER,
+        SmartScanPhase.BLUR_INDEX
     )
 
     fun expandedFeatures(features: Int): Int = SmartScanFeature.expandDependencies(features)
@@ -35,6 +36,7 @@ object SmartScanPlan {
         SmartScanPhase.CATEGORY_CLASSIFICATION -> SmartScanFeature.CATEGORIES
         SmartScanPhase.FACE_INDEX, SmartScanPhase.FACE_CLUSTER -> SmartScanFeature.PERSONS
         SmartScanPhase.OCR_INDEX -> SmartScanFeature.TEXT
+        SmartScanPhase.BLUR_INDEX -> SmartScanFeature.BLUR
         SmartScanPhase.SOURCE_SYNC -> null
     }
 

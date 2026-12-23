@@ -16,5 +16,6 @@ enum class MediaFeature(val storedValue: String) {
     SEARCH_EMBEDDING("search_embedding"),
     FACE_DETECTION("face_detection"),
     CATEGORY_CLASSIFICATION("category_classification"),
-    OCR("ocr")
+    OCR("ocr"),
+    BLUR("blur")
 }

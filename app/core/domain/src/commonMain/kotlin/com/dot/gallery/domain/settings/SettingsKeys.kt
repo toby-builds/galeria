@@ -142,6 +142,8 @@ object SettingsKeys {
     val ocrPacks = PrefKey.stringSet("ocr_packs", default = emptySet())
     /** Picked model files, as `OcrExternalLink.encode()` values. */
     val ocrExternalModelUris = PrefKey.stringSet("ocr_external_model_uris", default = emptySet())
+    /** Measure how sharp each photo is while charging, so the blurred ones can be listed. */
+    val blurIndexEnabled = PrefKey.bool("blur_index_enabled", default = true)
     val reencodeQualityMode = PrefKey.string("reencode_quality_mode", default = REENCODE_MODE_AUTO)
     val reencodeLossyQuality = PrefKey.int("reencode_lossy_quality", default = 90)
     val reencodeJxlEffort = PrefKey.int("reencode_jxl_effort", default = 7)
