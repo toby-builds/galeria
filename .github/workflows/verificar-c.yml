@@ -54,7 +54,7 @@ jobs:
           emulator-build: 16970787
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -partition-size: 6144
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -partition-size 6144
           script: |
             set -x
             X86=$(find apks -name '*x86_64*.apk' | head -1)
