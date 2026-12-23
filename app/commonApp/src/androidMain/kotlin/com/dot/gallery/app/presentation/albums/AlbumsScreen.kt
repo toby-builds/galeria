@@ -101,6 +101,8 @@ fun AlbumsScreen(
 ) {
     val trashResult = rememberActivityResult()
     val startupGate = LocalStartupWorkGate.current
+    // Se lee aqui, en contexto composable: dentro de los onClick no se puede.
+    val navHandler = com.dot.gallery.core.LocalEventHandler.current
     // Pantalla de Álbumes calcada de Ente. La rejilla vieja (colecciones, recuerdos,
     // secciones y cabeceras) queda fuera de esta ruta.
     EnteAlbumsContent(
@@ -120,7 +122,7 @@ fun AlbumsScreen(
                         icon = androidx.compose.material.icons.Icons.Rounded.Delete,
                         text = "Papelera",
                         onClick = {
-                            com.dot.gallery.core.LocalEventHandler.current.navigate(
+                            navHandler.navigate(
                                 com.dot.gallery.core.presentation.util.Screen.TrashedScreen(),
                             )
                         },
@@ -129,7 +131,7 @@ fun AlbumsScreen(
                         icon = androidx.compose.material.icons.Icons.Rounded.Lock,
                         text = "Caja fuerte",
                         onClick = {
-                            com.dot.gallery.core.LocalEventHandler.current.navigate(
+                            navHandler.navigate(
                                 com.dot.gallery.core.presentation.util.Screen.VaultScreen(),
                             )
                         },
@@ -138,7 +140,7 @@ fun AlbumsScreen(
                         icon = androidx.compose.material.icons.Icons.Rounded.VisibilityOff,
                         text = "Ocultos",
                         onClick = {
-                            com.dot.gallery.core.LocalEventHandler.current.navigate(
+                            navHandler.navigate(
                                 com.dot.gallery.core.presentation.util.Screen.IgnoredScreen(),
                             )
                         },
@@ -147,7 +149,7 @@ fun AlbumsScreen(
                         icon = androidx.compose.material.icons.Icons.Rounded.ContentCopy,
                         text = "Duplicados",
                         onClick = {
-                            com.dot.gallery.core.LocalEventHandler.current.navigate(
+                            navHandler.navigate(
                                 com.dot.gallery.core.presentation.util.Screen.DuplicatesScreen(),
                             )
                         },
