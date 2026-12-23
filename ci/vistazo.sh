@@ -4,7 +4,7 @@
 set -x
 
 PAQUETE="${PAQUETE:-com.dot.gallery}"
-ACTIVIDAD="${ACTIVIDAD:-Launcher_ReFra}"
+ACTIVIDAD="${ACTIVIDAD:-com.dot.gallery.Launcher_ReFra}"
 TOPE=300
 ESPERA=180
 
@@ -52,7 +52,7 @@ adbq shell pm grant $PAQUETE android.permission.READ_MEDIA_VIDEO || true
 adbq shell pm grant $PAQUETE android.permission.ACCESS_MEDIA_LOCATION || true
 
 adbq logcat -c || true
-adbq shell am start -W -n $PAQUETE/.$ACTIVIDAD || true
+adbq shell am start -W -n "$PAQUETE/$ACTIVIDAD" || true
 esperar_condicion "la app en pantalla" vista_lista || morir timeout 75
 sleep 5
 
