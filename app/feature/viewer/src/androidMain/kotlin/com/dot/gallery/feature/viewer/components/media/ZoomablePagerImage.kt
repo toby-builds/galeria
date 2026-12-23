@@ -256,9 +256,19 @@ private class ExtendedZoomScalesCalculator(
             baseResult.mediumScale,
             nativeScale * maxNativeMultiple,
         )
+        // Ente (image_zoom_stage_policy.dart): el primer doble toque lleva la foto a
+        // "cubrir" la pantalla, no a un tamano intermedio cualquiera.
+        val coverScale = if (containerSize.isNotEmpty() && contentSize.isNotEmpty()) {
+            maxOf(
+                containerSize.width / contentSize.width.toFloat(),
+                containerSize.height / contentSize.height.toFloat(),
+            )
+        } else {
+            baseResult.mediumScale
+        }
         return ScalesCalculator.Result(
             minScale = baseResult.minScale,
-            mediumScale = baseResult.mediumScale,
+            mediumScale = coverScale.coerceIn(baseResult.minScale, extendedMax),
             maxScale = extendedMax,
         )
     }
