@@ -72,6 +72,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dot.gallery.core.Constants.Animation.enterAnimation
 import com.dot.gallery.core.Constants.Animation.exitAnimation
 import com.dot.gallery.core.Constants.albumCellsList
@@ -478,7 +479,7 @@ fun AlbumsContent(
                                 top = innerPaddingValues.calculateTopPadding(),
                                 bottom = bottomBarInset + 16.dp + 64.dp
                             ),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(24.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (header != null) {
@@ -1335,7 +1336,10 @@ private fun AlbumsHeading(
             ) {
                 Text(
                     text = stringResource(Res.string.albums_heading),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.SemiBold
+                    ),
                 )
                 Text(
                     text = albumCount.toString(),
@@ -1385,14 +1389,14 @@ private fun AlbumsFilterChips(
     ) {
         filters.forEach { filter ->
             val isSelected = filter == selected
-            val corner by animateDpAsState(if (isSelected) 12.dp else 20.dp, label = "albumsChipCorner")
+            val corner = 18.dp
             val container by animateColorAsState(
-                if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                if (isSelected) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.surfaceContainerHigh,
                 label = "albumsChipContainer"
             )
             val content by animateColorAsState(
-                if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
+                if (isSelected) MaterialTheme.colorScheme.onPrimary
                 else MaterialTheme.colorScheme.onSurfaceVariant,
                 label = "albumsChipContent"
             )
@@ -1405,12 +1409,15 @@ private fun AlbumsFilterChips(
             ) {
                 Box(
                     modifier = Modifier
-                        .height(40.dp)
-                        .padding(horizontal = 16.dp),
+                        .height(36.dp)
+                        .padding(horizontal = 14.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium
+                        ),
                         maxLines = 1,
                         text =
                         when (filter.kind) {
