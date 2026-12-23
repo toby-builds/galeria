@@ -177,6 +177,24 @@ timeout "$TOPE_MAESTRO" maestro test "$FLUJO"; RC=$?
 [ $RC -eq 124 ] && morir timeout 75
 [ $RC -ne 0 ] && echo "maestro devolvio $RC (se siguen recogiendo las capturas)"
 
+# 4b. Barra de seleccion y cambio de tema, SIN Maestro, dentro de la app.
+#     Antes el guion de Maestro terminaba con un "atras" que, al no haber nada que cerrar,
+#     sacaba la app: todas las capturas siguientes eran la pantalla de inicio del emulador.
+#     Aqui se abre la app limpia, se captura la rejilla, se mantiene pulsada una foto con
+#     "input swipe" (toque largo) y se captura la barra de seleccion. El modo oscuro de mas
+#     abajo se captura despues, con esta misma pantalla delante.
+if [ "$FLUJO" = "ci/capturas-propuesta.yaml" ]; then
+  adbq shell am force-stop "$PAQUETE" || true
+  sleep 2
+  adbq shell monkey -p "$PAQUETE" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
+  sleep 12
+  adbq exec-out screencap -p > capturas/p00-inicio.png || true
+  adbq shell input swipe 360 700 360 700 900 || true
+  sleep 3
+  adbq exec-out screencap -p > capturas/p00b-seleccion.png || true
+  echo "capturas de rejilla y de la barra de seleccion tomadas"
+fi
+
 # 5. Modo oscuro: solo si se pide a mano.
 #    a) EN VIVO, con cualquier recorrido: el telefono pasa a oscuro con la app ABIERTA,
 #       sin cerrarla ni relanzarla, y se captura la misma pantalla. Es la prueba de que
@@ -187,8 +205,13 @@ if [ "$OSCURO" = "true" ]; then
   sleep 3
   adbq exec-out screencap -p > capturas/p06-oscuro-en-vivo.png || true
   adbq shell cmd uimode night no || true
-  sleep 3
+  sleep 6
   adbq exec-out screencap -p > capturas/p07-claro-otra-vez.png || true
+  # Y otra vez a oscuro: la vuelta completa oscuro -> claro -> oscuro.
+  adbq shell cmd uimode night yes || true
+  esperar_condicion "modo oscuro otra vez" modo_oscuro_listo || morir timeout 75
+  sleep 6
+  adbq exec-out screencap -p > capturas/p08-oscuro-otra-vez.png || true
 fi
 #    b) Recorrido completo en oscuro (arranque nuevo), solo para el recorrido del dueno.
 if [ "$OSCURO" = "true" ] && [ "$FLUJO" = "ci/capturas.yaml" ]; then
