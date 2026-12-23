@@ -138,7 +138,7 @@ fun AlbumsScreen(
                     ) {
                         androidx.compose.material3.Icon(
                             imageVector = Icons.Rounded.Search,
-                            contentDescription = "Buscar",
+                            contentDescription = "Buscar en la galería",
                         )
                     }
                     androidx.compose.material3.IconButton(

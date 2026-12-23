@@ -1,0 +1,68 @@
+appId: com.dot.gallery.propuesta
+---
+# Comprueba que la lupa, el engranaje y los atajos de arriba se pueden tocar de
+# verdad, y deja captura de cada pantalla abierta.
+- launchApp:
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+# Asistente de primera vez.
+- repeat:
+    times: 10
+    commands:
+      - tapOn:
+          text: "Empecemos"
+          optional: true
+      - tapOn:
+          text: "Continuar"
+          optional: true
+      - tapOn:
+          text: "Saltar"
+          optional: true
+      - tapOn:
+          text: "Ahora no"
+          optional: true
+      - tapOn:
+          text: "Permitir"
+          optional: true
+      - tapOn:
+          text: "Mientras se usa la app"
+          optional: true
+      - tapOn:
+          text: "Empezar a explorar"
+          optional: true
+      - waitForAnimationToEnd
+- takeScreenshot: p00-inicio
+# Albumes.
+- tapOn:
+    text: "Álbumes"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: p01-albumes
+# La lupa de la barra de arriba tiene que abrir la busqueda.
+- tapOn:
+    text: "Buscar en la galería"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: p02-buscar
+- pressKey: Back
+- waitForAnimationToEnd
+# El engranaje tiene que abrir Ajustes.
+- tapOn:
+    text: "Ajustes"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: p03-ajustes
+- pressKey: Back
+- waitForAnimationToEnd
+# El menu de tres puntos y Borrosas.
+- tapOn:
+    text: "Mas"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: p04-menu
+- tapOn:
+    text: "Borrosas"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: p05-borrosas

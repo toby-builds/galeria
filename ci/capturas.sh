@@ -12,6 +12,10 @@
 #   reintenta: seria convertir un error real en falso verde.
 set -x
 
+# Paquete y recorrido: por defecto la app del dueno; la propuesta pasa los suyos.
+PAQUETE=${PAQUETE:-com.dot.gallery}
+FLUJO=${FLUJO:-ci/capturas.yaml}
+
 TOPE=300     # tope de cada comando de adb
 # Maestro necesita mas: el recorrido completo (biblioteca, colecciones, ajustes, limpieza,
 # funciones inteligentes y escaneo) tarda unos 5 minutos y medio, y con el tope de 300 s
@@ -157,9 +161,9 @@ APK=$(find apk -name "*.apk" | head -1)
 echo "APK: $APK"
 SALIDA=$(adbq install -r "$APK" 2>&1); revisar_offline "$SALIDA"
 echo "$SALIDA" | tail -2
-adbq shell pm grant com.dot.gallery android.permission.READ_MEDIA_IMAGES || true
-adbq shell pm grant com.dot.gallery android.permission.READ_MEDIA_VIDEO || true
-adbq shell pm grant com.dot.gallery android.permission.ACCESS_MEDIA_LOCATION || true
+adbq shell pm grant "$PAQUETE" android.permission.READ_MEDIA_IMAGES || true
+adbq shell pm grant "$PAQUETE" android.permission.READ_MEDIA_VIDEO || true
+adbq shell pm grant "$PAQUETE" android.permission.ACCESS_MEDIA_LOCATION || true
 
 # 4. Maestro, una sola vez. Se esperan los servicios de verdad, no solo el
 #    arranque: es lo que producia "Can't find service: input".
@@ -167,12 +171,12 @@ adbq kill-server || true
 adbq start-server || true
 esperar_condicion "servicios antes de Maestro" servicios_listos || morir timeout 75
 touch /tmp/marca-capturas
-timeout "$TOPE_MAESTRO" maestro test ci/capturas.yaml; RC=$?
+timeout "$TOPE_MAESTRO" maestro test "$FLUJO"; RC=$?
 [ $RC -eq 124 ] && morir timeout 75
 [ $RC -ne 0 ] && echo "maestro devolvio $RC (se siguen recogiendo las capturas)"
 
 # 5. Modo oscuro: solo si se pide a mano.
-if [ "$OSCURO" = "true" ]; then
+if [ "$OSCURO" = "true" ] && [ "$FLUJO" = "ci/capturas.yaml" ]; then
   adbq shell cmd uimode night yes || true
   esperar_condicion "modo oscuro" modo_oscuro_listo || morir timeout 75
   timeout "$TOPE_MAESTRO" maestro test ci/capturas-oscuro.yaml; RC=$?
@@ -190,7 +194,9 @@ grep -E "GaleriaDiagnostico" capturas/logcat-recorrido.txt | tail -10 || true
 # Si la app no ve ninguna foto, el montaje del emulador se cayo (pasa: "Transport endpoint
 # is not connected") y las capturas no valen. Se marca como fallo del emulador para que el
 # flujo lo reintente, no como fallo de la app.
-if app_ve_las_fotos; then
+if [ "$PAQUETE" != "com.dot.gallery" ]; then
+  echo "paquete de prueba $PAQUETE: se omite la comprobacion de fotos del dueno"
+elif app_ve_las_fotos; then
   echo "la app ve las fotos"
 else
   echo "AVISO: la app no ve fotos; se reintenta por fallo del emulador"

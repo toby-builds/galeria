@@ -15,7 +15,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -71,7 +74,12 @@ fun EnteAlbumsContent(
     val albumsState by distributor.albumsFlow.collectAsState()
 
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            // Ente envuelve esta pantalla en SafeArea(bottom: false)
+            // (collection_list_page.dart:111): el titulo, la lupa, el engranaje y
+            // los atajos arrancan debajo de la barra de estado, no encima.
+            .windowInsetsPadding(WindowInsets.statusBars),
     ) {
         topBar()
 
