@@ -50,22 +50,23 @@ fun FloatingNavBar(
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Medidas de la barra flotante de la app iOS Gallery (galeria-ios-es, DockPill):
-    // boton de 56, separacion de 10, relleno interior de 12, radio de pildora 30,
-    // radio del boton 17 e icono de 25.
+    // Medidas tomadas del codigo de Ente (home_bottom_nav_bar.dart) y confirmadas
+    // midiendo su captura: alto de la pildora 70, relleno interior 10, boton de 50,
+    // separacion 30 entre botones, margen de 22 a los bordes, radio de pildora 20,
+    // radio del boton 12 e icono de 18.
     Row(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .height(80.dp)
+            .padding(horizontal = 22.dp, vertical = 12.dp)
+            .height(70.dp)
             .background(
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.96f),
-                shape = RoundedCornerShape(30.dp)
+                shape = RoundedCornerShape(20.dp)
             )
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)
+        horizontalArrangement = Arrangement.spacedBy(30.dp, Alignment.CenterHorizontally)
     ) {
         NavIcon(
             selected = selected == 0,
@@ -108,10 +109,10 @@ private fun NavIcon(
 ) {
     Box(
         modifier = Modifier
-            .size(56.dp)
+            .size(50.dp)
             .background(
                 color = if (selected) MaterialTheme.colorScheme.surface else androidx.compose.ui.graphics.Color.Transparent,
-                shape = RoundedCornerShape(17.dp)
+                shape = RoundedCornerShape(12.dp)
             )
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
@@ -119,7 +120,7 @@ private fun NavIcon(
         Icon(
             imageVector = if (selected) activeIcon else idleIcon,
             contentDescription = description,
-            modifier = Modifier.size(25.dp),
+            modifier = Modifier.size(18.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }

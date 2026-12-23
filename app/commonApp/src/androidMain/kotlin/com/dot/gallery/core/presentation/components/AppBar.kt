@@ -184,14 +184,9 @@ fun rememberNavigationItems(): List<NavigationItem> {
     val libraryTitle = stringResource(Res.string.library)
     // El inicio (mosaico) ya no lleva la barra del sistema: tiene la barra flotante
     // de cuatro iconos. Si el mosaico sigue en esta lista, se pintan las dos.
+    // Sin botones abajo: la navegacion va toda en la barra flotante nueva.
     return remember(libraryTitle) {
-        listOf(
-            NavigationItem(
-                name = libraryTitle,
-                route = Screen.LibraryScreen(),
-                icon = GalleryIcons.Library
-            )
-        )
+        emptyList<NavigationItem>()
     }
 }
 
