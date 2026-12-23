@@ -291,16 +291,17 @@ android {
             buildConfigField("Boolean", "ALLOW_INSECURE_TLS", "true")
         }
 
-        // Variante para presentar la propuesta de rediseno: mismo codigo, identidad propia
-        // (com.dot.gallery.propuesta) para que se instale al lado de la Galeria del dueno
-        // sin reemplazarla. Se firma con la misma llave que la release.
+        // Variante para presentar la propuesta de rediseno de DeepSeek (plan B): mismo
+        // codigo y mismo motor, identidad propia (com.dot.gallery.planb) para que se
+        // instale al lado de la Galeria del dueno sin reemplazarla. Se firma con la
+        // misma llave que la release.
         create("propuesta") {
             initWith(getByName("release"))
             matchingFallbacks += "release"
-            applicationIdSuffix = ".propuesta"
-            versionNameSuffix = "-propuesta"
-            manifestPlaceholders["appProvider"] = "com.dot.gallery.propuesta.media_provider"
-            buildConfigField("String", "CONTENT_AUTHORITY", "\"com.dot.gallery.propuesta.media_provider\"")
+            applicationIdSuffix = ".planb"
+            versionNameSuffix = "-planb"
+            manifestPlaceholders["appProvider"] = "com.dot.gallery.planb.media_provider"
+            buildConfigField("String", "CONTENT_AUTHORITY", "\"com.dot.gallery.planb.media_provider\"")
         }
         create("staging") {
             initWith(getByName("release"))
