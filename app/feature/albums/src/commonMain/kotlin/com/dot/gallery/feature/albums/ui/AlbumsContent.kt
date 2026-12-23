@@ -279,7 +279,8 @@ fun AlbumsContent(
     val timelineCount = typeCards.timelineCount
 
     val showPinnedAlbums by rememberPreference(SettingsKeys.showPinnedAlbums)
-    val visiblePinned = if (showPinnedAlbums) albumsState.value.albumsPinned else emptyList()
+    // Ente no muestra una fila de álbumes fijados encima de la rejilla.
+    val visiblePinned = emptyList<com.dot.gallery.domain.model.Album>()
 
     val availableFilters = remember(albumsState.value, cloudProviderGroups, mediaTypeAlbums) {
         availableAlbumFilters(
@@ -301,7 +302,8 @@ fun AlbumsContent(
     val showMediaTypes = showAll || activeKind == AlbumsFilterKind.MEDIA_TYPES
     val visibleGroups = if (showDevice) albumsState.value.albumGroups else emptyList()
     // A chip already names its section, so that view drops the header and ignores collapsing.
-    val showSectionHeaders = !activeKind.chipNamesSection()
+    // Ente no parte la rejilla con cabeceras de sección.
+    val showSectionHeaders = false
     val visibleSections = remember(activeFilter, albumsState.value.albumSections) {
         when {
             showDevice -> albumsState.value.albumSections
@@ -375,7 +377,8 @@ fun AlbumsContent(
     }
     val visibleArranged = if (showDevice) arrangement.arranged else emptyList()
     val visibleOthers = if (showDevice) arrangement.others else emptyList()
-    val showOthersHeader = arrangement.hasArrangement && visibleOthers.isNotEmpty()
+    // Tampoco muestra la cabecera "Otros".
+    val showOthersHeader = false
     val canArrange = albumsState.value.albumSections.isEmpty() &&
             albumsState.value.albumsUnpinned.size > 1
     var arranging by rememberSaveable { mutableStateOf(false) }
