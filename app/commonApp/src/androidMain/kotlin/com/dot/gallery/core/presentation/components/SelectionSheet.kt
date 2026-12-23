@@ -89,6 +89,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.stringResource as resStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dot.gallery.core.LocalMediaDistributor
@@ -200,6 +202,9 @@ import com.dot.gallery.core.util.getString
 @Composable
 fun <T : Media> BoxScope.SelectionSheet(
     modifier: Modifier = Modifier,
+    // Hueco extra abajo, para dejar la pildora POR ENCIMA de la barra flotante de la app
+    // (Inicio / Albumes / Corazon / Lupa), que se dibuja despues y la tapaba.
+    bottomOffset: Dp = 0.dp,
     allMedia: MediaState<T>,
     selectedMedia: SnapshotStateList<T>,
     collectionId: Long? = null,
@@ -783,7 +788,9 @@ fun <T : Media> BoxScope.SelectionSheet(
     }
 
     AnimatedVisibility(
-        modifier = modifier,
+        // zIndex: la barra flotante de la app se dibuja despues en el mismo Box y, sin esto,
+        // quedaba por encima de la barra de seleccion (le tapaba la mitad).
+        modifier = modifier.zIndex(1f),
         visible = isSelectionActive && railSelectionHost == null,
         enter = slideInVertically { it * 2 },
         exit = slideOutVertically { it * 2 }
@@ -816,7 +823,7 @@ fun <T : Media> BoxScope.SelectionSheet(
             modifier = Modifier
                 .reportSelectionBarHeight()
                 .padding(horizontal = 32.dp)
-                .padding(bottom = navBarBottom)
+                .padding(bottom = navBarBottom + bottomOffset)
                 .then(sizeModifier)
                 .wrapContentHeight()
                 .clip(shape)
