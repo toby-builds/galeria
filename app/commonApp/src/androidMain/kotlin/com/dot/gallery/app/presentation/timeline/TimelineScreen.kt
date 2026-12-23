@@ -201,6 +201,9 @@ fun TimelineScreen(
         selectionOverlay = { allMedia, selectedMediaList ->
             SelectionSheet(
                 modifier = Modifier.align(Alignment.BottomEnd),
+                // 70 de la pildora de navegacion de la app + 26 de aire: la barra de
+                // seleccion queda encima y separada, sin chocar con los botones de abajo.
+                bottomOffset = 96.dp,
                 allMedia = allMedia,
                 selectedMedia = selectedMediaList
             )
