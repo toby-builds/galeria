@@ -193,7 +193,7 @@
         </activity>
 
         <activity-alias
-            android:name="com.dot.gallery.Launcher_ReFra"
+            android:name="${applicationId}.Launcher_ReFra"
             android:label="@string/app_name"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher_round"
@@ -211,7 +211,7 @@
         </activity-alias>
 
         <activity-alias
-            android:name="com.dot.gallery.Launcher_Gallery"
+            android:name="${applicationId}.Launcher_Gallery"
             android:label="@string/app_name_gallery"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher_round"
@@ -230,7 +230,7 @@
 
         <!-- App name "ReFra" with the legacy Gallery launcher logo -->
         <activity-alias
-            android:name="com.dot.gallery.Launcher_ReFra_GalleryLogo"
+            android:name="${applicationId}.Launcher_ReFra_GalleryLogo"
             android:label="@string/app_name"
             android:icon="@mipmap/ic_launcher_gallery"
             android:roundIcon="@mipmap/ic_launcher_gallery_round"
@@ -249,7 +249,7 @@
 
         <!-- App name "Gallery" with the legacy Gallery launcher logo -->
         <activity-alias
-            android:name="com.dot.gallery.Launcher_Gallery_GalleryLogo"
+            android:name="${applicationId}.Launcher_Gallery_GalleryLogo"
             android:label="@string/app_name_gallery"
             android:icon="@mipmap/ic_launcher_gallery"
             android:roundIcon="@mipmap/ic_launcher_gallery_round"
@@ -268,7 +268,7 @@
 
         <!-- App name "ReFra" with the monochrome launcher logo -->
         <activity-alias
-            android:name="com.dot.gallery.Launcher_ReFra_Mono"
+            android:name="${applicationId}.Launcher_ReFra_Mono"
             android:label="@string/app_name"
             android:icon="@mipmap/ic_launcher_mono"
             android:roundIcon="@mipmap/ic_launcher_mono_round"
@@ -287,7 +287,7 @@
 
         <!-- App name "Gallery" with the monochrome launcher logo -->
         <activity-alias
-            android:name="com.dot.gallery.Launcher_Gallery_Mono"
+            android:name="${applicationId}.Launcher_Gallery_Mono"
             android:label="@string/app_name_gallery"
             android:icon="@mipmap/ic_launcher_mono"
             android:roundIcon="@mipmap/ic_launcher_mono_round"
@@ -306,7 +306,7 @@
 
         <!-- App name "ReFra" with the monochrome Gallery launcher logo -->
         <activity-alias
-            android:name="com.dot.gallery.Launcher_ReFra_GalleryMono"
+            android:name="${applicationId}.Launcher_ReFra_GalleryMono"
             android:label="@string/app_name"
             android:icon="@mipmap/ic_launcher_gallery_mono"
             android:roundIcon="@mipmap/ic_launcher_gallery_mono_round"
@@ -325,7 +325,7 @@
 
         <!-- App name "Gallery" with the monochrome Gallery launcher logo -->
         <activity-alias
-            android:name="com.dot.gallery.Launcher_Gallery_GalleryMono"
+            android:name="${applicationId}.Launcher_Gallery_GalleryMono"
             android:label="@string/app_name_gallery"
             android:icon="@mipmap/ic_launcher_gallery_mono"
             android:roundIcon="@mipmap/ic_launcher_gallery_mono_round"

@@ -157,9 +157,9 @@ APK=$(find apk -name "*.apk" | head -1)
 echo "APK: $APK"
 SALIDA=$(adbq install -r "$APK" 2>&1); revisar_offline "$SALIDA"
 echo "$SALIDA" | tail -2
-adbq shell pm grant com.dot.gallery android.permission.READ_MEDIA_IMAGES || true
-adbq shell pm grant com.dot.gallery android.permission.READ_MEDIA_VIDEO || true
-adbq shell pm grant com.dot.gallery android.permission.ACCESS_MEDIA_LOCATION || true
+adbq shell pm grant com.dot.gallery.c android.permission.READ_MEDIA_IMAGES || true
+adbq shell pm grant com.dot.gallery.c android.permission.READ_MEDIA_VIDEO || true
+adbq shell pm grant com.dot.gallery.c android.permission.ACCESS_MEDIA_LOCATION || true
 
 # 4. Maestro, una sola vez. Se esperan los servicios de verdad, no solo el
 #    arranque: es lo que producia "Can't find service: input".
@@ -199,10 +199,10 @@ fi
 
 # Arranque en frio de verdad: cerrar la app, limpiar el registro y abrirla sin asistente.
 # Los numeros de GaleriaArranque de este tramo son los que se comparan entre versiones.
-adbq shell am force-stop com.dot.gallery || true
+adbq shell am force-stop com.dot.gallery.c || true
 sleep 1
 adbq logcat -c || true
-adbq shell am start -W -n com.dot.gallery/.Launcher_ReFra > capturas/arranque.txt 2>&1 || true
+adbq shell am start -W -n com.dot.gallery.c/.Launcher_ReFra > capturas/arranque.txt 2>&1 || true
 sleep 10
 adbq logcat -d -v threadtime > capturas/logcat-arranque.txt 2>/dev/null || true
 grep -E "GaleriaArranque" capturas/logcat-arranque.txt | tail -10 || true

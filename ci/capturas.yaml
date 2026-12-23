@@ -1,4 +1,4 @@
-appId: com.dot.gallery
+appId: com.dot.gallery.c
 ---
 - launchApp:
     permissions:

@@ -9,12 +9,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -27,19 +29,24 @@ import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
- * Barra flotante del inicio, calcada de la de Ente (mobile/apps/photos):
- * - barra de 70 de alto con esquinas muy redondeadas, separada de los bordes
- *   (home_bottom_nav_bar.dart:16, alto de la barra)
- * - cuatro iconos sin texto: casa, álbumes, corazón y lupa
- *   (home_bottom_nav_bar.dart:164-184 y 229, donde el texto va vacío)
- * - el icono activo va sobre un cuadro relleno, como en sus capturas
+ * Barra flotante de «Lumen» (propuesta C).
+ *
+ * Diferencias con la de la propuesta A, que es la de Ente:
+ * - capsula de 68 dp de alto y esquinas de 24 dp, separada 12 dp del borde;
+ * - cada destino lleva su nombre debajo del icono (10 sp, Medium);
+ * - el destino activo se marca con un cuadro de 34 dp en acento suave y el
+ *   icono en terracota, no con un cuadro blanco.
  */
 @Composable
 fun FloatingNavBar(
@@ -50,48 +57,51 @@ fun FloatingNavBar(
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    Surface(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .height(70.dp)
-            .background(
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.96f),
-                shape = RoundedCornerShape(35.dp)
-            )
-            .padding(horizontal = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceEvenly
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
+        shadowElevation = 8.dp,
     ) {
-        NavIcon(
-            selected = selected == 0,
-            activeIcon = Icons.Filled.Home,
-            idleIcon = Icons.Outlined.Home,
-            description = "Inicio",
-            onClick = onHome
-        )
-        NavIcon(
-            selected = selected == 1,
-            activeIcon = Icons.Filled.PhotoLibrary,
-            idleIcon = Icons.Outlined.PhotoLibrary,
-            description = "Álbumes",
-            onClick = onAlbums
-        )
-        NavIcon(
-            selected = selected == 2,
-            activeIcon = Icons.Filled.Favorite,
-            idleIcon = Icons.Outlined.FavoriteBorder,
-            description = "Favoritos",
-            onClick = onFavorites
-        )
-        NavIcon(
-            selected = selected == 3,
-            activeIcon = Icons.Filled.Search,
-            idleIcon = Icons.Outlined.Search,
-            description = "Buscar",
-            onClick = onSearch
-        )
+        Row(
+            modifier = Modifier
+                .height(68.dp)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            NavIcon(
+                selected = selected == 0,
+                activeIcon = Icons.Filled.Home,
+                idleIcon = Icons.Outlined.Home,
+                description = "Inicio",
+                onClick = onHome
+            )
+            NavIcon(
+                selected = selected == 1,
+                activeIcon = Icons.Filled.PhotoLibrary,
+                idleIcon = Icons.Outlined.PhotoLibrary,
+                description = "Álbumes",
+                onClick = onAlbums
+            )
+            NavIcon(
+                selected = selected == 2,
+                activeIcon = Icons.Filled.Favorite,
+                idleIcon = Icons.Outlined.FavoriteBorder,
+                description = "Favoritos",
+                onClick = onFavorites
+            )
+            NavIcon(
+                selected = selected == 3,
+                activeIcon = Icons.Filled.Search,
+                idleIcon = Icons.Outlined.Search,
+                description = "Buscar",
+                onClick = onSearch
+            )
+        }
     }
 }
 
@@ -103,21 +113,37 @@ private fun NavIcon(
     description: String,
     onClick: () -> Unit,
 ) {
-    Box(
+    val accent = MaterialTheme.colorScheme.primary
+    val idle = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(
         modifier = Modifier
-            .size(52.dp)
-            .background(
-                color = if (selected) MaterialTheme.colorScheme.surface else androidx.compose.ui.graphics.Color.Transparent,
-                shape = RoundedCornerShape(18.dp)
-            )
+            .width(72.dp)
             .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            imageVector = if (selected) activeIcon else idleIcon,
-            contentDescription = description,
-            modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .background(
+                    color = if (selected) MaterialTheme.colorScheme.primaryContainer
+                    else androidx.compose.ui.graphics.Color.Transparent,
+                    shape = RoundedCornerShape(12.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = if (selected) activeIcon else idleIcon,
+                contentDescription = description,
+                modifier = Modifier.size(21.dp),
+                tint = if (selected) accent else idle
+            )
+        }
+        Text(
+            text = description,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Medium,
+            color = if (selected) accent else idle
         )
     }
 }

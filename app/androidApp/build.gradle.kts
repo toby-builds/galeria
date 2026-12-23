@@ -241,9 +241,11 @@ android {
 
     buildTypes {
         getByName("debug") {
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
-            manifestPlaceholders["appProvider"] = "com.dot.gallery.debug.media_provider"
+            // Propuesta C: paquete propio (com.dot.gallery.c) para instalarse al lado
+            // de la app de Toby sin reemplazarla.
+            applicationIdSuffix = ".c"
+            versionNameSuffix = "-plan-c"
+            manifestPlaceholders["appProvider"] = "com.dot.gallery.c.media_provider"
             buildConfigField("Boolean", "ALLOW_ALL_FILES_ACCESS", "$allowAllFilesAccess")
             buildConfigField("Boolean", "OFFLINE_MODE", "$isOffline")
             buildConfigField("Boolean", "MAPS_ENABLED", "$includeMaps")

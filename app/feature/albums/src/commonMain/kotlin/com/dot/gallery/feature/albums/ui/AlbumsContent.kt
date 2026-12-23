@@ -72,6 +72,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dot.gallery.core.Constants.Animation.enterAnimation
 import com.dot.gallery.core.Constants.Animation.exitAnimation
 import com.dot.gallery.core.Constants.albumCellsList
@@ -1335,7 +1336,11 @@ private fun AlbumsHeading(
             ) {
                 Text(
                     text = stringResource(Res.string.albums_heading),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.5).sp,
+                    ),
                 )
                 Text(
                     text = albumCount.toString(),
@@ -1385,7 +1390,7 @@ private fun AlbumsFilterChips(
     ) {
         filters.forEach { filter ->
             val isSelected = filter == selected
-            val corner by animateDpAsState(if (isSelected) 12.dp else 20.dp, label = "albumsChipCorner")
+            val corner by animateDpAsState(if (isSelected) 12.dp else 18.dp, label = "albumsChipCorner")
             val container by animateColorAsState(
                 if (isSelected) MaterialTheme.colorScheme.primaryContainer
                 else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -1405,7 +1410,7 @@ private fun AlbumsFilterChips(
             ) {
                 Box(
                     modifier = Modifier
-                        .height(40.dp)
+                        .height(36.dp)
                         .padding(horizontal = 16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
