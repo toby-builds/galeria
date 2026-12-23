@@ -16,19 +16,33 @@ import androidx.compose.runtime.remember
 
 private val LocalGalleryDarkTheme = compositionLocalOf<Boolean?> { null }
 
+/**
+ * El modo oscuro del telefono AHORA, refrescado en vivo por la app.
+ *
+ * Es la misma pieza que en Notas: `nativeDark()` le pregunta al sistema si esta en oscuro
+ * (`AndroidBridge.isDark()`) y `matchMedia('(prefers-color-scheme: dark)')` avisa cuando el
+ * telefono cambia, para volver a aplicar el tema sin reiniciar la app. Aqui el valor llega
+ * por este local (lo pone `AppThemeLocals`) y cambia cuando cambia el sistema; si nadie lo
+ * puso —previsualizaciones— se usa el de siempre.
+ */
+val LocalSystemDark = compositionLocalOf<Boolean?> { null }
+
+/** El modo del telefono: el que la app refresca en vivo, o el de siempre como respaldo. */
+@Composable
+private fun systemDarkTheme(): Boolean = LocalSystemDark.current ?: isSystemInDarkTheme()
+
 /** Returns the effective theme, including explicit app and preview overrides. */
 @Composable
 fun isDarkTheme(): Boolean {
     LocalGalleryDarkTheme.current?.let { return it }
     val prefs = LocalThemePreferences.current
-    val systemDarkTheme = isSystemInDarkTheme()
-    return if (prefs.forceTheme) prefs.isDarkMode else systemDarkTheme
+    return if (prefs.forceTheme) prefs.isDarkMode else systemDarkTheme()
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GalleryTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = systemDarkTheme(),
     // Dynamic color is only supplied by platforms that support it (Android 12+);
     // [platformDynamicColorScheme] returns null everywhere else.
     dynamicColor: Boolean = true,
