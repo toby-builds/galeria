@@ -78,6 +78,7 @@ import com.dot.gallery.app.presentation.util.currentLauncherAlias
 import com.dot.gallery.app.presentation.util.toggleOrientation
 import com.dot.gallery.app.presentation.widget.data.WidgetDeepLink
 import com.dot.gallery.ui.theme.GalleryTheme
+import com.dot.gallery.ui.theme.LocalSystemDark
 import com.dot.gallery.core.image.thumbnail.ThumbnailTelemetry
 import com.dot.gallery.core.metrics.StartupTracer
 import com.dot.gallery.injection.ComponentOwner
@@ -222,7 +223,10 @@ class MainActivity : AppCompatActivity() {
                         val systemBarFollowThemeState = rememberSaveable { mutableStateOf(true) }
                         val forcedTheme by rememberForceTheme()
                         val localDarkTheme by rememberIsDarkMode()
-                        val systemDarkTheme = isSystemInDarkTheme()
+                        // El modo del telefono, el mismo que usa el tema de la app
+                        // (AppThemeLocals lo refresca en vivo): las barras del sistema
+                        // siguen al tema, como el syncBars() de Notas.
+                        val systemDarkTheme = LocalSystemDark.current ?: isSystemInDarkTheme()
                         val darkTheme by remember(forcedTheme, localDarkTheme, systemDarkTheme) {
                             mutableStateOf(if (forcedTheme) localDarkTheme else systemDarkTheme)
                         }
