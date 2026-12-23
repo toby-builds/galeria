@@ -13,6 +13,9 @@ import com.dot.gallery.core.MediaDistributor
 import com.dot.gallery.core.Settings
 import com.dot.gallery.core.ml.ModelGroup
 import com.dot.gallery.core.ml.ModelStatus
+import com.dot.gallery.data.dao.DetectedFaceDao
+import com.dot.gallery.data.dao.DetectedObjectDao
+import com.dot.gallery.data.dao.PersonDao
 import com.dot.gallery.data.dao.SmartScanDao
 import com.dot.gallery.domain.model.LocationMedia
 import com.dot.gallery.domain.model.Media
@@ -65,6 +68,7 @@ import com.dot.gallery.feature.classifier.ui.search.RemoteSearchProvider
 import com.dot.gallery.feature.classifier.ui.search.SearchHelper
 import com.dot.gallery.feature.classifier.ui.search.SearchIndexerState
 import com.dot.gallery.feature.classifier.ui.search.SearchMediaItem
+import com.dot.gallery.feature.classifier.ui.search.PersonSearchMatch
 import com.dot.gallery.feature.classifier.ui.search.SearchResultsState
 import com.dot.gallery.feature.classifier.ui.search.TextPhotoMatch
 import com.dot.gallery.core.insight.ImageQuad
@@ -168,6 +172,9 @@ class SearchViewModel @Inject constructor(
     mediaDistributor: MediaDistributor,
     mapGeoMediaSource: MapGeoMediaSource,
     smartScanDao: SmartScanDao,
+    private val detectedObjectDao: DetectedObjectDao,
+    private val personDao: PersonDao,
+    private val detectedFaceDao: DetectedFaceDao,
     private val searchHelper: SearchHelper,
     repository: MediaRepository,
     private val modelManager: ModelManager,
@@ -1029,6 +1036,55 @@ class SearchViewModel @Inject constructor(
         }
     }
 
+    private suspend fun personSearchMatches(
+        query: String,
+        pool: List<UriMedia>,
+    ): List<PersonSearchMatch> {
+        val normalized = query.trim()
+        if (normalized.isEmpty() || pool.isEmpty()) return emptyList()
+
+        val matchingPeople = runCatching { personDao.getAll().first() }
+            .onFailure {
+                printWarn("search.people", "Failed to load people", mapOf("error" to it.toString()))
+            }
+            .getOrDefault(emptyList())
+            .filter { person ->
+                val name = person.name?.trim().orEmpty()
+                name.isNotEmpty() && name.contains(normalized, ignoreCase = true)
+            }
+        if (matchingPeople.isEmpty()) return emptyList()
+
+        val mediaById = pool.associateBy { it.id }
+        val facesByPerson = runCatching { detectedFaceDao.getAll() }
+            .getOrDefault(emptyList())
+            .filter { it.personId != null }
+            .groupBy { it.personId!! }
+
+        return matchingPeople.mapNotNull { person ->
+            val faceMediaIds = facesByPerson[person.id]
+                .orEmpty()
+                .sortedByDescending { it.confidence }
+                .map { it.mediaId }
+                .distinct()
+
+            val mediaList = buildList {
+                faceMediaIds.mapNotNullTo(this) { mediaById[it] }
+                person.thumbnailMediaId?.let { coverId ->
+                    mediaById[coverId]?.let { cover ->
+                        if (none { it.id == cover.id }) add(0, cover)
+                    }
+                }
+            }
+            if (mediaList.isEmpty()) return@mapNotNull null
+
+            PersonSearchMatch(
+                personId = person.id,
+                name = person.name.orEmpty(),
+                media = mediaList,
+            )
+        }
+    }
+
     fun setQuery(query: String, apply: Boolean = true) {
         searchJob?.cancel()
         searchJob = viewModelScope.launch(Dispatchers.IO) {
@@ -1105,6 +1161,7 @@ class SearchViewModel @Inject constructor(
             }
             // Text in photos: their own section, never merged into the results grid. Library only;
             // the index never holds vault media.
+            val peopleMatches = personSearchMatches(query, allMedia)
             val textMatches = textPhotoMatches(query, allMedia)
             val textIds = textMatches.mapTo(HashSet()) { it.media.id }
             // Server tags synced into Room (e.g. Immich tags) act as metadata matches.
@@ -1145,6 +1202,7 @@ class SearchViewModel @Inject constructor(
                             results = mediaState,
                             dateResults = dateMediaState,
                             textMatches = textMatches,
+                            peopleMatches = peopleMatches,
                         )
                     )
                 }
@@ -1183,6 +1241,7 @@ class SearchViewModel @Inject constructor(
                     results = mediaState,
                     dateResults = dateMediaState,
                     textMatches = allTextMatches,
+                    peopleMatches = peopleMatches,
                 )
             )
             } catch (error: CancellationException) {

@@ -64,6 +64,7 @@ import com.dot.gallery.data.dao.CloudServerConfigDao
 import com.dot.gallery.data.dao.CloudTagDao
 import com.dot.gallery.data.dao.CloudUploadPrefDao
 import com.dot.gallery.data.dao.DetectedFaceDao
+import com.dot.gallery.data.dao.DetectedObjectDao
 import com.dot.gallery.data.dao.PersonDao
 import com.dot.gallery.data.dao.SmartScanDao
 import com.dot.gallery.data.dao.SyncStateDao
@@ -543,6 +544,10 @@ abstract class AppComponent(
 
     @Provides
     @Singleton
+    fun provideDetectedObjectDao(database: InternalDatabase): DetectedObjectDao =
+        database.getDetectedObjectDao()
+
+    @Provides
     fun providePersonDao(database: InternalDatabase): PersonDao =
         database.getPersonDao()
 
@@ -665,6 +670,8 @@ abstract class AppComponent(
     abstract val editBackupManager: EditBackupManager
     abstract val cloudMediaDao: CloudMediaDao
     abstract val cloudServerConfigDao: CloudServerConfigDao
+    abstract val detectedObjectDao: DetectedObjectDao
+
     abstract val personDao: PersonDao
     abstract val detectedFaceDao: DetectedFaceDao
     abstract val syncStateDao: SyncStateDao
