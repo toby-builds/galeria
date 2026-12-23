@@ -5,12 +5,6 @@
 
 package com.dot.gallery.data.entity
 
-import androidx.room3.ColumnInfo
-import androidx.room3.Entity
-import androidx.room3.ForeignKey
-import androidx.room3.Index
-import androidx.room3.PrimaryKey
-
 enum class SmartScanPhase(val storedValue: String) {
     SOURCE_SYNC("source_sync"),
     METADATA("metadata"),
@@ -19,5 +13,7 @@ enum class SmartScanPhase(val storedValue: String) {
     FACE_INDEX("face_index"),
     FACE_CLUSTER("face_cluster"),
     OCR_INDEX("ocr_index"),
-    BLUR_INDEX("blur_index")
+    BLUR_INDEX("blur_index"),
+    OBJECT_DETECTION("object_detection"),
 }
+

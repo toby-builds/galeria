@@ -634,6 +634,10 @@ abstract class AppComponent(
     @Provides
     fun provideBlurIndexProcessor(processor: com.dot.gallery.core.smart.BlurIndexPhaseProcessor): SmartScanPhaseProcessor = processor
 
+    @IntoSet
+    @Provides
+    fun provideObjectDetectionProcessor(processor: com.dot.gallery.core.smart.ObjectDetectionPhaseProcessor): SmartScanPhaseProcessor = processor
+
     // ── graph accessors — injectViewModel/InjectWorkerFactory and app code read from here
 
     abstract val contentResolver: ContentResolver

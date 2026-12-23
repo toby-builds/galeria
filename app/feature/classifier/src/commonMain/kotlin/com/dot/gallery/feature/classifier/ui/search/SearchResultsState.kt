@@ -5,15 +5,18 @@
 
 package com.dot.gallery.feature.classifier.ui.search
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import com.dot.gallery.domain.model.MediaState
 import com.dot.gallery.domain.model.UriMedia
 
+@Immutable
+data class PersonSearchMatch(
+    val personId: String,
+    val name: String,
+    val media: List<UriMedia>,
+)
 
-/**
- * Snapshot of the search screen's result pipeline. Produced app-side by the
- * search ViewModel and consumed by [SearchContent].
- */
 @Stable
 data class SearchResultsState(
     val hasSearched: Boolean = false,
@@ -22,20 +25,21 @@ data class SearchResultsState(
     val progress: Float = 0f,
     val results: MediaState<UriMedia> = MediaState(isLoading = false),
     val dateResults: MediaState<UriMedia>? = null,
-    /** Text in photos: matches shown in their own section above [results], never inside it. */
+    val peopleMatches: List<PersonSearchMatch> = emptyList(),
     val textMatches: List<TextPhotoMatch> = emptyList(),
 ) {
-    /** What the viewer pages through when a result is opened: text matches first, then [results]. */
     val viewerResults: MediaState<UriMedia>
-        get() = if (textMatches.isEmpty()) results else {
-            val textIds = textMatches.mapTo(HashSet()) { it.media.id }
+        get() {
+            val peopleMedia = peopleMatches.flatMap { it.media }.distinctBy { it.id }
             val textMedia = textMatches.map { it.media }
-            // The viewer pages through pagerMedia whenever it is set, so the matches go there too;
-            // otherwise the opened id is missing from the pager and the viewer cannot find it.
-            results.copy(
-                media = textMedia + results.media.filterNot { it.id in textIds },
+            val prefix = (peopleMedia + textMedia).distinctBy { it.id }
+            if (prefix.isEmpty()) return results
+            val prefixIds = prefix.mapTo(HashSet()) { it.id }
+            return results.copy(
+                media = prefix + results.media.filterNot { it.id in prefixIds },
                 pagerMedia = if (results.pagerMedia.isEmpty()) emptyList()
-                else textMedia + results.pagerMedia.filterNot { it.id in textIds },
+                else prefix + results.pagerMedia.filterNot { it.id in prefixIds },
             )
         }
 }
+

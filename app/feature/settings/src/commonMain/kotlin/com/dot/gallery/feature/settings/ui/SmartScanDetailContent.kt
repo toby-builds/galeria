@@ -342,6 +342,7 @@ private fun SmartScanPhase.icon(): ImageVector = when (this) {
     SmartScanPhase.FACE_CLUSTER -> Icons.Outlined.Groups
     SmartScanPhase.OCR_INDEX -> Icons.Outlined.TextFields
     SmartScanPhase.BLUR_INDEX -> Icons.Outlined.BlurOn
+    SmartScanPhase.OBJECT_DETECTION -> Icons.Outlined.Category
 }
 
 @Composable

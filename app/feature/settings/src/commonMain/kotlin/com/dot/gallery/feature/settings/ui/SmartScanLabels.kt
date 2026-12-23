@@ -28,6 +28,7 @@ import com.dot.gallery.feature.settings.generated.resources.smart_scan_status_in
 import com.dot.gallery.feature.settings.generated.resources.smart_scan_status_partial
 import com.dot.gallery.feature.settings.generated.resources.smart_scan_status_queued
 import com.dot.gallery.feature.settings.generated.resources.smart_scan_phase_blur
+import com.dot.gallery.feature.settings.generated.resources.smart_scan_phase_objects
 import com.dot.gallery.feature.settings.generated.resources.smart_scan_status_running
 
 @Composable
@@ -54,6 +55,7 @@ fun SmartScanPhase.label(): String = stringResource(
         SmartScanPhase.FACE_CLUSTER -> Res.string.smart_scan_phase_people_grouping
         SmartScanPhase.OCR_INDEX -> Res.string.smart_scan_phase_text
         SmartScanPhase.BLUR_INDEX -> Res.string.smart_scan_phase_blur
+        SmartScanPhase.OBJECT_DETECTION -> Res.string.smart_scan_phase_objects
     }
 )
 

@@ -22,14 +22,14 @@ object SmartScanPlan {
         SmartScanPhase.OCR_INDEX,
         SmartScanPhase.FACE_INDEX,
         SmartScanPhase.FACE_CLUSTER,
-        SmartScanPhase.BLUR_INDEX
+        SmartScanPhase.BLUR_INDEX,
+        SmartScanPhase.OBJECT_DETECTION,
     )
 
     fun expandedFeatures(features: Int): Int = SmartScanFeature.expandDependencies(features)
 
     fun shouldProcess(fullRefresh: Boolean, isCurrent: Boolean): Boolean = fullRefresh || !isCurrent
 
-    /** The SmartScanFeature a phase belongs to, or null for SOURCE_SYNC which serves every feature. */
     fun featureFor(phase: SmartScanPhase): SmartScanFeature? = when (phase) {
         SmartScanPhase.METADATA -> SmartScanFeature.METADATA
         SmartScanPhase.SEARCH_INDEX -> SmartScanFeature.EMBEDDINGS
@@ -37,19 +37,14 @@ object SmartScanPlan {
         SmartScanPhase.FACE_INDEX, SmartScanPhase.FACE_CLUSTER -> SmartScanFeature.PERSONS
         SmartScanPhase.OCR_INDEX -> SmartScanFeature.TEXT
         SmartScanPhase.BLUR_INDEX -> SmartScanFeature.BLUR
+        SmartScanPhase.OBJECT_DETECTION -> SmartScanFeature.OBJECTS
         SmartScanPhase.SOURCE_SYNC -> null
     }
 
-    /**
-     * Whether [phase] reprocesses every item in this run: the whole-library rebuild
-     * ([fullRefresh]), any scoped rebuild for SOURCE_SYNC, or a scoped rebuild naming the
-     * phase's feature in [fullRefreshFeatures]. The mask is not dependency-expanded, so a
-     * Categories rebuild leaves Search embeddings incremental.
-     */
     fun isPhaseFullRefresh(
         fullRefresh: Boolean,
         fullRefreshFeatures: Int,
-        phase: SmartScanPhase
+        phase: SmartScanPhase,
     ): Boolean = fullRefresh ||
         (phase == SmartScanPhase.SOURCE_SYNC && fullRefreshFeatures != 0) ||
         (featureFor(phase)?.let { it.bit and fullRefreshFeatures != 0 } == true)
@@ -70,6 +65,7 @@ object SmartScanPlan {
             }
             if (expanded and SmartScanFeature.TEXT.bit != 0) add(SmartScanPhase.OCR_INDEX)
             if (expanded and SmartScanFeature.BLUR.bit != 0) add(SmartScanPhase.BLUR_INDEX)
+            if (expanded and SmartScanFeature.OBJECTS.bit != 0) add(SmartScanPhase.OBJECT_DETECTION)
         }
     }
 
@@ -80,23 +76,21 @@ object SmartScanPlan {
             buildList {
                 if (SmartScanPhase.SEARCH_INDEX in phases) add(SmartScanPhase.SEARCH_INDEX)
                 if (SmartScanPhase.CATEGORY_CLASSIFICATION in phases) add(SmartScanPhase.CATEGORY_CLASSIFICATION)
-                // Text indexing follows the image-search models rather than loading its own
-                // models beside them.
                 if (SmartScanPhase.OCR_INDEX in phases) add(SmartScanPhase.OCR_INDEX)
             }.takeIf { it.isNotEmpty() },
-            // Las fotos poco nitidas se miden solas: no necesitan modelos ni acompanan a otra fase.
             listOf(SmartScanPhase.BLUR_INDEX).takeIf { SmartScanPhase.BLUR_INDEX in phases },
+            listOf(SmartScanPhase.OBJECT_DETECTION).takeIf { SmartScanPhase.OBJECT_DETECTION in phases },
             buildList {
                 if (SmartScanPhase.FACE_INDEX in phases) add(SmartScanPhase.FACE_INDEX)
                 if (SmartScanPhase.FACE_CLUSTER in phases) add(SmartScanPhase.FACE_CLUSTER)
-            }.takeIf { it.isNotEmpty() }
+            }.takeIf { it.isNotEmpty() },
         )
     }
 
     fun isAutomaticScanCurrent(
         mediaCurrent: Boolean,
         expectedProcessorRevisions: Map<SmartScanPhase, String>,
-        latestProcessorRevisions: Map<SmartScanPhase, String>
+        latestProcessorRevisions: Map<SmartScanPhase, String>,
     ): Boolean = mediaCurrent && expectedProcessorRevisions.all { (phase, revision) ->
         latestProcessorRevisions[phase] == revision
     }
@@ -105,7 +99,7 @@ object SmartScanPlan {
         expectedRevision: String,
         latestRevision: String?,
         currentSourceSnapshot: String?,
-        phaseSourceSnapshot: String?
+        phaseSourceSnapshot: String?,
     ): Boolean = currentSourceSnapshot?.isNotEmpty() == true &&
         latestRevision == expectedRevision && phaseSourceSnapshot == currentSourceSnapshot
 
@@ -116,7 +110,7 @@ object SmartScanPlan {
         total: Int,
         processed: Int,
         startedAt: Long?,
-        now: Long = kotlin.time.Clock.System.now().toEpochMilliseconds()
+        now: Long = kotlin.time.Clock.System.now().toEpochMilliseconds(),
     ): Long? {
         if (startedAt == null || total <= 0 || processed <= 0 || processed >= total || now <= startedAt) return null
         val elapsed = now - startedAt
@@ -127,11 +121,9 @@ object SmartScanPlan {
 
     fun estimatedRemainingMillis(
         phase: SmartScanPhaseEntity,
-        now: Long = kotlin.time.Clock.System.now().toEpochMilliseconds()
+        now: Long = kotlin.time.Clock.System.now().toEpochMilliseconds(),
     ): Long? {
         if (phase.status != SmartScanStatus.RUNNING) return null
-        // A RUNNING row whose lease lapsed has no live worker behind it (process death); its
-        // wall-clock age is dead time, not throughput.
         val lease = phase.leaseExpiresAt ?: return null
         if (lease <= now) return null
         return estimatedRemainingMillis(phase.totalMedia, phase.processedMedia, phase.startedAt, now)
@@ -147,7 +139,7 @@ object SmartScanPlan {
     fun shouldRequeueForRevision(
         status: SmartScanStatus,
         storedRevision: String,
-        expectedRevision: String
+        expectedRevision: String,
     ): Boolean = status !in setOf(SmartScanStatus.QUEUED, SmartScanStatus.RUNNING) &&
         storedRevision != expectedRevision
 
@@ -184,3 +176,4 @@ object SmartScanPlan {
         }
     }
 }
+

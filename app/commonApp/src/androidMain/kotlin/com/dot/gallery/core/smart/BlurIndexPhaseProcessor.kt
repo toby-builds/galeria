@@ -6,9 +6,9 @@
 package com.dot.gallery.core.smart
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import com.dot.gallery.app.notifications.BlurScanNotificationHelper
 import com.dot.gallery.core.activeDataStore
 import com.dot.gallery.core.logging.printWarn
 import com.dot.gallery.data.InternalDatabase
@@ -30,23 +30,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-/**
- * Medida de nitidez de una foto, la misma de la app de iOS (SmartScreen.kt):
- * se achica a 1024 px de lado mayor, se pasa a gris y se mira cuanto salta cada
- * pixel respecto a sus vecinos (laplaciano). El salto se divide por el contraste
- * de la foto, asi el numero se puede comparar entre fotos distintas.
- *
- * Por debajo de [BLUR_THRESHOLD] la foto se considera movida. En pantalla se
- * muestra multiplicado por 1000, asi que 0.08 se lee como 80.
- */
 object BlurSharpness {
     const val ANALYSIS_PX = 1024
     const val THRESHOLD = 0.05
-    /** Cambia cuando cambia la formula: obliga a volver a medir. */
     const val REVISION = "blur-v2"
-    /** Por debajo de un megapixel la foto llega ya comprimida y siempre da bajo. */
     const val MIN_PIXELS = 1_000_000L
-    /** Brillo medio por debajo del cual la foto es de noche o a oscuras: no se mide. */
     const val MIN_MEAN_GRAY = 20.0
 
     suspend fun measure(context: Context, uri: Uri): Double? = withContext(Dispatchers.IO) {
@@ -56,14 +44,12 @@ object BlurSharpness {
                 BitmapFactory.decodeStream(it, null, bounds)
             }
             if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
-            // Las fotos chicas (las que llegan comprimidas de WhatsApp y compania) dan
-            // bajo siempre: no se miden.
             if (bounds.outWidth.toLong() * bounds.outHeight < MIN_PIXELS) return@runCatching null
             var sample = 1
             while (bounds.outWidth / sample > ANALYSIS_PX || bounds.outHeight / sample > ANALYSIS_PX) sample *= 2
             val opts = BitmapFactory.Options().apply {
                 inSampleSize = sample
-                inPreferredConfig = Bitmap.Config.ARGB_8888
+                inPreferredConfig = android.graphics.Bitmap.Config.ARGB_8888
             }
             val bmp = context.contentResolver.openInputStream(uri)?.use {
                 BitmapFactory.decodeStream(it, null, opts)
@@ -101,7 +87,6 @@ object BlurSharpness {
             var grayMean = 0.0
             for (v in gray) grayMean += v
             grayMean /= gray.size
-            // Una foto muy oscura tiene poco detalle por definicion: no esta movida.
             if (grayMean < MIN_MEAN_GRAY) return@runCatching null
             var grayVar = 0.0
             for (v in gray) {
@@ -114,13 +99,6 @@ object BlurSharpness {
     }
 }
 
-/**
- * La fase de borrosas: mide cada foto de la galeria y guarda su numero.
- *
- * Corre con las mismas reglas que las demas fases pesadas: solo con el telefono
- * cargando y sin que nadie este usando la app (SmartScanWorker lo corta al
- * desconectar), y con el interruptor de Ajustes apagado no mide nada.
- */
 class BlurIndexPhaseProcessor @Inject constructor(
     repository: MediaRepository,
     database: InternalDatabase,
@@ -130,7 +108,6 @@ class BlurIndexPhaseProcessor @Inject constructor(
     private val settings by lazy { DataStoreSettingsStore(appContext.activeDataStore) }
 
     override val phase = SmartScanPhase.BLUR_INDEX
-
     override val revision: String = BlurSharpness.REVISION
 
     override suspend fun process(context: SmartScanPhaseContext): SmartScanPhaseResult {
@@ -141,7 +118,6 @@ class BlurIndexPhaseProcessor @Inject constructor(
         val blurDao = database.getBlurScoreDao()
         val now = System.currentTimeMillis()
 
-        // Solo fotos: los videos y los archivos cifrados no se miden.
         val pool = media().filter {
             it.mimeType.startsWith("image/") && it.duration == null && !it.isEncrypted
         }
@@ -149,7 +125,6 @@ class BlurIndexPhaseProcessor @Inject constructor(
 
         val states = scanDao.getFeatureStates(MediaFeature.BLUR).associateBy { it.mediaId }
         val stored = blurDao.getAll().associateBy { it.mediaId }
-        // Las fotos que ya no estan en la galeria se van tambien de la tabla.
         for (id in stored.keys.filterNot(poolIds::contains)) blurDao.delete(id)
 
         val pending = mutableListOf<MediaFeatureStateEntity>()
@@ -173,10 +148,11 @@ class BlurIndexPhaseProcessor @Inject constructor(
         var succeeded = 0
         var skipped = 0
         var failed = 0
+        var blurryFoundInRun = 0
         progress(context, candidates.size, 0, 0, 0, 0)
+
         for ((index, item) in candidates.withIndex()) {
             currentCoroutineContext().ensureActive()
-            // Si apagan el interruptor a mitad, se corta y la proxima pasada sigue.
             if (!settings.observe(SettingsKeys.blurIndexEnabled).first()) {
                 return SmartScanPhaseResult.Partial(
                     "blur_off",
@@ -185,7 +161,15 @@ class BlurIndexPhaseProcessor @Inject constructor(
             }
             val owner = "${context.owner}:blur:${item.id}"
             val attemptAt = System.currentTimeMillis()
-            if (scanDao.claimFeatureLease(item.id, MediaFeature.BLUR, context.runId, owner, attemptAt, attemptAt + ITEM_LEASE_MILLIS) != 1) {
+            if (scanDao.claimFeatureLease(
+                    item.id,
+                    MediaFeature.BLUR,
+                    context.runId,
+                    owner,
+                    attemptAt,
+                    attemptAt + ITEM_LEASE_MILLIS,
+                ) != 1
+            ) {
                 skipped++
                 progress(context, candidates.size, index + 1, succeeded, skipped, failed)
                 continue
@@ -207,6 +191,7 @@ class BlurIndexPhaseProcessor @Inject constructor(
                             analyzedAt = System.currentTimeMillis(),
                         )
                     )
+                    if (score < BlurSharpness.THRESHOLD) blurryFoundInRun++
                     scanDao.finishFeature(
                         item.id, MediaFeature.BLUR, owner, MediaFeatureStatus.SUCCEEDED,
                         revision, System.currentTimeMillis(),
@@ -230,6 +215,10 @@ class BlurIndexPhaseProcessor @Inject constructor(
             progress(context, candidates.size, index + 1, succeeded, skipped, failed)
         }
 
+        if (blurryFoundInRun > 0) {
+            BlurScanNotificationHelper.notifyBlurryFound(appContext, blurryFoundInRun)
+        }
+
         val summary = SmartScanProgress(candidates.size, candidates.size, succeeded, skipped, failed)
         return when {
             failed == candidates.size && candidates.isNotEmpty() ->
@@ -244,3 +233,4 @@ class BlurIndexPhaseProcessor @Inject constructor(
         const val ITEM_LEASE_MILLIS = 5 * 60 * 1000L
     }
 }
+

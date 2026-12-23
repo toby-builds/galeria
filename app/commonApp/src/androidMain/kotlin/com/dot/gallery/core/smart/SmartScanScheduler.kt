@@ -62,7 +62,8 @@ private val SMART_SCAN_HEAVY_PHASES = setOf(
     SmartScanPhase.CATEGORY_CLASSIFICATION,
     SmartScanPhase.FACE_INDEX,
     SmartScanPhase.OCR_INDEX,
-    SmartScanPhase.BLUR_INDEX
+    SmartScanPhase.BLUR_INDEX,
+    SmartScanPhase.OBJECT_DETECTION
 )
 
 /**
