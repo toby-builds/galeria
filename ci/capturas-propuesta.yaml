@@ -53,6 +53,14 @@ appId: com.dot.gallery.propuesta
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: p03-ajustes
+# Funciones inteligentes: el interruptor de fotos poco nitidas.
+- tapOn:
+    text: "Funciones inteligentes"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: p03b-funciones-inteligentes
+- pressKey: Back
+- waitForAnimationToEnd
 - pressKey: Back
 - waitForAnimationToEnd
 # El menu de tres puntos y Borrosas.
