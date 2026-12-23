@@ -41,17 +41,6 @@ jobs:
           rm /tmp/cmake.zip
           "$ANDROID_HOME/cmake/3.31.6/bin/cmake" --version | head -n 1
 
-      - name: Cache del SDK y de CMake
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.android
-            /usr/local/lib/android/sdk/cmake/3.31.6
-            /usr/local/lib/android/sdk/ndk
-          key: sdk-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', '**/build.gradle.kts') }}
-          restore-keys: |
-            sdk-${{ runner.os }}-
-
       - name: Liberar disco
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/powershell || true
 
@@ -134,17 +123,6 @@ jobs:
           unzip -q /tmp/cmake.zip -d "$ANDROID_HOME/cmake/3.31.6"
           rm /tmp/cmake.zip
           "$ANDROID_HOME/cmake/3.31.6/bin/cmake" --version | head -n 1
-
-      - name: Cache del SDK y de CMake
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.android
-            /usr/local/lib/android/sdk/cmake/3.31.6
-            /usr/local/lib/android/sdk/ndk
-          key: sdk-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', '**/build.gradle.kts') }}
-          restore-keys: |
-            sdk-${{ runner.os }}-
 
       - name: Liberar disco
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/powershell || true
