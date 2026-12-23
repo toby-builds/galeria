@@ -51,6 +51,8 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
@@ -112,6 +114,7 @@ fun AlbumsScreen(
             paddingValues = paddingValues,
             onAlbumClick = onAlbumClick,
             onAlbumLongClick = onAlbumLongClick,
+            headerContent = header,
             topBar = {
                 // Titulo grande de Ente, sin recortar, con el menu de las cuatro
                 // pantallas que antes vivian en la barra de arriba.
@@ -129,6 +132,22 @@ fun AlbumsScreen(
                         maxLines = 1,
                         color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
                     )
+                    androidx.compose.material3.IconButton(
+                        onClick = { navHandler.navigate(Screen.SearchScreen()) }
+                    ) {
+                        androidx.compose.material3.Icon(
+                            imageVector = Icons.Rounded.Search,
+                            contentDescription = "Buscar",
+                        )
+                    }
+                    androidx.compose.material3.IconButton(
+                        onClick = { navHandler.navigate(Screen.SettingsScreen()) }
+                    ) {
+                        androidx.compose.material3.Icon(
+                            imageVector = Icons.Rounded.Settings,
+                            contentDescription = "Ajustes",
+                        )
+                    }
                     androidx.compose.foundation.layout.Box {
                         androidx.compose.material3.IconButton(onClick = { menuAbierto = true }) {
                             androidx.compose.material3.Icon(
@@ -160,6 +179,14 @@ fun AlbumsScreen(
                                 leadingIcon = { androidx.compose.material3.Icon(Icons.Rounded.ContentCopy, null) },
                                 onClick = { menuAbierto = false; navHandler.navigate(Screen.DuplicatesScreen()) },
                             )
+                            // Las opciones que trae la pantalla que la aloja
+                            // (personalizar la biblioteca, etc.).
+                            menuItems.forEach { opcion ->
+                                androidx.compose.material3.DropdownMenuItem(
+                                    text = { androidx.compose.material3.Text(opcion.text) },
+                                    onClick = { menuAbierto = false; opcion.onClick("") },
+                                )
+                            }
                         }
                     }
                 }

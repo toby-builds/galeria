@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,6 +64,7 @@ fun EnteAlbumsContent(
     onAlbumClick: (Album) -> Unit,
     onAlbumLongClick: (Album) -> Unit,
     topBar: @Composable () -> Unit = {},
+    headerContent: (@Composable () -> Unit)? = null,
 ) {
     // Capture CompositionLocal before collecting the flow.
     val distributor = LocalMediaDistributor.current
@@ -96,6 +98,13 @@ fun EnteAlbumsContent(
                     EnteAlbumColumnSpacing,
                 ),
             ) {
+                // Los atajos de arriba (Borrosas, Duplicados y compania) vuelven
+                // aqui, a lo ancho de la rejilla, como en la 1.13.
+                if (headerContent != null) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        headerContent()
+                    }
+                }
                 items(
                     items = albumsState.albums,
                     key = { album -> album.id },

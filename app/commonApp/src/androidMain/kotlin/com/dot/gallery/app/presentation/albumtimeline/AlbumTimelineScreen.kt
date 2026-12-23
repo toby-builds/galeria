@@ -210,6 +210,14 @@ fun AlbumTimelineScreen(
         albumsState.albums.find { it.id == albumId }
             ?: albumsState.albumsWithBlacklisted.find { it.id == albumId }
     }
+    // Cuando el album deja de existir (por ejemplo al borrar su ultima foto) esta
+    // pantalla vuelve a la lista de Albumes en vez de quedarse en "Album no disponible".
+    val hayAlbumes = albumsState.albums.isNotEmpty() || albumsState.albumsWithBlacklisted.isNotEmpty()
+    LaunchedEffect(hayAlbumes, currentAlbum, albumId) {
+        if (hayAlbumes && currentAlbum == null && !isSubGallery) {
+            eventHandler.navigate(Screen.AlbumsScreen)
+        }
+    }
     val mergedAlbumIds = currentAlbum?.sourceAlbumIds ?: emptyList()
     val constituentAlbums = remember(albumsState, mergedAlbumIds, currentAlbum) {
         if (mergedAlbumIds.size > 1 || currentAlbum?.mergesSubfolders == true) {
