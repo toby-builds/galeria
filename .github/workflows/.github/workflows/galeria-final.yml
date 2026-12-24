@@ -1,0 +1,89 @@
+name: Galeria - compilar rama auditada
+
+on:
+  push:
+    branches: [galeria-final]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: galeria-final-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [Arm64-v8a, X86_64]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Guardar el paquete de cambios
+        run: cp galeria-cambios.zip /tmp/cambios.zip
+      - name: Volver al commit base auditado
+        run: git checkout --detach c2cdef9bd63e272f865b4c2f5ae25601d38bd79a
+      - name: Aplicar los cambios auditados
+        run: |
+          unzip -o /tmp/cambios.zip -d .
+          grep -nE 'versionCode = |versionName = ' app/androidApp/build.gradle.kts | head -3
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+      - name: Instalar CMake fijado
+        run: |
+          curl -fsSL "https://dl.google.com/android/repository/cmake-3.31.6-linux.zip" -o /tmp/cmake.zip
+          unzip -q /tmp/cmake.zip -d "$ANDROID_HOME/cmake/3.31.6"
+      - name: Liberar disco
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/powershell || true
+      - name: Ajustar Gradle
+        run: |
+          chmod +x ./gradlew
+          echo "org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8" >> gradle.properties
+          echo "org.gradle.caching=true" >> gradle.properties
+          echo "org.gradle.parallel=true" >> gradle.properties
+      - name: Llave de firma
+        run: |
+          mkdir -p app/androidApp
+          echo "${{ secrets.SIGNING_KEY }}" | base64 -d > app/androidApp/release_key.jks
+          ls -l app/androidApp/release_key.jks
+      - name: Compilar
+        env:
+          ABI: ${{ matrix.abi }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew --no-daemon --stacktrace :app:androidApp:assemble${ABI}NoMLRelease
+      - name: Validar y publicar el APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          apk=$(find app/androidApp/build/outputs -name '*.apk' | head -1)
+          test -n "$apk" || { echo "NO HAY APK COMPILADO"; exit 1; }
+          ls -l "$apk"
+          sha256sum "$apk"
+          tag="galeria-6.1.0-${{ matrix.abi }}"
+          nombre=$(basename "$apk")
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "Galeria 6.1.0 ${{ matrix.abi }}" --notes "Compilado desde c2cdef9 mas los cambios auditados (commit ${{ github.sha }})."
+          cp "$apk" "/tmp/$nombre"
+          gh release upload "$tag" "/tmp/$nombre" --clobber
+      - uses: actions/upload-artifact@v6
+        with:
+          name: apk-${{ matrix.abi }}
+          path: app/androidApp/build/outputs/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
