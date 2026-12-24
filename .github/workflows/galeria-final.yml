@@ -66,7 +66,16 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew --no-daemon --stacktrace :app:androidApp:assemble${ABI}NoMLRelease
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --stacktrace :app:androidApp:assemble${ABI}NoMLRelease 2>&1 | tee /tmp/build.log
+      - name: Resumen del error
+        if: failure()
+        run: |
+          echo "=== ERRORES ==="
+          grep -nE "^e: |error:|What went wrong|Caused by|FAILURE|Could not|> Task .*FAILED" /tmp/build.log | head -40
+          echo "=== COLA ==="
+          tail -20 /tmp/build.log
       - name: Validar y publicar el APK
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
