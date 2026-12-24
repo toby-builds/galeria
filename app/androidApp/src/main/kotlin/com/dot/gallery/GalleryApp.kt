@@ -146,6 +146,12 @@ class GalleryApp : Application(), SingletonSketch.Factory, ComponentOwner {
         // no dependa del idioma del telefono ni de la region.
         val configuracion = android.content.res.Configuration(base.resources.configuration)
         configuracion.setLocale(java.util.Locale("es", "ES"))
+        // Sin el modo noche: esa copia se hacia una vez al arrancar y dejaba el claro/oscuro
+        // clavado en el valor de ese momento, asi que "Automatico" nunca veia el cambio del
+        // telefono. Poniendolo a "sin definir" (0) Android lo resuelve al leer, y el idioma
+        // sigue fijo.
+        configuracion.uiMode = configuracion.uiMode and
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()
         super.attachBaseContext(base.createConfigurationContext(configuracion))
         BuildConfig.VERSION_NAME = AppBuildConfig.VERSION_NAME
         BuildConfig.VERSION_CODE = AppBuildConfig.VERSION_CODE
