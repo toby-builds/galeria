@@ -51,8 +51,14 @@ jobs:
           echo "${{ secrets.SIGNING_KEY }}" | base64 -d > app/androidApp/release_key.jks
           ls -l app/androidApp/release_key.jks
       - name: Compilar la variante propuesta
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -o pipefail
+          test -s app/androidApp/release_key.jks || { echo "FALTA LA LLAVE DE FIRMA"; exit 1; }
+          ls -l app/androidApp/release_key.jks
           ./gradlew --no-daemon --stacktrace :app:androidApp:assembleArm64-v8aNoMLPropuesta 2>&1 | tee /tmp/build.log
       - name: Resumen del error
         if: failure()
