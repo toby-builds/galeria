@@ -21,7 +21,15 @@ object MotorSubida {
         val subidas: Int,
         val fallos: Int,
         val motivo: String? = null,
+        /** Fotos que quedaron esperando turno porque el servidor pidio esperar. */
+        val esperando: Int = 0,
     )
+
+    /** Pausa entre una foto y la siguiente: el destino frena si le llegan de golpe. */
+    private const val PAUSA_ENTRE_FOTOS_MS = 700L
+
+    /** Solo una pasada a la vez: la automatica y el boton no deben subir en paralelo. */
+    private val enCurso = java.util.concurrent.atomic.AtomicBoolean(false)
 
     /** Una carpeta del telefono, con cuantas fotos tiene. */
     data class Carpeta(
@@ -54,21 +62,39 @@ object MotorSubida {
         if (!SubidaPrefs.activa(context)) {
             return@withContext Resumen(0, 0, "La subida está apagada")
         }
+        // Si ya hay una pasada corriendo (la automatica, o un boton pulsado dos veces),
+        // esta se va: dos pasadas a la vez son justo lo que provoca los 429.
+        if (!enCurso.compareAndSet(false, true)) {
+            return@withContext Resumen(0, 0, "Ya hay una subida en curso")
+        }
+        try {
+            correrDeVerdad(context, todo, limite)
+        } finally {
+            enCurso.set(false)
+        }
+    }
+
+    private suspend fun correrDeVerdad(context: Context, todo: Boolean, limite: Int): Resumen {
         val destino = destinoElegido(context)
-            ?: return@withContext Resumen(0, 0, "No hay ningún destino elegido")
+            ?: return Resumen(0, 0, "No hay ningún destino elegido")
 
         val arranque = System.currentTimeMillis()
-        val fotos = fotosDelTelefono(context, todo, limite)
+        val fotos = fotosDelTelefono(context, todo, limite).toMutableList()
+        // Las que quedaron en cola porque el servidor pidio esperar vuelven ahora, aunque
+        // por fecha ya no entren en "solo lo nuevo".
+        val enCola = SubidaEstado.enCola(context).map { it.id }
+            .filter { id -> fotos.none { it.id == id } }
+        if (enCola.isNotEmpty()) fotos.addAll(fotosPorId(context, enCola))
         if (fotos.isEmpty()) {
-            return@withContext Resumen(
-                0, 0,
-                if (todo) "No hay fotos en la galería del teléfono" else null,
-            )
+            return Resumen(0, 0, if (todo) "No hay fotos en la galería del teléfono" else null)
         }
 
         var bien = 0
         var mal = 0
+        var esperando = 0
+        var cortar = false
         for (foto in fotos) {
+            if (cortar) break
             // En "subir todo" no se repite lo que ya esta arriba.
             if (todo && SubidaEstado.estadoDe(context, foto.id)?.estado == SubidaEstado.SUBIDA) continue
 
@@ -104,6 +130,16 @@ object MotorSubida {
                             context, foto.id, foto.nombre, SubidaEstado.FALLO, resultado.motivo,
                         )
                     }
+                    is ResultadoSubida.Esperando -> {
+                        // No es un fallo de la foto: queda pendiente y se reintenta en la
+                        // pasada siguiente. Y se corta esta pasada, para no seguir
+                        // insistiendole a un servidor que ya pidio esperar.
+                        esperando++
+                        SubidaEstado.anotar(
+                            context, foto.id, foto.nombre, SubidaEstado.PENDIENTE, resultado.motivo,
+                        )
+                        cortar = true
+                    }
                 }
             } catch (e: Exception) {
                 mal++
@@ -113,10 +149,14 @@ object MotorSubida {
             } finally {
                 temporal.delete()
             }
+            // Un respiro entre archivos: Koofr frena las rafagas con 429.
+            if (!cortar) kotlinx.coroutines.delay(PAUSA_ENTRE_FOTOS_MS)
         }
 
-        if (!todo) SubidaPrefs.marcaRevision(context, arranque)
-        Resumen(bien, mal, null)
+        // La marca de "hasta aqui ya subi" solo avanza si la pasada salio limpia. Si algo
+        // fallo o quedo esperando, se deja donde estaba para que la proxima vuelva a verlo.
+        if (!todo && mal == 0 && esperando == 0) SubidaPrefs.marcaRevision(context, arranque)
+        return Resumen(bien, mal, null, esperando)
     }
 
     /** Las fotos del telefono, de la mas nueva a la mas vieja. */
@@ -181,6 +221,59 @@ object MotorSubida {
             }
         }
         return fotos
+    }
+
+    /** Las fotos del telefono por su identificador (para volver a intentar las encoladas). */
+    private fun fotosPorId(context: Context, ids: List<Long>): List<FotoDelTelefono> {
+        val coleccion = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+        val columnas = arrayOf(
+            MediaStore.Images.Media._ID,
+            MediaStore.Images.Media.DISPLAY_NAME,
+            MediaStore.Images.Media.MIME_TYPE,
+            MediaStore.Images.Media.SIZE,
+            MediaStore.Images.Media.DATE_ADDED,
+            MediaStore.Images.Media.BUCKET_DISPLAY_NAME,
+            MediaStore.Images.Media.RELATIVE_PATH,
+        )
+        val salida = mutableListOf<FotoDelTelefono>()
+        for (id in ids) {
+            try {
+                context.contentResolver.query(
+                    coleccion, columnas,
+                    "${MediaStore.Images.Media._ID} = ?", arrayOf(id.toString()), null,
+                )?.use { cursor ->
+                    if (!cursor.moveToFirst()) return@use
+                    val bucket = cursor.getString(
+                        cursor.getColumnIndexOrThrow(MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
+                    )
+                    val ruta = cursor.getString(
+                        cursor.getColumnIndexOrThrow(MediaStore.Images.Media.RELATIVE_PATH)
+                    )
+                    salida.add(
+                        FotoDelTelefono(
+                            id = id,
+                            uri = ContentUris.withAppendedId(coleccion, id),
+                            nombre = cursor.getString(
+                                cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DISPLAY_NAME)
+                            ) ?: "foto_$id.jpg",
+                            mime = cursor.getString(
+                                cursor.getColumnIndexOrThrow(MediaStore.Images.Media.MIME_TYPE)
+                            ) ?: "image/jpeg",
+                            tamano = cursor.getLong(
+                                cursor.getColumnIndexOrThrow(MediaStore.Images.Media.SIZE)
+                            ),
+                            fechaMs = cursor.getLong(
+                                cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_ADDED)
+                            ) * 1000L,
+                            clave = claveDeCarpeta(ruta, bucket),
+                        )
+                    )
+                }
+            } catch (_: Exception) {
+                // Si esa foto ya no esta en el telefono, se salta.
+            }
+        }
+        return salida
     }
 
     /** Las carpetas de fotos del telefono, con cuantas tiene cada una. */

@@ -121,6 +121,15 @@ object SubidaEstado {
         .sortedByDescending { it.cuando }
         .take(limite)
 
+    /**
+     * Las que quedaron en cola porque el servidor pidio esperar (tienen estado pendiente
+     * y motivo). Vuelven en la pasada siguiente aunque por fecha ya no entren.
+     */
+    fun enCola(context: Context, limite: Int = 50): List<Foto> = leer(context).values
+        .filter { it.estado == PENDIENTE && it.motivo != null }
+        .sortedBy { it.cuando }
+        .take(limite)
+
     /** Marca como pendientes las que fallaron, para reintentar. */
     fun reintentarFallos(context: Context) {
         val mapa = leer(context)

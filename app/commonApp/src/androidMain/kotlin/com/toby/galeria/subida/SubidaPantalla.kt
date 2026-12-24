@@ -157,6 +157,7 @@ fun SubidaPantalla() {
                                 when (destinoReal.quitar(foto.nombre)) {
                                     is ResultadoSubida.Bien -> movidas++
                                     is ResultadoSubida.Fallo -> problemas++
+                                    is ResultadoSubida.Esperando -> problemas++
                                 }
                             }
                             destinoReal.limpiarPapelera()
@@ -435,8 +436,8 @@ fun SubidaPantalla() {
                                     trabajando = false
                                     aviso = when {
                                         resumen.motivo != null -> resumen.motivo
-                                        resumen.subidas == 0 && resumen.fallos == 0 -> "No había nada nuevo."
-                                        else -> "${resumen.subidas} subidas, ${resumen.fallos} con fallo."
+                                        resumen.subidas == 0 && resumen.fallos == 0 && resumen.esperando == 0 -> "No había nada nuevo."
+                                        else -> textoResumen(resumen)
                                     }
                                     refrescar()
                                 }
@@ -452,8 +453,8 @@ fun SubidaPantalla() {
                                     trabajando = false
                                     aviso = when {
                                         resumen.motivo != null -> resumen.motivo
-                                        resumen.subidas == 0 && resumen.fallos == 0 -> "Ya estaba todo arriba."
-                                        else -> "${resumen.subidas} subidas, ${resumen.fallos} con fallo."
+                                        resumen.subidas == 0 && resumen.fallos == 0 && resumen.esperando == 0 -> "Ya estaba todo arriba."
+                                        else -> textoResumen(resumen)
                                     }
                                     refrescar()
                                 }
@@ -497,7 +498,7 @@ fun SubidaPantalla() {
                                         val resumen = MotorSubida.correr(contexto, todo = true)
                                         trabajando = false
                                         aviso = resumen.motivo
-                                            ?: "${resumen.subidas} subidas, ${resumen.fallos} con fallo."
+                                            ?: textoResumen(resumen)
                                         refrescar()
                                     }
                                 },
@@ -619,4 +620,13 @@ private fun FilaChips(
             )
         }
     }
+}
+
+/** El resumen de una pasada, en palabras que se entiendan. */
+private fun textoResumen(resumen: MotorSubida.Resumen): String = when {
+    resumen.esperando > 0 ->
+        "${resumen.subidas} subidas. El servidor pidió esperar (429): " +
+            "${resumen.esperando} quedaron en cola para la próxima pasada."
+    resumen.fallos > 0 -> "${resumen.subidas} subidas, ${resumen.fallos} con fallo."
+    else -> "${resumen.subidas} subidas."
 }

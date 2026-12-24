@@ -34,7 +34,21 @@ data class FotoASubir(
 sealed class ResultadoSubida {
     data object Bien : ResultadoSubida()
     data class Fallo(val motivo: String) : ResultadoSubida()
+
+    /**
+     * El servidor no dijo que no: dijo "ahora no". Es el 429 (demasiadas peticiones)
+     * y el 503 (servicio ocupado). No es un fallo de la foto: se reintenta solo.
+     */
+    data class Esperando(val motivo: String, val segundos: Long? = null) : ResultadoSubida()
 }
+
+/** Intentos por foto cuando el servidor pide esperar, y cuanto se espera entre uno y otro. */
+private const val INTENTOS_ESPERA = 4
+private val ESPERAS_MS = longArrayOf(3_000L, 8_000L, 20_000L)
+
+/** El "Retry-After" del servidor, sin pasarse: como mucho un minuto por espera. */
+private fun segundosDeEspera(respuesta: okhttp3.Response): Long? =
+    respuesta.header("Retry-After")?.trim()?.toLongOrNull()?.coerceIn(1L, 60L)
 
 /** Como salio la prueba de conexion de un destino. */
 sealed class ResultadoPrueba {
@@ -114,6 +128,10 @@ class DestinoWebDav(
                         "El servidor rechazó el usuario o la contraseña (401). " +
                             "Revisa que la contraseña no traiga un espacio al final."
                     )
+                    429, 503 -> ResultadoPrueba.Fallo(
+                        "El servidor pidió esperar (${respuesta.code}). " +
+                            "No es la contraseña: está frenando por muchas peticiones seguidas."
+                    )
                     else -> ResultadoPrueba.Fallo("El servidor contestó ${respuesta.code}")
                 }
             }
@@ -126,6 +144,20 @@ class DestinoWebDav(
         val archivo = File(foto.ruta)
         if (!archivo.exists()) return ResultadoSubida.Fallo("La foto ya no está en el teléfono")
         asegurarCarpeta(rutaCarpeta())
+        // 429 y 503 no son un fallo de la foto: se espera y se vuelve a intentar, con
+        // espera creciente y respetando lo que pida el servidor en Retry-After.
+        var ultimo: ResultadoSubida = ResultadoSubida.Fallo("Sin intentos")
+        for (intento in 0 until INTENTOS_ESPERA) {
+            ultimo = subirUnaVez(foto, archivo)
+            if (ultimo !is ResultadoSubida.Esperando) return ultimo
+            if (intento == INTENTOS_ESPERA - 1) break
+            val espera = ultimo.segundos?.times(1000L) ?: ESPERAS_MS[intento.coerceAtMost(ESPERAS_MS.size - 1)]
+            kotlinx.coroutines.delay(espera)
+        }
+        return ultimo
+    }
+
+    private suspend fun subirUnaVez(foto: FotoASubir, archivo: File): ResultadoSubida {
         return try {
             val cuerpo = object : RequestBody() {
                 override fun contentType() = foto.mime.toMediaTypeOrNull()
@@ -143,6 +175,12 @@ class DestinoWebDav(
                 when (respuesta.code) {
                     in 200..299 -> ResultadoSubida.Bien
                     401, 403 -> ResultadoSubida.Fallo("El servidor rechazó el usuario o la contraseña")
+                    429 -> ResultadoSubida.Esperando(
+                        "El servidor pidió esperar (429)", segundosDeEspera(respuesta),
+                    )
+                    503 -> ResultadoSubida.Esperando(
+                        "El servidor está ocupado (503)", segundosDeEspera(respuesta),
+                    )
                     507 -> ResultadoSubida.Fallo("No queda espacio en el destino")
                     else -> ResultadoSubida.Fallo("El servidor contestó ${respuesta.code}")
                 }
